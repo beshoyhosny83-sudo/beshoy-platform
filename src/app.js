@@ -65,6 +65,20 @@
     }
   });
 
+  /* أرقام عربية في كل حاجة بتظهر للمستخدم */
+  function arN(n) {
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+
+  /* نص السؤال: نهرب الوسوم، والكود بين `علامتين` يظهر معزول */
+  function qfmt(s) {
+    var t = String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return t.split('`').map(function (p, i) {
+      return i % 2 ? '<span class="ltr">' + p + '</span>' : p;
+    }).join('');
+  }
+
   /* ---------- الكويز ---------- */
   document.querySelectorAll('.quizq').forEach(function (q) {
     var answered = false;
@@ -86,7 +100,7 @@
           var score = parseInt(box.dataset.score || '0', 10) + (right ? 1 : 0);
           box.dataset.score = score;
           var total = parseInt(box.dataset.total || '0', 10);
-          box.textContent = 'نتيجتك في الكويز: ' + score + ' من ' + total;
+          box.textContent = 'نتيجتك في الكويز: ' + arN(score) + ' من ' + arN(total);
           box.style.display = 'block';
         }
       });
@@ -98,6 +112,7 @@
   if (lessonMain && window.BH) {
     var course = lessonMain.dataset.course;
     var lesson = parseInt(lessonMain.dataset.lesson, 10);
+    var lessonTotal = parseInt(lessonMain.dataset.total || '0', 10) || 1;
     var doneBtn = document.getElementById('doneBtn');
     var stateEl = document.getElementById('lessonState');
 
@@ -129,9 +144,9 @@
         }
         if (stateEl) stateEl.textContent = isDone ? 'الدرس ده متسجل إنك خلصته.' : '';
         var bar = document.getElementById('lessonProgressText');
-        if (bar) bar.textContent = 'تقدمك: ' + list.length + ' من 28';
+        if (bar) bar.textContent = 'تقدمك: ' + arN(list.length) + ' من ' + arN(lessonTotal);
         var ring = document.getElementById('ringVal');
-        if (ring) ring.textContent = Math.round(list.length / 28 * 100) + '%';
+        if (ring) ring.textContent = arN(Math.round(list.length / lessonTotal * 100)) + '%';
       });
     }
     if (doneBtn) {
@@ -160,14 +175,14 @@
   if (courseMain && window.BH) {
     var cid = courseMain.dataset.course;
     BH.progress.list(cid).then(function (list) {
-      var total = parseInt(courseMain.dataset.total || '28', 10);
+      var total = parseInt(courseMain.dataset.total || '0', 10) || ((window.BH_COURSE_LESSONS || {})[cid] || 1);
       var pct = Math.round(list.length / total * 100);
       var bar = document.getElementById('courseBar');
       if (bar) bar.style.width = pct + '%';
       var txt = document.getElementById('coursePct');
-      if (txt) txt.textContent = pct + '%';
+      if (txt) txt.textContent = arN(pct) + '%';
       var done = document.getElementById('courseDone');
-      if (done) done.textContent = list.length + ' من ' + total + ' درس';
+      if (done) done.textContent = arN(list.length) + ' من ' + arN(total) + ' درس';
       list.forEach(function (n) {
         var li = document.querySelector('.llist li[data-l="' + n + '"]');
         if (li) { li.classList.add('dn'); var st = li.querySelector('.st'); if (st) st.textContent = '✓'; }
@@ -177,7 +192,7 @@
         var next = 1;
         for (var i = 1; i <= total; i++) { if (list.indexOf(i) === -1) { next = i; break; } }
         nextLink.setAttribute('href', '/learn/' + String(next).padStart(2, '0') + '.html');
-        nextLink.textContent = list.length ? 'كمّل من الدرس ' + next : 'ابدأ الدرس الأول';
+        nextLink.textContent = list.length ? 'كمّل من الدرس ' + arN(next) : 'ابدأ الدرس الأول';
       }
     });
   }
@@ -208,7 +223,7 @@
       libHeads.forEach(function (h) {
         h.style.display = (libCat === 'all' && !term) ? '' : ((perCat[h.dataset.cat] || 0) ? '' : 'none');
       });
-      if (libCount) libCount.textContent = shown + ' عنصر';
+      if (libCount) libCount.textContent = arN(shown) + ' عنصر';
       if (lempty) lempty.style.display = shown ? 'none' : 'block';
     }
 
@@ -464,8 +479,8 @@
     }
     function paintStats() {
       var n = Object.keys(solvedIds).length;
-      if ($('chSolved')) $('chSolved').textContent = n;
-      if ($('chPoints')) $('chPoints').textContent = ptsOf();
+      if ($('chSolved')) $('chSolved').textContent = arN(n);
+      if ($('chPoints')) $('chPoints').textContent = arN(ptsOf());
       document.querySelectorAll('.chcard').forEach(function (b) {
         var d = b.querySelector('.chdone');
         if (d) d.style.display = solvedIds[b.dataset.id] ? 'inline' : 'none';
@@ -483,7 +498,7 @@
       $('chBrief').textContent = c.brief;
       $('chHint').textContent = 'تلميح: ' + c.hint;
       $('chLevel').textContent = c.level + ' · ' + c.tech;
-      $('chPts').textContent = c.points;
+      $('chPts').textContent = arN(c.points);
       $('chCode').value = c.starter;
       $('chTests').innerHTML = '';
       $('chPrev').srcdoc = c.starter;
@@ -696,10 +711,18 @@
       document.getElementById('accEmail').textContent = u.email || '';
       document.getElementById('accMode').textContent = (BH.mode === 'supabase' ? 'متصل بـ Supabase' : 'وضع معاينة محلي');
       BH.progress.list('html').then(function (list) {
-        var pct = Math.round(list.length / 28 * 100);
+        var accTotal = (window.BH_COURSE_LESSONS || {}).html || 1;
+        var pct = Math.round(list.length / accTotal * 100);
         document.getElementById('accBar').style.width = pct + '%';
-        document.getElementById('accPct').textContent = pct + '%';
-        document.getElementById('accCount').textContent = list.length + ' من 28 درس';
+        document.getElementById('accPct').textContent = arN(pct) + '%';
+        document.getElementById('accCount').textContent = arN(list.length) + ' من ' + arN(accTotal) + ' درس';
+      });
+      BH.progress.list('challenges').then(function (cl) {
+        var el = document.getElementById('accCh');
+        if (!el) return;
+        var tot = parseInt(el.dataset.total || '0', 10);
+        var n = (cl || []).length;
+        el.textContent = 'التحديات المحلولة: ' + arN(n) + (tot ? ' من ' + arN(tot) : '');
       });
       var certs = BH.cert.mine();
       var box = document.getElementById('accCerts');
@@ -766,7 +789,7 @@
       BH.progress.list(cc).then(function (done) {
         var doneSet = {};
         (done || []).forEach(function (x) { doneSet[String(x)] = 1; });
-        var need = (window.BH_COURSE_LESSONS || {})[cc] || 28;
+        var need = (window.BH_COURSE_LESSONS || {})[cc] || 0;
         var missing = 0;
         for (var i = 1; i <= need; i++) { if (!doneSet[String(i)]) missing++; }
         var examInfo = null;
@@ -881,12 +904,12 @@
       var html = '';
       exPool.forEach(function (q, qi) {
         var opts = q.o.map(function (o, oi) {
-          return '<label class="opt" style="cursor:pointer"><span class="k">' + 'أبجد'[oi] + '</span> ' + o +
+          return '<label class="opt" style="cursor:pointer"><span class="k">' + 'أبجد'[oi] + '</span> ' + qfmt(o) +
             '<input type="radio" name="q' + qi + '" value="' + oi + '" style="margin-inline-start:auto"></label>';
         }).join('');
         html += '<div class="quizcard quizq" data-a="' + q.a + '" style="margin-top:12px"><h4>' +
-          (qi + 1) + '. ' + q.q + '</h4>' + opts +
-          '<p class="qwhy"><b>السبب:</b> ' + q.why + '</p></div>';
+          (qi + 1) + '. ' + qfmt(q.q) + '</h4>' + opts +
+          '<p class="qwhy"><b>السبب:</b> ' + qfmt(q.why) + '</p></div>';
       });
       document.getElementById('examQuestions').innerHTML = html ||
         '<p class="small">مفيش أسئلة كفاية لسه. خلّص دروس الأول وجرّب تاني.</p>';
@@ -917,7 +940,7 @@
       box.style.display = 'block';
       if (pct >= 70) {
         box.className = 'formmsg good';
-        box.innerHTML = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%). نجحت ✓ ' +
+        box.innerHTML = 'نتيجتك ' + arN(right) + ' من ' + arN(total) + ' (' + arN(pct) + '%). نجحت ✓ ' +
           '<a href="/certificate.html?course=' + exCourse + '" style="color:inherit;text-decoration:underline">استلم شهادة الإتمام</a>';
         try {
           localStorage.setItem('bh-exam-' + exCourse, JSON.stringify({
@@ -927,7 +950,7 @@
         if (exLessons) BH.progress.mark(exCourse, exLessons);
       } else {
         box.className = 'formmsg bad';
-        box.innerHTML = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%). محتاج ٧٠٪ على الأقل. راجع الدروس وجرّب تاني.';
+        box.innerHTML = 'نتيجتك ' + arN(right) + ' من ' + arN(total) + ' (' + arN(pct) + '%). محتاج ٧٠٪ على الأقل. راجع الدروس وجرّب تاني.';
       }
     });
   }
@@ -982,13 +1005,13 @@
           return;
         }
         qzPick = shuffle(pool.slice()).slice(0, 10);
-        qzInfo.textContent = 'الأسئلة من ' + qzPick.length + ' سؤال، من دروس خلصتها فعلاً.';
+        qzInfo.textContent = 'الأسئلة من ' + arN(qzPick.length) + ' سؤال، من دروس خلصتها فعلاً.';
         var html = '<form id="qzForm" data-total="' + qzPick.length + '">';
         qzPick.forEach(function (item, qi) {
           html += '<div class="quizcard quizq" data-a="' + item.q.a + '" style="margin-top:12px"><h4>' +
-            (qi + 1) + '. ' + item.q.q + '</h4>';
+            (qi + 1) + '. ' + qfmt(item.q.q) + '</h4>';
           item.q.o.forEach(function (o, oi) {
-            html += '<label class="opt"><span class="k">' + 'أبجد'[oi] + '</span> ' + o +
+            html += '<label class="opt"><span class="k">' + 'أبجد'[oi] + '</span> ' + qfmt(o) +
               '<input type="radio" name="q' + qi + '" value="' + oi + '"></label>';
           });
           html += '<p class="qwhy"><b>من الدرس:</b> ' + item.title + '</p></div>';
@@ -1013,7 +1036,7 @@
           var answered = qzBox.querySelectorAll('input[type=radio]:checked').length;
           if (answered) BH.activity.bump('quiz', answered);
           qzRes.className = 'formmsg ' + (pct >= 70 ? 'good' : 'bad');
-          qzRes.textContent = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%).';
+          qzRes.textContent = 'نتيجتك ' + arN(right) + ' من ' + arN(total) + ' (' + arN(pct) + '%).';
         });
       });
     });
@@ -1048,7 +1071,7 @@
     });
     var pct = Math.round(done / 30 * 100);
     if (bar) bar.style.width = pct + '%';
-    if (pctEl) pctEl.textContent = pct + '%';
+    if (pctEl) pctEl.textContent = arN(pct) + '%';
     if (countEl) countEl.textContent = done + ' من ٣٠ يوم';
     if (cert) cert.style.display = (done >= 30 ? 'flex' : 'none');
   }

@@ -298,3 +298,28 @@ html[data-theme="light"] .chrow.bad,html[data-theme="light"] .chfail{background:
   .certsheet{box-shadow:none;margin:0;max-width:none;border-radius:0}
   body{background:#fff!important}
 }
+
+/* ---------- الشهادة على الموبايل ---------- */
+@media (max-width:640px){
+  .certwrap{padding:0 10px}
+  .certsheet{padding:20px 16px 16px;border-radius:12px}
+  .cbar{width:5px}
+  .ctop{flex-direction:column-reverse;gap:12px}
+  .cqrcard{width:100%;justify-content:flex-start;padding:8px 10px}
+  .cqrcard img{width:74px;height:74px}
+  .cqrcard span{max-width:none;font-size:10px}
+  .cmain{margin-top:14px}
+  .cmain h1{font-size:28px;line-height:1.35;margin-top:10px}
+  .clabel{font-size:10px;letter-spacing:.22em}
+  .ccourse{font-size:19px}
+  .crule{margin:12px 0 12px}
+  .cline{font-size:12.5px}
+  .cmetarow{flex-wrap:wrap;margin-top:12px;padding-top:10px}
+  .cmetarow>div{flex:1 1 45%;border-left:none;padding:6px 0}
+  .cmetarow b{font-size:11.5px}
+  .crow{flex-direction:column;align-items:center;gap:14px;margin-top:14px}
+  .cseal{width:60px;height:60px;font-size:15px}
+  .cscript{font-size:26px}
+  .csignline{width:150px}
+  .cverify{font-size:9.5px}
+}

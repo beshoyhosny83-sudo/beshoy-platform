@@ -4,6 +4,7 @@ import html as H
 import json
 import os
 import re
+import io
 import shutil
 
 from content_a import LESSONS as LA
@@ -97,7 +98,7 @@ COURSE_LESSONS = {
 COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
 _COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs']
 _META = {m['id']: m for m in COURSE_META}
-_HTML_LEAD = ('٢٨ درس من الصفر: من أول سطر لحد مشروع صفحة شخصية كاملة. كل درس فيه شرح مكتوب، '
+_HTML_LEAD = ('خمسون درسًا من الصفر: من أول سطر لحد مشروع صفحة شخصية كاملة. كل درس فيه شرح مكتوب، '
               'كود جاهز للنسخ، وكويز قصير. وفي الآخر اختبار نهائي وشهادة إتمام باسمك.')
 
 
@@ -119,12 +120,12 @@ def _build_course_defs():
             'glyph': '</>' if cid == 'html' else m.get('glyph', cid),
             'sub': 'هيكل أي صفحة ويب' if cid == 'html' else m.get('sub', ''),
             'level': 'مبتدئ' if cid == 'html' else m.get('level', 'مبتدئ'),
-            'total': 28 if cid == 'html' else m.get('lessons', 0),
+            'total': len(lessons) or m.get('lessons', 0),
             'lessons': lessons,
             'exam': COURSE_EXAMS.get(cid) or [],
             'legacy': cid == 'html',
             'title': m.get('title', 'كورس HTML كامل بالعربي — بيشوي حسني فور بروجرامينج'),
-            'desc': m.get('desc', '٢٨ درس HTML بالعربي: شرح مكتوب، كود جاهز، كويز لكل درس، واختبار نهائي وشهادة إتمام.'),
+            'desc': m.get('desc', '٥٠ درس HTML بالعربي: شرح مكتوب، كود جاهز، كويز لكل درس، واختبار نهائي وشهادة إتمام.'),
             'lead': _HTML_LEAD if cid == 'html' else m.get('lead', ''),
         })
     return out
@@ -236,6 +237,17 @@ def footer():
 </footer>
 '''
 
+def course_lessons_map():
+    return {c['id']: (len(c['lessons']) or c['total']) for c in COURSE_DEFS}
+
+def write_course_lessons():
+    _cl = course_lessons_map()
+    _names = {c['id']: 'كورس ' + c['name'] + ' كامل بالعربي' for c in COURSE_DEFS}
+    write('assets/course-lessons.js',
+          'window.BH_COURSE_LESSONS = ' + json.dumps(_cl) + ';\n'
+          'window.BH_COURSE_NAMES = ' + json.dumps(_names, ensure_ascii=False) + ';\n')
+    return _cl
+
 def page(title, desc, body, active='', extra_head='', canon='', og_type='website'):
     base = 'https://beshoy-platform-beshoyhosny83-4121.vercel.app'
     url = base + (canon or '/')
@@ -266,6 +278,7 @@ def page(title, desc, body, active='', extra_head='', canon='', og_type='website
 %s
 %s
 %s
+<script src="/assets/course-lessons.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script src="/assets/app.js"></script>
@@ -403,7 +416,7 @@ def build_course(c):
       <ul class="llist" style="max-height:none">%s      </ul>
     </section>''' % (esc(ph), '\n' + rows))
 
-    ranges = ''.join('%s: %s درس (من %s لـ %s)<br>' % (esc(ph), ar_num(len(items)), ar_num(items[0]['id']), ar_num(items[-1]['id']))
+    ranges = ''.join('%s: %s درس (من %s لـ %s)<br>' % (esc(ph), ar_num(len(items)), ar_num(items[0].get('_n', items[0]['id'])), ar_num(items[-1].get('_n', items[-1]['id'])))
                      for ph, items in phases)
     n = len(ls)
     body = '''<main class="wrap" id="courseMain" data-course="%s" data-total="%d">
@@ -580,7 +593,7 @@ def build_lesson(l, prev_l, next_l, c):
       </div>'''
 
     n = len(c['lessons'])
-    body = '''<main class="wrap" id="lessonMain" data-course="%s" data-lesson="%d">
+    body = '''<main class="wrap" id="lessonMain" data-course="%s" data-lesson="%d" data-total="%d">
   <div class="crumb"><a href="/">الرئيسية</a> / <a href="%s">%s</a> / <span>الدرس %s</span></div>
 
   <div class="lwrap">
@@ -641,7 +654,7 @@ def build_lesson(l, prev_l, next_l, c):
     </aside>
   </div>
 </main>
-''' % (c['id'], l['id'], course_url(c), c['name'], ar_num(l.get('_n', l['id'])),
+''' % (c['id'], l['id'], n, course_url(c), c['name'], ar_num(l.get('_n', l['id'])),
            video, ar_num(l.get('_n', l['id'])), esc(l['title']), esc(l['phase']), ar_num(l['min']),
            blocks, quiz, prev_link, next_link,
            ar_num(l.get('_n', l['id'])), ar_num(n), ar_num(n),
@@ -674,7 +687,7 @@ def build_exam(c):
   <section style="padding:26px 0 0;max-width:820px">
     <span class="eyebrow">&#9670; الاختبار النهائي</span>
     <h1 style="font-size:32px;margin-bottom:10px">اختبار كورس <em>%s</em></h1>
-    <p style="color:var(--muted);font-size:14.5px">%s سؤال بيتولّدوا من كويزات دروس الكورس مع كل محاولة، والترتيب والاختيارات بيتغيّروا. لازم تجيب ٧٠%%%% عشان تستلم شهادة إتمام باسمك.</p>
+    <p style="color:var(--muted);font-size:14.5px">%s سؤال بيتولّدوا من كويزات دروس الكورس مع كل محاولة، والترتيب والاختيارات بيتغيّروا. لازم تجيب ٧٠%% عشان تستلم شهادة إتمام باسمك.</p>
     <form id="examForm" data-course="%s" data-total="0" style="margin:22px 0 70px">
       <div id="examQuestions"><p class="small">بنجهّز الأسئلة…</p></div>
       <div id="examResult" class="formmsg" style="margin-top:20px"></div>
@@ -922,6 +935,7 @@ def build_auth():
 '''
     write('register.html', page('إنشاء حساب — بيشوي حسني فور بروجرامينج', 'اعمل حساب مجاني في منصة بيشوي حسني لمتابعة تقدمك واستلام شهادتك.', reg_body, ''))
 
+    _chtotal = len(__import__('challenges_data').CHALLENGES)
     acc_body = '''<main class="wrap" id="accountRoot">
   <div class="crumb"><a href="/">الرئيسية</a> / <span>حسابي</span></div>
   <h1 style="font-size:32px;margin:18px 0 4px">حسابي</h1>
@@ -931,10 +945,11 @@ def build_auth():
     <div class="accbox">
       <h2>تقدمي</h2>
       <div class="cprog"><div class="pbar" style="flex:1"><i id="accBar" style="width:0%"></i></div><b id="accPct" style="font-size:13px;color:var(--gold-l)">٠٪</b></div>
-      <p class="small" id="accCount" style="margin-bottom:6px">٠ من ٢٨ درس</p>
+      <p class="small" id="accCount" style="margin-bottom:6px">جاري التحميل…</p>
       <p class="small" id="accSync" style="margin-bottom:16px;color:var(--muted)">تقدمك وشهاداتك محفوظين على الجهاز ده.</p>
       <div class="accrow"><span>كورس HTML</span><a class="btn ghost" href="/courses/html.html">كمّل</a></div>
       <div class="accrow"><span>الاختبار النهائي</span><a class="btn ghost" href="/exam.html">ابدأ</a></div>
+      <div class="accrow"><span id="accCh" data-total="{{CHTOTAL}}">التحديات المحلولة: ٠</span><a class="btn ghost" href="/challenges.html">حلّ تحديات</a></div>
       <div class="hr"></div>
       <button class="btn ghost" id="signOut" type="button">تسجيل الخروج</button>
     </div>
@@ -955,6 +970,7 @@ def build_auth():
   </div>
 </main>
 '''
+    acc_body = acc_body.replace('{{CHTOTAL}}', str(_chtotal))
     write('account.html', page('حسابي — بيشوي حسني فور بروجرامينج', 'تقدمك في الكورسات وشهاداتك.', acc_body, ''))
 
     cert_body = '''<main class="certwrap" id="certRoot">
@@ -1016,7 +1032,7 @@ def build_auth():
   </div>
 </main>
 '''
-    _cl = {c['id']: (len(c['lessons']) or c['total']) for c in COURSE_DEFS}
+    _cl = write_course_lessons()
     cert_head = ('<script src="/assets/qrcode.js"></script>\n'
                  '<script>window.BH_COURSE_LESSONS=' + json.dumps(_cl) + ';'
                  + 'window.BH_COURSE_NAMES=' + json.dumps({c['id']: 'كورس ' + c['name'] + ' كامل بالعربي' for c in COURSE_DEFS}, ensure_ascii=False) + ';</script>\n')
@@ -1217,7 +1233,7 @@ def build_assets():
 ''')
 
     write('sw.js', '''/* Service worker — تحميل أوفلاين للصفحات الأساسية */
-const CACHE = 'bh-v1';
+const CACHE = 'bh-__BUILD_ID__';
 const CORE = ['/', '/courses/html.html', '/library.html', '/works.html', '/about.html',
   '/assets/style.css', '/assets/app.js', '/assets/auth.js', '/assets/config.js',
   '/icons/icon-192.png'];
@@ -1238,16 +1254,13 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   e.respondWith(
-    caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    })
+    fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req).then((hit) => hit || caches.match('/')))
   );
 });
 ''')
@@ -1255,6 +1268,13 @@ self.addEventListener('fetch', (e) => {
 # ---------------------------------------------------------------- main
 def main():
     os.makedirs(OUT, exist_ok=True)
+    # دروس الكورسات اللي لسه مش منشورة متفضلش في المخرجات (صفحات قديمة أو ناقصة)
+    for _c in COURSE_DEFS:
+        if _c not in LIVE_COURSES:
+            shutil.rmtree(os.path.join(OUT, 'learn', _c['id']), ignore_errors=True)
+            _ex = os.path.join(OUT, 'exam', _c['id'] + '.html')
+            if os.path.exists(_ex):
+                os.remove(_ex)
     build_assets()
     build_index()
     build_catalog()
@@ -1279,6 +1299,19 @@ def main():
     build_seo()
     build_about()
     build_auth()
+    # بصمة البناء: تغيّر أي ملف من الأساسيات = نسخة كاش جديدة
+    import hashlib
+    _h = hashlib.sha1()
+    for _f in ('assets/app.js', 'assets/style.css', 'assets/auth.js', 'assets/config.js',
+               'assets/course-lessons.js', 'assets/quizbank.js', 'index.html'):
+        _p = os.path.join(OUT, _f)
+        if os.path.exists(_p):
+            _h.update(io.open(_p, 'rb').read())
+    _bid = _h.hexdigest()[:10]
+    _swp = os.path.join(OUT, 'sw.js')
+    _sw = io.open(_swp, encoding='utf-8').read().replace('__BUILD_ID__', _bid)
+    io.open(_swp, 'w', encoding='utf-8').write(_sw)
+    print('build id:', _bid)
     print('courses:', [(c['id'], len(c['lessons'])) for c in LIVE_COURSES])
     print('library items:', len(LIB))
     print('built into', OUT)
