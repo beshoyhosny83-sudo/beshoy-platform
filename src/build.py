@@ -21,10 +21,125 @@ from exercises import EX as EXERCISES
 
 SRC = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(SRC), 'site')
+# ---------------- كورسات المنصة ----------------
+try:
+    from content_css_1 import LESSONS as CSS_1
+except ImportError:
+    CSS_1 = []
+try:
+    from content_css_2 import LESSONS as CSS_2
+except ImportError:
+    CSS_2 = []
+try:
+    from content_css_3 import LESSONS as CSS_3
+except ImportError:
+    CSS_3 = []
+try:
+    from content_css_4 import LESSONS as CSS_4
+except ImportError:
+    CSS_4 = []
+try:
+    from content_css_5 import LESSONS as CSS_5
+except ImportError:
+    CSS_5 = []
+try:
+    from content_css_6 import LESSONS as CSS_6
+except ImportError:
+    CSS_6 = []
+try:
+    from content_css_7 import LESSONS as CSS_7
+except ImportError:
+    CSS_7 = []
+try:
+    from content_css_8 import LESSONS as CSS_8
+except ImportError:
+    CSS_8 = []
+try:
+    from css_exam import EXAM as CSS_EXAM
+except ImportError:
+    CSS_EXAM = []
+
+from courses_data import COURSES as COURSE_META
+
+try:
+    from exercises_css import EX as EX_CSS
+except ImportError:
+    EX_CSS = {}
+EXERCISES_BY_COURSE = {'css': EX_CSS}
+
 LESSONS = LA + LB + LC + LD
 LIB = LIBS1 + LIBS2
 COURSE_ID = 'html'
 SITE = 'بيشوي حسني فور بروجرامينج'
+
+COURSE_LESSONS = {
+    'html': LA + LB + LC + LD,
+    'css': CSS_1 + CSS_2 + CSS_3 + CSS_4 + CSS_5 + CSS_6 + CSS_7 + CSS_8,
+}
+COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
+_COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs']
+_META = {m['id']: m for m in COURSE_META}
+_HTML_LEAD = ('٢٨ درس من الصفر: من أول سطر لحد مشروع صفحة شخصية كاملة. كل درس فيه شرح مكتوب، '
+              'كود جاهز للنسخ، وكويز قصير. وفي الآخر اختبار نهائي وشهادة إتمام باسمك.')
+
+
+def _exam_label(n):
+    if not n:
+        return 'اختبار نهائي'
+    return '%s اختبارات + نهائي' % ar_num(n)
+
+
+def _build_course_defs():
+    out = []
+    for i, cid in enumerate(_COURSE_IDS, 1):
+        m = _META.get(cid, {})
+        lessons = COURSE_LESSONS.get(cid, [])
+        out.append({
+            'id': cid,
+            'num': i,
+            'name': 'HTML' if cid == 'html' else m.get('name', cid.upper()),
+            'glyph': '</>' if cid == 'html' else m.get('glyph', cid),
+            'sub': 'هيكل أي صفحة ويب' if cid == 'html' else m.get('sub', ''),
+            'level': 'مبتدئ' if cid == 'html' else m.get('level', 'مبتدئ'),
+            'total': 28 if cid == 'html' else m.get('lessons', 0),
+            'lessons': lessons,
+            'exam': COURSE_EXAMS.get(cid) or [],
+            'legacy': cid == 'html',
+            'title': m.get('title', 'كورس HTML كامل بالعربي — بيشوي حسني فور بروجرامينج'),
+            'desc': m.get('desc', '٢٨ درس HTML بالعربي: شرح مكتوب، كود جاهز، كويز لكل درس، واختبار نهائي وشهادة إتمام.'),
+            'lead': _HTML_LEAD if cid == 'html' else m.get('lead', ''),
+        })
+    return out
+
+
+COURSE_DEFS = _build_course_defs()
+COURSE_BY_ID = {c['id']: c for c in COURSE_DEFS}
+LIVE_COURSES = [c for c in COURSE_DEFS if c['lessons']]
+LIVE_COURSE_IDS = [c['id'] for c in LIVE_COURSES]
+
+
+def lesson_url(c, lid):
+    return '/learn/%02d.html' % lid if c['legacy'] else '/learn/%s/%02d.html' % (c['id'], lid)
+
+
+def lesson_file(c, lid):
+    return 'learn/%02d.html' % lid if c['legacy'] else 'learn/%s/%02d.html' % (c['id'], lid)
+
+
+def course_url(c):
+    return '/courses/%s.html' % c['id']
+
+
+def course_file(c):
+    return 'courses/%s.html' % c['id']
+
+
+def exam_url(c):
+    return '/exam.html' if c['legacy'] else '/exam/%s.html' % c['id']
+
+
+def exam_file(c):
+    return 'exam.html' if c['legacy'] else 'exam/%s.html' % c['id']
 
 # ---------------------------------------------------------------- helpers
 def esc(s):
@@ -53,7 +168,7 @@ def write(path, content):
 # ---------------------------------------------------------------- layout
 NAV = [
     ('/', 'الرئيسية'),
-    ('/courses/html.html', 'الكورسات'),
+    ('/courses.html', 'الكورسات'),
     ('/roadmap.html', 'المسار'),
     ('/library.html', 'المكتبة'),
     ('/challenges.html', 'التحديات'),
@@ -65,7 +180,7 @@ NAV = [
 def header(active=''):
     links = ''
     for href, label in NAV:
-        cls = ' class="on"' if href == active else ''
+        cls = ' class="on"' if (href == active or (href == '/courses.html' and active.startswith('/courses'))) else ''
         links += '      <a href="%s"%s>%s</a>\n' % (href, cls, label)
     return '''<header>
   <div class="wrap nav">
@@ -136,29 +251,21 @@ def page(title, desc, body, active='', extra_head='', canon='', og_type='website
 ''' % (title, desc, extra_head, head_extra, header(active), body, footer())
 
 # ---------------------------------------------------------------- index
-COURSES = [
-    ('html', 'HTML', '</>', 'هيكل أي صفحة ويب', 'مبتدئ', 28, '٣ اختبارات + نهائي', True),
-    ('css', 'CSS', '{ }', 'تنسيق وتصميم الصفحة', 'مبتدئ', 52, '٥ اختبارات + نهائي', False),
-    ('js', 'JavaScript', 'JS', 'المنطق والتفاعل', 'متوسط', 81, '٦ اختبارات + نهائي', False),
-    ('react', 'React', 'Re', 'واجهات بمكوّنات', 'متقدم', 55, '٥ اختبارات', False),
-    ('python', 'Python', 'Py', 'لغة عامة سهلة', 'مبتدئ', 34, '٤ اختبارات + نهائي', False),
-    ('c', 'C', 'C', 'أساس الأنظمة', 'متوسط', 40, '٤ اختبارات + نهائي', False),
-    ('cpp', 'C++', 'C++', 'سرعة + كائنات', 'متقدم', 44, '٤ اختبارات + نهائي', False),
-    ('cs', 'C#', 'C#', 'تطبيقات وويب', 'متوسط', 38, '٤ اختبارات + نهائي', False),
-]
-
 def course_card(i, c):
-    cid, name, glyph, sub, level, n, exams, live = c
-    badge = {'مبتدئ': 'beg', 'متوسط': 'mid', 'متقدم': 'adv'}[level]
+    badge = {'مبتدئ': 'beg', 'متوسط': 'mid', 'متقدم': 'adv'}[c['level']]
+    live = bool(c['lessons'])
+    n = len(c['lessons']) if live else c['total']
     if live:
-        foot = '<div class="pbar"><i id="cbar-%s" style="width:0%%"></i></div><div style="display:flex;justify-content:space-between"><span class="small" id="ctext-%s">٠ من ٢٨ درس</span><span class="small" style="color:var(--gold-l)">ابدأ</span></div>' % (cid, cid)
+        foot = ('<div class="pbar"><i id="cbar-%s" style="width:0%%"></i></div>'
+                '<div style="display:flex;justify-content:space-between"><span class="small" id="ctext-%s">٠ من %s درس</span>'
+                '<span class="small" style="color:var(--gold-l)">ابدأ</span></div>' % (c['id'], c['id'], ar_num(n)))
         cls = 'card'
-        href = '/courses/html.html'
+        href = course_url(c)
         soon = ''
     else:
-        foot = '<span class="small">هيبدأ بعد ما تخلص <span class="ltr">HTML</span></span>'
+        foot = '<span class="small">هيبدأ بعد ما تخلص اللي قبله</span>'
         cls = 'card locked'
-        href = '/courses/%s.html' % cid
+        href = course_url(c)
         soon = '<span class="soon">قريبًا</span>'
     return '''    <a class="%s" href="%s">
       <span class="num">%s</span>
@@ -168,10 +275,14 @@ def course_card(i, c):
       <div style="display:flex;gap:8px;align-items:center"><span class="badge %s">%s</span>%s</div>
       <div class="meta"><span>%s درس</span><i>·</i><span>%s</span></div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%s</div>
-    </a>''' % (cls, href, '%02d' % (i + 1), H.escape(glyph, quote=False), name, sub, badge, level, soon, ar_num(n), exams, foot)
+    </a>''' % (cls, href, '%02d' % (i + 1), H.escape(c['glyph'], quote=False), c['name'], c['sub'],
+                 badge, c['level'], soon, ar_num(n),
+                 'كويز لكل درس + اختبار نهائي',
+                 foot)
+
 
 def build_index():
-    cards = '\n'.join(course_card(i, c) for i, c in enumerate(COURSES))
+    cards = '\n'.join(course_card(i, c) for i, c in enumerate(COURSE_DEFS))
     body = '''<main class="wrap">
   <section class="hero">
     <div>
@@ -184,8 +295,8 @@ def build_index():
       </div>
       <div class="stats">
         <div class="stat"><b>٨</b><span>كورسات مرتبة</span></div>
-        <div class="stat"><b>٢٨</b><span>درس HTML جاهز</span></div>
-        <div class="stat"><b>٨٤</b><span>سؤال كويز</span></div>
+        <div class="stat"><b>%s</b><span>درس جاهز</span></div>
+        <div class="stat"><b>%s</b><span>سؤال كويز</span></div>
         <div class="stat"><b>شهادة</b><span>في آخر كل كورس</span></div>
       </div>
     </div>
@@ -224,13 +335,36 @@ def build_index():
     <a class="btn ghost" href="/library.html">افتح المكتبة</a>
   </div>
 </main>
-''' % cards
+''' % (ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)),
+       ar_num(sum(len(l['quiz']) for c in LIVE_COURSES for l in c['lessons'])), cards)
     write('index.html', page('بيشوي حسني فور بروجرامينج — تعلّم البرمجة بالعربي', 'منصة تعليم برمجة بالعربي: كورسات HTML وCSS وJavaScript وغيرها، شرح مكتوب وكود وكويز وشهادة إتمام.', body, '/'))
 
+# ---------------------------------------------------------------- catalog
+def build_catalog():
+    cards = '\n'.join(course_card(i, c) for i, c in enumerate(COURSE_DEFS))
+    live_n = len(LIVE_COURSES)
+    body = '''<main class="wrap">
+  <div class="crumb"><a href="/">الرئيسية</a> / <span>الكورسات</span></div>
+  <section style="padding:26px 0 6px;max-width:860px">
+    <span class="eyebrow">&#9670; الكورسات</span>
+    <h1 style="font-size:34px;margin:12px 0 10px">٨ كورسات، مترتبة بالترتيب الصح</h1>
+    <p style="color:var(--muted);font-size:15.5px;line-height:2">ابدأ من <span class="ltr">HTML</span> وبعده <span class="ltr">CSS</span> وبعده <span class="ltr">JavaScript</span>، وبعدهم React وPython وC وC++ وC#. كل كورس فيه شرح مكتوب وكود جاهز وكويز لكل درس، وفي آخره اختبار نهائي وشهادة إتمام.</p>
+  </section>
+  <div class="grid" style="margin-top:18px">
+%s
+  </div>
+  <p class="small" style="margin:22px 0 70px">%s من %s كورس جاهزين دلوقتي، والباقي بيتنزل درس ورا درس.</p>
+</main>''' % (cards, ar_num(live_n), ar_num(len(COURSE_DEFS)))
+    write('courses.html', page('الكورسات — بيشوي حسني فور بروجرامينج',
+                               'كورسات البرمجة بالعربي: HTML وCSS وJavaScript وReact وPython وC وC++ وC#، شرح مكتوب وكود وكويز وشهادة إتمام.',
+                               body, '/courses.html'))
+
+
 # ---------------------------------------------------------------- course page
-def build_course():
+def build_course(c):
+    ls = c['lessons']
     phases = []
-    for l in LESSONS:
+    for l in ls:
         if not phases or phases[-1][0] != l['phase']:
             phases.append((l['phase'], []))
         phases[-1][1].append(l)
@@ -239,38 +373,41 @@ def build_course():
     for ph, items in phases:
         rows = ''
         for l in items:
-            rows += ('      <li data-l="%d"><span class="st">%s</span> <a class="tx" href="/learn/%02d.html">%s</a><span class="d">%s د</span></li>\n'
-                     % (l['id'], ar_num(l['id']), l['id'], esc(l['title']), ar_num(l['min'])))
+            rows += ('      <li data-l="%d"><span class="st">%s</span> <a class="tx" href="%s">%s</a><span class="d">%s د</span></li>\n'
+                     % (l['id'], ar_num(l['id']), lesson_url(c, l['id']), esc(l['title']), ar_num(l['min'])))
         parts.append('''    <section style="margin-bottom:26px">
       <h2 style="font-size:20px;margin-bottom:10px">%s</h2>
       <ul class="llist" style="max-height:none">%s      </ul>
     </section>''' % (esc(ph), '\n' + rows))
 
-    body = '''<main class="wrap" id="courseMain" data-course="html" data-total="28">
-  <div class="crumb"><a href="/">الرئيسية</a> / <span>كورس HTML</span></div>
+    ranges = ''.join('%s: %s درس (من %s لـ %s)<br>' % (esc(ph), ar_num(len(items)), ar_num(items[0]['id']), ar_num(items[-1]['id']))
+                     for ph, items in phases)
+    n = len(ls)
+    body = '''<main class="wrap" id="courseMain" data-course="%s" data-total="%d">
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses.html">الكورسات</a> / <span>كورس %s</span></div>
 
   <section class="hero" style="padding:34px 0 10px;grid-template-columns:1.3fr .7fr">
     <div>
-      <span class="eyebrow">◆ كورس ٠١ — مبتدئ</span>
-      <h1>كورس <em>HTML</em> كامل بالعربي</h1>
-      <p>٢٨ درس من الصفر: من أول سطر لحد مشروع صفحة شخصية كاملة. كل درس فيه شرح مكتوب، كود جاهز للنسخ، وكويز قصير. وفي الآخر اختبار نهائي وشهادة إتمام باسمك.</p>
+      <span class="eyebrow">&#9670; كورس %s &#183; %s</span>
+      <h1>كورس <em>%s</em> كامل بالعربي</h1>
+      <p>%s</p>
       <div class="cprog">
         <div class="pbar" style="flex:1"><i id="courseBar" style="width:0%%"></i></div>
         <b id="coursePct" style="font-size:13px;color:var(--gold-l)">٠٪</b>
       </div>
-      <p class="small" id="courseDone" style="margin-bottom:16px">٠ من ٢٨ درس</p>
+      <p class="small" id="courseDone" style="margin-bottom:16px">٠ من %s درس</p>
       <div class="herocta">
-        <a class="btn gold" id="continueBtn" href="/learn/01.html">ابدأ الدرس الأول</a>
-        <a class="btn ghost" href="/exam.html">الاختبار النهائي</a>
+        <a class="btn gold" id="continueBtn" href="%s">ابدأ الدرس الأول</a>
+        <a class="btn ghost" href="%s">الاختبار النهائي</a>
       </div>
     </div>
     <div class="panel">
       <div class="ring">
         <div class="circ"><span id="ringVal">٠٪</span></div>
-        <div><b style="font-size:14.5px">كورس HTML</b><br><span class="small">٢٨ درس · ٣ مراحل · اختبار نهائي</span></div>
+        <div><b style="font-size:14.5px">كورس %s</b><br><span class="small">%s درس &#183; %s مراحل &#183; اختبار نهائي</span></div>
       </div>
       <div class="hr"></div>
-      <p class="small" style="line-height:1.9">المرحلة الأولى: الأساسيات (١–٧)<br>المرحلة التانية: الروابط والوسائط والبيانات (٨–١٤)<br>المرحلة التالتة: الهيكل والفورمات والاحتراف (١٥–٢٨)</p>
+      <p class="small" style="line-height:1.9">%s</p>
     </div>
   </section>
 
@@ -278,13 +415,16 @@ def build_course():
 
   <section style="margin:10px 0 70px">
     <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
-      <div><b style="font-size:16px">الاختبار النهائي</b><br><span class="small">١٢ سؤال، لازم تجيب ٧٠٪ عشان تستلم شهادة إتمام الكورس.</span></div>
-      <a class="btn gold" href="/exam.html">ابدأ الاختبار</a>
+      <div><b style="font-size:16px">الاختبار النهائي</b><br><span class="small">%s سؤال، لازم تجيب ٧٠٪ عشان تستلم شهادة إتمام الكورس.</span></div>
+      <a class="btn gold" href="%s">ابدأ الاختبار</a>
     </div>
   </section>
 </main>
-''' % '\n'.join(parts)
-    write('courses/html.html', page('كورس HTML كامل بالعربي — بيشوي حسني فور بروجرامينج', '٢٨ درس HTML بالعربي: شرح مكتوب، كود جاهز، كويز لكل درس، واختبار نهائي وشهادة إتمام.', body, '/courses/html.html'))
+''' % (c['id'], n, c['name'], ar_num(c['num']), esc(c['level']), c['name'], c['lead'],
+           ar_num(n), lesson_url(c, ls[0]['id']), exam_url(c), c['name'], ar_num(n), ar_num(len(phases)),
+           chr(10).join(parts), ranges, ar_num(len(c['exam'])), exam_url(c))
+    write(course_file(c), page(c['title'], c['desc'], body, '/courses.html'))
+
 
 # ---------------------------------------------------------------- lessons
 def render_block(b):
@@ -300,31 +440,39 @@ def render_block(b):
         </div>
 ''' % (esc(fname), H.escape(b['code'], quote=False))
     if 'tip' in b:
-        return '        <div class="callout"><span>◆</span><span><b>نصيحة.</b> %s</span></div>\n' % inline(b['tip'])
+        return '        <div class="callout"><span>&#9670;</span><span><b>نصيحة.</b> %s</span></div>\n' % inline(b['tip'])
     if 'warn' in b:
-        return '        <div class="callout" style="border-color:rgba(220,110,110,.35);background:rgba(220,110,110,.07);color:#E8B4B4"><span>⚠</span><span><b>خد بالك.</b> %s</span></div>\n' % inline(b['warn'])
+        return '        <div class="callout" style="border-color:rgba(220,110,110,.35);background:rgba(220,110,110,.07);color:#E8B4B4"><span>&#9888;</span><span><b>خد بالك.</b> %s</span></div>\n' % inline(b['warn'])
     if 'list' in b:
         items = ''.join('          <li><span class="lbl">%s</span></li>\n' % inline(x) for x in b['list'])
         return '        <ul class="exlist" style="margin:10px 0 16px;display:flex;flex-direction:column;gap:8px">\n%s        </ul>\n' % items
     return ''
 
-def lesson_sidebar(cur):
+
+def lesson_sidebar(cur, c):
     rows = ''
-    for l in LESSONS:
+    for l in c['lessons']:
         cls = ' class="cur"' if l['id'] == cur else ''
-        st = '▶' if l['id'] == cur else '○'
-        rows += '          <li data-l="%d"%s><span class="st">%s</span> <a class="tx" href="/learn/%02d.html">%s</a><span class="d">%s د</span></li>\n' % (
-            l['id'], cls, st, l['id'], esc(l['title']), ar_num(l['min']))
+        st = '&#9654;' if l['id'] == cur else '&#9675;'
+        rows += '          <li data-l="%d"%s><span class="st">%s</span> <a class="tx" href="%s">%s</a><span class="d">%s د</span></li>\n' % (
+            l['id'], cls, st, lesson_url(c, l['id']), esc(l['title']), ar_num(l['min']))
     return rows
 
-def exercise_block(l):
-    ex = EXERCISES.get(l['id'])
+
+def _ex_for(course, lid):
+    if course == 'html':
+        return EXERCISES.get(lid)
+    return EXERCISES_BY_COURSE.get(course, {}).get(lid)
+
+
+def exercise_block(l, c):
+    ex = _ex_for(c['id'], l['id'])
     if not ex:
         return ''
     import json as _j
     tests = _j.dumps(ex['tests'], ensure_ascii=False)
     return (
-        '\n      <div class="exercise" id="lessonEx" data-lesson="' + str(l['id']) + '">\n'
+        '\n      <div class="exercise" id="lessonEx" data-course="' + c['id'] + '" data-lesson="' + str(l['id']) + '">\n'
         '        <b>تمرين الدرس: اكتب الكود بنفسك</b>\n'
         '        <p class="small">' + esc(ex['brief']) + '</p>\n'
         '        <div class="chsplit">\n'
@@ -348,7 +496,34 @@ def exercise_block(l):
     )
 
 
-def build_lesson(l, prev_l, next_l):
+def sandbox_block(l, course='html'):
+    """صندوق حر جوه الدرس: الطالب يكتب كود ويشوف النتيجة، والكود بيتحفظ على جهازه."""
+    starter = ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n'
+               '  <style>\n    body{font-family:sans-serif;padding:12px}\n  </style>\n</head>\n<body>\n\n</body>\n</html>')
+    return (
+        '\n      <div class="exercise" id="lessonSandbox" data-course="' + course + '" data-lesson="' + str(l['id']) + '">\n'
+        '        <b>جرّب بنفسك</b>\n'
+        '        <p class="small">صندوق حر: اكتب أي HTML أو CSS أو JavaScript وشوف النتيجة على طول. '
+        'الكود بيتحفظ على جهازك وبيرجعلك لما تفتح الدرس تاني.</p>\n'
+        '        <div class="chsplit">\n'
+        '          <div>\n'
+        '            <div class="chlabel">الكود</div>\n'
+        '            <textarea id="sbCode" dir="ltr" spellcheck="false" rows="14">' + esc(starter) + '</textarea>\n'
+        '            <div class="chactions">\n'
+        '              <button class="btn gold" id="sbRun" type="button">شغّل</button>\n'
+        '              <button class="btn ghost" id="sbReset" type="button">رجّع الفاضي</button>\n'
+        '            </div>\n'
+        '          </div>\n'
+        '          <div>\n'
+        '            <div class="chlabel">النتيجة</div>\n'
+        '            <iframe id="sbPrev" sandbox="allow-scripts allow-modals" title="نتيجة تجربتك"></iframe>\n'
+        '          </div>\n'
+        '        </div>\n'
+        '      </div>\n'
+    )
+
+
+def build_lesson(l, prev_l, next_l, c):
     blocks = ''.join(render_block(b) for b in l['blocks'])
     quiz = ''
     if l['quiz']:
@@ -368,11 +543,11 @@ def build_lesson(l, prev_l, next_l):
         <div id="quizResult" data-score="0" data-total="%d" style="display:none;margin:14px 0 4px;font-weight:800;color:var(--gold-l)"></div>
 %s''' % (len(l['quiz']), qs)
 
-    prev_link = ('<a class="btn ghost" href="/learn/%02d.html">→ الدرس السابق</a>' % prev_l['id']) if prev_l else '<span></span>'
+    prev_link = ('<a class="btn ghost" href="%s">&#8594; الدرس السابق</a>' % lesson_url(c, prev_l['id'])) if prev_l else '<span></span>'
     if next_l:
-        next_link = '<a class="btn gold" href="/learn/%02d.html">الدرس الجاي ←</a>' % next_l['id']
+        next_link = '<a class="btn gold" href="%s">الدرس الجاي &#8592;</a>' % lesson_url(c, next_l['id'])
     else:
-        next_link = '<a class="btn gold" href="/exam.html">الاختبار النهائي ←</a>'
+        next_link = '<a class="btn gold" href="%s">الاختبار النهائي &#8592;</a>' % exam_url(c)
 
     video = '''      <div class="player" style="display:grid;place-items:center;text-align:center;padding:24px">
         <div>
@@ -381,21 +556,22 @@ def build_lesson(l, prev_l, next_l):
         </div>
       </div>'''
 
-    body = '''<main class="wrap" id="lessonMain" data-course="html" data-lesson="%d">
-  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses/html.html">HTML</a> / <span>الدرس %s</span></div>
+    n = len(c['lessons'])
+    body = '''<main class="wrap" id="lessonMain" data-course="%s" data-lesson="%d">
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="%s">%s</a> / <span>الدرس %s</span></div>
 
   <div class="lwrap">
     <div>
 %s
 
       <h1 class="ltitle">الدرس %s: %s</h1>
-      <div class="lsub">%s · %s دقيقة</div>
+      <div class="lsub">%s &#183; %s دقيقة</div>
 
       <div class="acts">
-        <span class="act">👍 أعجبني</span>
+        <span class="act">&#128077; أعجبني</span>
         <span class="act">سهل</span>
         <span class="act">صعب</span>
-        <a class="act" href="/library.html">🔖 المكتبة</a>
+        <a class="act" href="/library.html">&#128278; المكتبة</a>
         <span class="act" id="lessonState"></span>
       </div>
 
@@ -410,12 +586,12 @@ def build_lesson(l, prev_l, next_l):
         %s
       </div>
       <div class="lnav" style="margin-top:10px">
-        <span class="small">الدرس %s من ٢٨</span>
-        <span class="small" id="lessonProgressText">تقدمك: ٠ من ٢٨</span>
+        <span class="small">الدرس %s من %s</span>
+        <span class="small" id="lessonProgressText">تقدمك: ٠ من %s</span>
       </div>
 
       %s
-      <div class="askbox" id="askLesson" data-course="html" data-lesson="الدرس %s: %s">
+      <div class="askbox" id="askLesson" data-course="%s" data-lesson="الدرس %s: %s">
         <b>مش فاهم حاجة في الدرس؟</b>
         <p class="small">اسأل عن أي نقطة في الدرس ده، والمساعد هيشرحها لك ببساطة.</p>
         <div class="askrow">
@@ -430,38 +606,44 @@ def build_lesson(l, prev_l, next_l):
       <div class="panel">
         <div class="ring">
           <div class="circ"><span id="ringVal">٠٪</span></div>
-          <div><b style="font-size:14.5px">كورس HTML</b><br><span class="small">٢٨ درس · اختبار نهائي</span></div>
+          <div><b style="font-size:14.5px">كورس %s</b><br><span class="small">%s درس &#183; اختبار نهائي</span></div>
         </div>
         <div class="hr"></div>
         <b style="font-size:13.5px">دروس الكورس</b>
         <ul class="llist">
 %s        </ul>
         <div class="hr"></div>
-        <a class="btn ghost wide" href="/courses/html.html">كل دروس الكورس</a>
+        <a class="btn ghost wide" href="%s">كل دروس الكورس</a>
       </div>
     </aside>
   </div>
 </main>
-''' % (l['id'], ar_num(l['id']), video, ar_num(l['id']), esc(l['title']), esc(l['phase']), ar_num(l['min']),
-       blocks, quiz, prev_link, next_link, exercise_block(l), ar_num(l['id']), ar_num(l['id']), esc(l['title']), lesson_sidebar(l['id']))
+''' % (c['id'], l['id'], course_url(c), c['name'], ar_num(l['id']),
+           video, ar_num(l['id']), esc(l['title']), esc(l['phase']), ar_num(l['min']),
+           blocks, quiz, prev_link, next_link,
+           ar_num(l['id']), ar_num(n), ar_num(n),
+           exercise_block(l, c) + sandbox_block(l, c['id']),
+           c['id'], ar_num(l['id']), esc(l['title']),
+           c['name'], ar_num(n), lesson_sidebar(l['id'], c), course_url(c))
     ld = '<script type="application/ld+json">' + json.dumps({
         '@context': 'https://schema.org', '@type': 'LearningResource',
         'name': 'الدرس %s: %s' % (l['id'], l['title']),
         'description': l['blocks'][0].get('p', l['title'])[:160],
         'inLanguage': 'ar',
-        'isPartOf': {'@type': 'Course', 'name': 'كورس HTML بالعربي'},
+        'isPartOf': {'@type': 'Course', 'name': 'كورس %s بالعربي' % c['name']},
         'provider': {'@type': 'Organization', 'name': 'بيشوي حسني فور بروجرامينج'},
         'timeRequired': 'PT%dM' % l['min'],
         'learningResourceType': 'lesson'
     }, ensure_ascii=False) + '</script>\n'
-    write('learn/%02d.html' % l['id'],
-          page('الدرس %s: %s — كورس HTML' % (ar_num(l['id']), l['title']),
-               l['blocks'][0].get('p', l['title'])[:150], body, '/courses/html.html',
-               extra_head=ld, canon='/learn/%02d.html' % l['id'], og_type='article'))
+    write(lesson_file(c, l['id']),
+          page('الدرس %s: %s — كورس %s' % (ar_num(l['id']), l['title'], c['name']),
+               l['blocks'][0].get('p', l['title'])[:150], body, course_url(c),
+               extra_head=ld, canon=lesson_url(c, l['id']), og_type='article'))
 
-def build_exam():
+
+def build_exam(c):
     qs = ''
-    for qi, q in enumerate(FINAL_EXAM):
+    for qi, q in enumerate(c['exam']):
         opts = ''
         for oi, o in enumerate(q['o']):
             opts += ('          <label class="opt" style="cursor:pointer"><span class="k">%s</span> %s'
@@ -472,22 +654,25 @@ def build_exam():
 %s      </div>
 ''' % (q['a'], ar_num(qi + 1), inline(q['q']), opts)
     body = '''<main class="wrap">
-  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses/html.html">HTML</a> / <span>الاختبار النهائي</span></div>
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="%s">%s</a> / <span>الاختبار النهائي</span></div>
   <section style="padding:26px 0 0;max-width:820px">
-    <span class="eyebrow">◆ الاختبار النهائي</span>
-    <h1 style="font-size:32px;margin-bottom:10px">اختبار كورس <em>HTML</em></h1>
-    <p style="color:var(--muted);font-size:14.5px">١٢ سؤال على كل الكورس. لازم تجيب ٧٠٪ عشان تستلم شهادة إتمام باسمك.</p>
-    <form id="examForm" data-total="12" style="margin:22px 0 70px">
+    <span class="eyebrow">&#9670; الاختبار النهائي</span>
+    <h1 style="font-size:32px;margin-bottom:10px">اختبار كورس <em>%s</em></h1>
+    <p style="color:var(--muted);font-size:14.5px">%s سؤال على كل الكورس. لازم تجيب ٧٠٪ عشان تستلم شهادة إتمام باسمك.</p>
+    <form id="examForm" data-course="%s" data-total="%d" style="margin:22px 0 70px">
 %s      <div id="examResult" class="formmsg" style="margin-top:20px"></div>
       <div class="lnav" style="margin-top:18px">
-        <a class="btn ghost" href="/courses/html.html">رجوع للكورس</a>
+        <a class="btn ghost" href="%s">رجوع للكورس</a>
         <button class="btn gold" type="submit">صحّح الاختبار</button>
       </div>
     </form>
   </section>
 </main>
-''' % qs
-    write('exam.html', page('الاختبار النهائي — كورس HTML', 'اختبار كورس HTML النهائي: ١٢ سؤال، والنجاح ٧٠٪ للحصول على شهادة إتمام.', body, '/courses/html.html'))
+''' % (course_url(c), c['name'], c['name'], ar_num(len(c['exam'])), c['id'], len(c['exam']), qs, course_url(c))
+    write(exam_file(c), page('الاختبار النهائي — كورس %s' % c['name'],
+                             'اختبار كورس %s النهائي: %s سؤال، والنجاح ٧٠٪ للحصول على شهادة إتمام.' % (c['name'], ar_num(len(c['exam']))),
+                             body, course_url(c)))
+
 
 # ---------------------------------------------------------------- library
 def _unused_build_library():
@@ -756,7 +941,7 @@ def build_auth():
     write('account.html', page('حسابي — بيشوي حسني فور بروجرامينج', 'تقدمك في الكورسات وشهاداتك.', acc_body, ''))
 
     cert_body = '''<main class="certwrap" id="certRoot">
-  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses/html.html">HTML</a> / <span>الشهادة</span></div>
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses.html">الكورسات</a> / <span>الشهادة</span></div>
 
   <div id="certGate" style="display:none" class="authcard" style="margin-top:20px">
     <h2 style="font-size:20px">الشهادة محتاجة اسمك</h2>
@@ -784,7 +969,7 @@ def build_auth():
       </div>
     </div>
     <div class="lnav" style="margin-top:22px">
-      <a class="btn ghost" href="/courses/html.html">رجوع للكورس</a>
+      <a class="btn ghost" href="/courses.html">رجوع للكورس</a>
       <button class="btn gold" type="button" onclick="window.print()">اطبع أو احفظ PDF</button>
     </div>
     <div class="lnav" style="margin-top:10px;flex-wrap:wrap">
@@ -794,8 +979,7 @@ def build_auth():
   </div>
 </main>
 '''
-    from courses_data import COURSES as _CRS
-    _cl = {c['id']: c['lessons'] for c in _CRS}
+    _cl = {c['id']: (len(c['lessons']) or c['total']) for c in COURSE_DEFS}
     cert_head = '<script>window.BH_COURSE_LESSONS=' + json.dumps(_cl) + ';</script>\n'
     write('certificate.html', page('شهادة إتمام — بيشوي حسني فور بروجرامينج', 'شهادة إتمام كورس HTML باسمك ورقم تحقق.', cert_body, '', cert_head))
 
@@ -815,7 +999,10 @@ def build_auth():
 # ---------------------------------------------------------------- assets
 # ---------------------------------------------------------------- quiz (امتحن نفسك)
 def build_quiz():
-    bank = [{'id': l['id'], 'phase': l['phase'], 'title': l['title'], 'quiz': l['quiz']} for l in LESSONS if l['quiz']]
+    bank = {}
+    for c in LIVE_COURSES:
+        bank[c['id']] = [{'id': l['id'], 'phase': l['phase'], 'title': l['title'], 'quiz': l['quiz']}
+                         for l in c['lessons'] if l['quiz']]
     write('assets/quizbank.js', 'window.BH_QUIZBANK = ' + json.dumps(bank, ensure_ascii=False) + ';\n')
 
     body = '''<main class="wrap" id="quizRoot">
@@ -830,20 +1017,13 @@ def build_quiz():
         <label class="field" style="margin:0;min-width:200px;flex:1">
           <span>اللغة</span>
           <select id="qzLang" style="width:100%;padding:12px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--txt);font-family:inherit">
-            <option value="html">HTML</option>
+            %s
           </select>
         </label>
         <label class="field" style="margin:0;min-width:200px;flex:1">
           <span>المستوى</span>
           <select id="qzPhase" style="width:100%;padding:12px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:var(--txt);font-family:inherit">
             <option value="all">كل المستويات</option>
-            <option value="الأساسيات">الأساسيات</option>
-            <option value="الروابط والوسائط">الروابط والوسائط</option>
-            <option value="البيانات">البيانات</option>
-            <option value="الهيكل الدلالي">الهيكل الدلالي</option>
-            <option value="الفورمات">الفورمات</option>
-            <option value="الاحتراف">الاحتراف</option>
-            <option value="المشروع">المشروع</option>
           </select>
         </label>
         <button class="btn gold" id="qzStart" type="button">ابدأ الامتحان</button>
@@ -856,6 +1036,8 @@ def build_quiz():
   </section>
 </main>
 '''
+    langs = ''.join('<option value="%s">%s</option>' % (c['id'], c['name']) for c in LIVE_COURSES)
+    body = body.replace('%s\n          </select>', langs + '\n          </select>', 1)
     write('quiz.html', page('امتحن نفسك — بيشوي حسني فور بروجرامينج',
                             'امتحن نفسك على دروس البرمجة اللي خلصتها: ١٠ أسئلة من الدروس المكتملة بس.',
                             body, '/courses/html.html', canon='/quiz.html',
@@ -926,7 +1108,10 @@ def build_seo():
             '/newsletter.html', '/ask-code.html', '/login.html', '/register.html', '/exam.html', '/verify.html']
     from courses_data import COURSES as CRS
     urls += ['/courses/%s.html' % c['id'] for c in CRS]
-    urls += ['/learn/%02d.html' % l['id'] for l in LESSONS]
+    urls += ['/courses.html']
+    for c in LIVE_COURSES:
+        urls += [lesson_url(c, l['id']) for l in c['lessons']]
+        urls += [exam_url(c)]
     items = ''.join('  <url><loc>%s%s</loc><changefreq>weekly</changefreq><priority>%s</priority></url>\n'
                     % (base, u, '1.0' if u == '/' else ('0.9' if '/learn/' in u else '0.7')) for u in urls)
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -941,6 +1126,18 @@ def build_assets():
 
     for f in ['app.js', 'auth.js']:
         shutil.copy(os.path.join(SRC, f), os.path.join(OUT, 'assets', f))
+
+    # أصول ثابتة (خطوط + أيقونات) بتتنسخ من static/ في الريبو
+    static = os.path.join(os.path.dirname(SRC), 'static')
+    if os.path.isdir(static):
+        for sub in os.listdir(static):
+            src_dir = os.path.join(static, sub)
+            if not os.path.isdir(src_dir):
+                continue
+            dst_dir = os.path.join(OUT, 'assets', sub) if sub == 'fonts' else os.path.join(OUT, sub)
+            os.makedirs(dst_dir, exist_ok=True)
+            for f in os.listdir(src_dir):
+                shutil.copy(os.path.join(src_dir, f), os.path.join(dst_dir, f))
 
     import json as _json
     _cfg = {}
@@ -1017,12 +1214,16 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     build_assets()
     build_index()
-    build_course()
-    for i, l in enumerate(LESSONS):
-        prev_l = LESSONS[i - 1] if i > 0 else None
-        next_l = LESSONS[i + 1] if i + 1 < len(LESSONS) else None
-        build_lesson(l, prev_l, next_l)
-    build_exam()
+    build_catalog()
+    for c in LIVE_COURSES:
+        build_course(c)
+        ls = c['lessons']
+        for i, l in enumerate(ls):
+            prev_l = ls[i - 1] if i > 0 else None
+            next_l = ls[i + 1] if i + 1 < len(ls) else None
+            build_lesson(l, prev_l, next_l, c)
+        if c['exam']:
+            build_exam(c)
     build_library()
     build_works()
     build_quiz()
@@ -1035,7 +1236,8 @@ def main():
     build_seo()
     build_about()
     build_auth()
-    print('lessons:', len(LESSONS), 'library items:', len(LIB))
+    print('courses:', [(c['id'], len(c['lessons'])) for c in LIVE_COURSES])
+    print('library items:', len(LIB))
     print('built into', OUT)
 
 if __name__ == '__main__':

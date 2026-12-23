@@ -23,6 +23,8 @@ def build_course_pages():
     base = 'https://beshoy-platform-beshoyhosny83-4121.vercel.app'
 
     for c in COURSES:
+        if c['id'] in B.LIVE_COURSE_IDS:
+            continue  # الكورس بقى ليه صفحة كورس حقيقية فيها الدروس
         learn = ''.join('        <li>' + B.inline(_isolate(x)) + '</li>\n' for x in c['learn'])
 
         units = ''

@@ -317,7 +317,7 @@
         : '<div class="chfail">لسه فيه شرط مش متحقق. بص على ✕ وصلّح.' + '</div>');
       if (allPass && !exSolved) {
         exSolved = true;
-        BH.progress.mark('exercises', String(exBox.dataset.lesson));
+        BH.progress.mark('exercises-' + (exBox.dataset.course || 'html'), String(exBox.dataset.lesson));
         BH.activity.bump('quiz');
       }
       exRun();
@@ -328,13 +328,33 @@
     document.getElementById('exReset').addEventListener('click', function () {
       exCode.value = exStarter; exOut.innerHTML = ''; exRun();
     });
-    BH.progress.list('exercises').then(function (list) {
+    BH.progress.list('exercises-' + (exBox.dataset.course || 'html')).then(function (list) {
       if ((list || []).indexOf(String(exBox.dataset.lesson)) > -1) {
         exSolved = true;
         exOut.innerHTML = '<div class="chwin">حلّيت التمرين ده قبل كده ✓</div>';
       }
     });
     exRun();
+  }
+
+  /* ---------- صندوق حر جوه الدرس (بيتحفظ على جهاز الطالب) ---------- */
+  var sbBox = document.getElementById('lessonSandbox');
+  if (sbBox) {
+    var sbCode = document.getElementById('sbCode');
+    var sbPrev = document.getElementById('sbPrev');
+    var sbKey = 'bh-sandbox-' + sbBox.dataset.course + '-' + sbBox.dataset.lesson;
+    var sbFirst = sbCode.value;
+    try { var sbSaved = localStorage.getItem(sbKey); if (sbSaved) sbCode.value = sbSaved; } catch (e) {}
+    function sbRun() { sbPrev.srcdoc = sbCode.value; }
+    function sbSave() { try { localStorage.setItem(sbKey, sbCode.value); } catch (e) {} }
+    document.getElementById('sbRun').addEventListener('click', function () { sbSave(); sbRun(); });
+    document.getElementById('sbReset').addEventListener('click', function () { sbCode.value = sbFirst; sbSave(); sbRun(); });
+    var sbTimer;
+    sbCode.addEventListener('input', function () {
+      clearTimeout(sbTimer);
+      sbTimer = setTimeout(function () { sbSave(); sbRun(); }, 700);
+    });
+    sbRun();
   }
 
   /* ---------- التحديات ---------- */
@@ -733,6 +753,7 @@
         if (picked && parseInt(picked.value, 10) === correct) right++;
         else if (picked) picked.closest('.opt').classList.add('bad');
       });
+      var exCourse = examForm.dataset.course || 'html';
       var pct = Math.round(right / total * 100);
       var answered = examForm.querySelectorAll('input[type=radio]:checked').length;
       if (answered) BH.activity.bump('quiz', answered);
@@ -741,8 +762,8 @@
       if (pct >= 70) {
         box.className = 'formmsg good';
         box.innerHTML = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%). نجحت ✓ ' +
-          '<a href="/certificate.html?course=html" style="color:inherit;text-decoration:underline">استلم شهادة الإتمام</a>';
-        BH.progress.mark('html', 28);
+          '<a href="/certificate.html?course=' + exCourse + '" style="color:inherit;text-decoration:underline">استلم شهادة الإتمام</a>';
+        BH.progress.mark(exCourse, total);
       } else {
         box.className = 'formmsg bad';
         box.innerHTML = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%). محتاج ٧٠٪ على الأقل. راجع الدروس وجرّب تاني.';
@@ -753,11 +774,23 @@
   /* ---------- امتحن نفسك ---------- */
   var qzRoot = document.getElementById('quizRoot');
   if (qzRoot && window.BH) {
-    var bank = window.BH_QUIZBANK || [];
+    var bank = window.BH_QUIZBANK || {};
     var qzBox = document.getElementById('qzBox');
     var qzInfo = document.getElementById('qzInfo');
     var qzRes = document.getElementById('qzResult');
     var qzPick = [];
+
+    function fillPhases() {
+      var lang = document.getElementById('qzLang').value;
+      var list = bank[lang] || [];
+      var seen = [];
+      list.forEach(function (l) { if (l.phase && seen.indexOf(l.phase) === -1) seen.push(l.phase); });
+      var sel = document.getElementById('qzPhase');
+      sel.innerHTML = '<option value="all">كل المستويات</option>' +
+        seen.map(function (ph) { return '<option value="' + ph + '">' + ph + '</option>'; }).join('');
+    }
+    document.getElementById('qzLang').addEventListener('change', fillPhases);
+    fillPhases();
 
     function shuffle(a) {
       for (var i = a.length - 1; i > 0; i--) {
@@ -768,12 +801,14 @@
     }
 
     document.getElementById('qzStart').addEventListener('click', function () {
+      var lang = document.getElementById('qzLang').value;
       var phase = document.getElementById('qzPhase').value;
+      var list = bank[lang] || [];
       qzRes.className = 'formmsg';
       qzRes.textContent = '';
-      BH.progress.list('html').then(function (done) {
+      BH.progress.list(lang).then(function (done) {
         var pool = [];
-        bank.forEach(function (l) {
+        list.forEach(function (l) {
           if (done.indexOf(l.id) === -1) return;
           if (phase !== 'all' && l.phase !== phase) return;
           l.quiz.forEach(function (q) {
