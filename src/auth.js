@@ -30,6 +30,7 @@
       return r.text().then(function (t) {
         var j = null;
         try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (r.status === 401) { del(SKEY); }
         if (!r.ok) {
           var msg = (j && (j.msg || j.message || j.error_description || j.error)) || ('خطأ ' + r.status);
           throw new Error(msg);

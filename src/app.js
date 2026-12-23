@@ -924,7 +924,14 @@
         box.innerHTML = html || '<p class="small">مفيش أسئلة كفاية لسه.</p>';
         examForm.dataset.total = exPool.length;
       }).catch(function (err) {
-        box.innerHTML = '<p class="small">' + (err.message || 'حصل خطأ، حدّث الصفحة وجرّب تاني.') + '</p>';
+        var msg = err && err.message ? err.message : 'حصل خطأ، حدّث الصفحة وجرّب تاني.';
+        if (/foreign key|JWT|401|AUTH_REQUIRED/i.test(msg)) {
+          msg = 'جلستك انتهت. سجّل دخولك تاني وابدأ الاختبار.';
+          box.innerHTML = '<p class="small">' + msg + '</p>' +
+            '<div style="margin-top:12px"><a class="btn gold" href="/login.html">تسجيل الدخول</a></div>';
+          return;
+        }
+        box.innerHTML = '<p class="small">' + msg + '</p>';
       });
     })();
 

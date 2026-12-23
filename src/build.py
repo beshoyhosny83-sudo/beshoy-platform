@@ -132,11 +132,14 @@ def _build_course_defs():
 
 
 # الكورسات اللي بقت جاهزة بالكامل وبتظهر على المنصة (الباقي بيتجهّز)
-READY_COURSES = {'html'}
+READY_COURSES = {'html', 'css'}
 
 COURSE_DEFS = _build_course_defs()
 for _c in COURSE_DEFS:
     _c['live'] = _c['id'] in READY_COURSES and bool(_c['lessons'])
+    # الاختبار النهائي بيتولّد من بنك الأسئلة على السيرفر، فمحتاج بس علامة إن الكورس ليه اختبار
+    if _c['live'] and not _c['exam']:
+        _c['exam'] = ['server'] * 25
 COURSE_BY_ID = {c['id']: c for c in COURSE_DEFS}
 LIVE_COURSES = [c for c in COURSE_DEFS if c['live']]
 LIVE_COURSE_IDS = [c['id'] for c in LIVE_COURSES]
