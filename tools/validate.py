@@ -5,6 +5,7 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -14,6 +15,82 @@ import build as B  # noqa: E402
 
 BLOCK_KEYS = {'h', 'p', 'code', 'tip', 'warn', 'list'}
 PLACEHOLDERS = ['TODO', 'TBD', 'لوريم', 'lorem', 'xxx', 'هنا الشرح']
+
+
+VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link',
+        'meta', 'param', 'source', 'track', 'wbr'}
+
+
+def check_css_text(css):
+    errs = []
+    if css.count('{') != css.count('}'):
+        errs.append('أقواس CSS مش متوازنة')
+    if re.search(r'(^|\s)//', css):
+        errs.append('فيه تعليق // في CSS (الصح /* */)')
+    css = re.sub(r'/\*[\s\S]*?\*/', '', css)
+    for block in re.findall(r'\{([^{}]*)\}', css):
+        for decl in block.split(';'):
+            decl = decl.strip()
+            if not decl:
+                continue
+            if ':' not in decl:
+                errs.append('تصريح CSS من غير نقطتين: %s' % decl[:40])
+    return errs
+
+
+def check_html_text(html):
+    errs = []
+    text = re.sub(r'<!--[\s\S]*?-->', '', html)
+    text = re.sub(r'<!DOCTYPE[^>]*>', '', text, flags=re.I)
+    # محتوى style/script ممكن يحتوي < > فبنشيله من فحص الوسوم
+    styles = re.findall(r'<style[^>]*>([\s\S]*?)</style>', text, flags=re.I)
+    text = re.sub(r'<style[^>]*>[\s\S]*?</style>', '', text, flags=re.I)
+    text = re.sub(r'<script[^>]*>[\s\S]*?</script>', '', text, flags=re.I)
+    stack = []
+    for m in re.finditer(r'<(/?)([a-zA-Z][\w:-]*)([^>]*?)(/?)>', text):
+        closing, name, attrs, selfclose = m.group(1), m.group(2).lower(), m.group(3), m.group(4)
+        if name in VOID or selfclose:
+            continue
+        if closing:
+            if not stack:
+                errs.append('قفل </%s> من غير فتح' % name)
+            elif stack[-1] != name:
+                errs.append('قفل </%s> جاي بدل </%s>' % (name, stack[-1]))
+                if name in stack:
+                    while stack and stack.pop() != name:
+                        pass
+            else:
+                stack.pop()
+        else:
+            stack.append(name)
+    if stack:
+        errs.append('وسوم مفتوحة من غير قفل: %s' % ', '.join(stack[:4]))
+    for css in styles:
+        for e in check_css_text(css):
+            errs.append('داخل <style>: ' + e)
+    return errs
+
+
+def check_code_block(course_id, block):
+    errs = []
+    code = block.get('code', '')
+    fname = (block.get('file') or '').lower()
+    if not code.strip():
+        return ['مثال كود فاضي']
+    if course_id == 'css' or fname.endswith('.css') or ('<' not in code and '{' in code):
+        errs += check_css_text(code)
+    elif course_id == 'html' or fname.endswith('.html'):
+        errs += check_html_text(code)
+    elif fname.endswith('.js'):
+        import tempfile
+        import subprocess
+        with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+            f.write(code)
+            path = f.name
+        r = subprocess.run(['node', '--check', path], capture_output=True, text=True)
+        if r.returncode != 0:
+            errs.append('خطأ في JS: ' + (r.stderr.strip().splitlines() or [''])[0][:80])
+    return errs
 
 
 def check_lessons(course):
@@ -54,6 +131,9 @@ def check_lessons(course):
                 errs.append('%s: بلوك بنوع غلط %s' % (tag, list(b.keys())))
                 continue
             val = b.get(list(keys)[0])
+            if 'code' in b:
+                for e in check_code_block(cid, b):
+                    errs.append('%s: كود الدرس: %s' % (tag, e))
             if isinstance(val, str):
                 if not val.strip():
                     errs.append('%s: بلوك فاضي' % tag)

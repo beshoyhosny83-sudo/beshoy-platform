@@ -101,6 +101,25 @@
     var doneBtn = document.getElementById('doneBtn');
     var stateEl = document.getElementById('lessonState');
 
+    function quizPassed() {
+      var box = document.getElementById('quizResult');
+      if (!box) return true;                       // درس من غير كويز
+      var score = parseInt(box.dataset.score || '0', 10);
+      var total = parseInt(box.dataset.total || '0', 10);
+      return total > 0 && score >= total;          // كل أسئلة الكويز صح
+    }
+    function exPassed() {
+      if (!document.getElementById('lessonEx')) return true;  // درس من غير تمرين
+      return window.BH_EX_OK === true;
+    }
+    function gateMsg() {
+      var need = [];
+      if (!quizPassed()) need.push('جاوب كويز الدرس كله صح');
+      if (!exPassed()) need.push('عدّي تمرين الدرس');
+      return need.length ? 'الشهادة بالدرس محتاجة: ' + need.join(' + ') + '.' : '';
+    }
+    window.BH_LESSON_GATE = { quiz: quizPassed, ex: exPassed, msg: gateMsg };
+
     function refresh() {
       BH.progress.list(course).then(function (list) {
         var isDone = list.indexOf(lesson) > -1;
@@ -117,9 +136,22 @@
     }
     if (doneBtn) {
       doneBtn.addEventListener('click', function () {
+        var msg = gateMsg();
+        if (msg) {
+          if (stateEl) {
+            stateEl.textContent = msg;
+            stateEl.style.color = '#E8B4B4';
+          }
+          return;
+        }
         BH.progress.mark(course, lesson).then(refresh);
       });
     }
+    // كل ما الطالب يجاوب سؤال أو يعدّي التمرين، نحدّث رسالة البوابة
+    document.addEventListener('click', function () {
+      if (!stateEl || !stateEl.style.color) return;
+      stateEl.textContent = gateMsg();
+    });
     refresh();
   }
 
@@ -372,6 +404,7 @@
       exOut.innerHTML = rows + (allPass
         ? '<div class="chwin">تمام، الحل صح ✓' + (exSolved ? '' : ' التمرين اتحفظ') + '</div>'
         : '<div class="chfail">لسه فيه شرط مش متحقق. بص على ✕ وصلّح.' + '</div>');
+      window.BH_EX_OK = allPass;
       if (allPass && !exSolved) {
         exSolved = true;
         BH.progress.mark('exercises-' + (exBox.dataset.course || 'html'), String(exBox.dataset.lesson));
@@ -388,6 +421,7 @@
     BH.progress.list('exercises-' + (exBox.dataset.course || 'html')).then(function (list) {
       if ((list || []).indexOf(String(exBox.dataset.lesson)) > -1) {
         exSolved = true;
+        window.BH_EX_OK = true;
         exOut.innerHTML = '<div class="chwin">حلّيت التمرين ده قبل كده ✓</div>';
       }
     });
@@ -735,17 +769,19 @@
         var need = (window.BH_COURSE_LESSONS || {})[cc] || 28;
         var missing = 0;
         for (var i = 1; i <= need; i++) { if (!doneSet[String(i)]) missing++; }
-        var examPassed = !!doneSet[String(need)];
+        var examInfo = null;
+        try { examInfo = JSON.parse(localStorage.getItem('bh-exam-' + cc) || 'null'); } catch (err) { examInfo = null; }
+        var examPassed = !!examInfo && examInfo.total > 0 && (examInfo.right / examInfo.total) >= 0.7;
         var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
-        if (missing > 0 && !examPassed) {
+        if (!examPassed) {
           var gEl = document.getElementById('certGate');
           gEl.style.display = 'block';
-          gEl.innerHTML = '<h2 style="font-size:20px">الشهادة لسه مش مفتوحة</h2>' +
-            '<p class="small" style="margin:8px 0 6px">الشهادة بتتفتح بعد ما تخلص دروس الكورس كلها، أو بعد ما تعدّي الاختبار النهائي.</p>' +
-            '<p class="small" style="margin:0 0 14px;color:var(--muted)">فاضل لك ' + arNum(missing) + ' درس من ' + arNum(need) + '.</p>' +
+          gEl.innerHTML = '<h2 style="font-size:20px">الشهادة بتتفتح بالاختبار النهائي</h2>' +
+            '<p class="small" style="margin:8px 0 6px">خلّص دروس الكورس، وبعدها عدّي الاختبار النهائي (٢٥ سؤال، والنجاح ٧٠٪). الشهادة بتطلع من نتيجة الاختبار مش من فتح الدروس.</p>' +
+            '<p class="small" style="margin:0 0 14px;color:var(--muted)">فاضل لك ' + arNum(missing) + ' درس من ' + arNum(need) + '، والاختبار لسه مش متعدّي.</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
             '<a class="btn gold" href="/courses/' + cc + '.html">كمّل الدروس</a>' +
-            '<a class="btn ghost" href="/exam.html">الاختبار النهائي</a></div>';
+            '<a class="btn ghost" href="' + (cc === 'html' ? '/exam.html' : '/exam/' + cc + '.html') + '">الاختبار النهائي</a></div>';
           document.getElementById('certBody').style.display = 'none';
           return;
         }

@@ -24,3 +24,36 @@ try:
 except urllib.error.HTTPError as e:
     print('HTTP',e.code); print(e.read().decode('utf-8')[:1500]); sys.exit(1)
 print(json.dumps({k:res.get(k) for k in ('id','url','readyState','target','alias')},ensure_ascii=False,indent=1))
+
+# بعد النشر: وجّه الدومين العام الثابت على النشر الجديد
+DOMAIN = 'beshoy-platform-preview.vercel.app'
+dep_id = res.get('id')
+if dep_id:
+    # استنى لحد ما النشر يبقى READY
+    import time
+    for _ in range(40):
+        try:
+            sreq = urllib.request.Request(
+                'https://api.vercel.com/v13/deployments/' + dep_id + '?teamId=' + TEAM,
+                headers={'Authorization': 'Bearer ' + TOKEN})
+            with urllib.request.urlopen(sreq, timeout=30) as sr:
+                st = json.loads(sr.read().decode()).get('readyState')
+        except Exception:
+            st = None
+        if st == 'READY':
+            break
+        if st in ('ERROR', 'CANCELED'):
+            print('deploy state:', st)
+            break
+        time.sleep(3)
+if dep_id:
+    try:
+        areq = urllib.request.Request(
+            'https://api.vercel.com/v2/deployments/' + dep_id + '/aliases?teamId=' + TEAM,
+            data=json.dumps({'alias': DOMAIN}).encode(), method='POST',
+            headers={'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json'})
+        with urllib.request.urlopen(areq, timeout=60) as ar:
+            ad = json.loads(ar.read().decode())
+        print('OPEN PREVIEW: https://' + ad.get('alias', DOMAIN) + '/')
+    except urllib.error.HTTPError as e:
+        print('alias failed', e.code, e.read().decode()[:300])
