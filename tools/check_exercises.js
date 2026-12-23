@@ -67,7 +67,7 @@ function BH_CSS(code) {
 }
 
 function runTests(ex, code) {
-  const dom = new JSDOM(code || '<html></html>', { runScripts: 'dangerously' });
+  const dom = new JSDOM(code || '<html></html>', { runScripts: 'dangerously', url: 'https://bh.test/' });
   const doc = dom.window.document;
   const c = BH_CSS(code || '');
   return ex.tests.map((t) => {
