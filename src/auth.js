@@ -250,9 +250,45 @@
     return 'BH-' + course.toUpperCase() + '-' + y + '-' + rnd;
   }
 
+  api.startExam = function (course) {
+    if (MODE !== 'supabase') return Promise.reject(new Error('الاختبار بيتصحح على السيرفر، ومحتاج حساب.'));
+    return sb('/rest/v1/rpc/bh_start_exam', { method: 'POST', body: { p_course: course, p_count: 25 } });
+  };
+
+  api.submitExam = function (attempt, answers) {
+    if (MODE !== 'supabase') return Promise.reject(new Error('الاختبار بيتصحح على السيرفر، ومحتاج حساب.'));
+    return sb('/rest/v1/rpc/bh_submit_exam', { method: 'POST', body: { p_attempt: attempt, p_answers: answers } });
+  };
+
+  api.claimCert = function (attempt, name) {
+    return sb('/rest/v1/rpc/bh_claim_certificate', { method: 'POST', body: { p_attempt: attempt, p_full_name: name } });
+  };
+
+  api.examAttempt = function (course) {
+    if (MODE !== 'supabase') return Promise.resolve(null);
+    return sb('/rest/v1/bh_exam_attempts?course=eq.' + encodeURIComponent(course) +
+              '&passed=is.true&select=id,score,total&order=finished_at.desc&limit=1')
+      .then(function (rows) { return (rows && rows[0]) || null; });
+  };
+
   api.cert = {
     issue: function (course, name) {
       var u = api.user();
+      if (MODE === 'supabase' && u) {
+        return api.examAttempt(course).then(function (att) {
+          if (!att) throw new Error('الشهادة بتطلع بعد النجاح في الاختبار النهائي.');
+          return api.claimCert(att.id, name);
+        }).then(function (c) {
+          var cert = {
+            cert_no: c.cert_no, user_id: u.id, course: c.course,
+            full_name: c.full_name, issued_at: c.issued_at
+          };
+          var store = read('bh-certs', {});
+          store[cert.cert_no] = cert;
+          write('bh-certs', store);
+          return cert;
+        });
+      }
       var all = read('bh-certs', {});
       var mine = null;
       Object.keys(all).forEach(function (k) {
