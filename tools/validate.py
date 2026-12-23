@@ -77,11 +77,7 @@ def check_code_block(course_id, block):
     fname = (block.get('file') or '').lower()
     if not code.strip():
         return ['مثال كود فاضي']
-    if course_id == 'css' or fname.endswith('.css') or ('<' not in code and '{' in code):
-        errs += check_css_text(code)
-    elif course_id == 'html' or fname.endswith('.html'):
-        errs += check_html_text(code)
-    elif fname.endswith('.js'):
+    if fname.endswith('.js'):
         import tempfile
         import subprocess
         with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
@@ -90,6 +86,10 @@ def check_code_block(course_id, block):
         r = subprocess.run(['node', '--check', path], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append('خطأ في JS: ' + (r.stderr.strip().splitlines() or [''])[0][:80])
+    elif course_id == 'css' or fname.endswith('.css') or ('<' not in code and '{' in code):
+        errs += check_css_text(code)
+    elif course_id == 'html' or fname.endswith('.html'):
+        errs += check_html_text(code)
     return errs
 
 
