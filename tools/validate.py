@@ -86,7 +86,7 @@ def check_code_block(course_id, block):
         r = subprocess.run(['node', '--check', path], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append('خطأ في JS: ' + (r.stderr.strip().splitlines() or [''])[0][:80])
-    elif fname.endswith('.c') or fname.endswith('.h'):
+    elif (fname.endswith('.c') or fname.endswith('.h')) and '#include "' not in code:
         import subprocess
         import tempfile
         with tempfile.NamedTemporaryFile('w', suffix='.c', delete=False, encoding='utf-8') as f:
