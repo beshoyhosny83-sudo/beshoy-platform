@@ -1,3 +1,6 @@
+@font-face{font-family:Playfair;src:url(fonts/Playfair-600.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:'Great Vibes';src:url(fonts/GreatVibes.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/Amiri-700.ttf);font-weight:700;font-display:swap}
 /* ---------- platform extras ---------- */
 .ltrchip{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:Mono,monospace;font-size:.86em;color:var(--gold-l);background:rgba(212,175,55,.08);border:1px solid var(--line);border-radius:6px;padding:0 6px;white-space:nowrap}
 html[data-theme="light"] .ltrchip{color:#6E5208;background:rgba(201,162,39,.12);border-color:rgba(154,116,20,.28)}
@@ -250,3 +253,48 @@ html[data-theme="light"] .chrow.bad,html[data-theme="light"] .chfail{background:
 #exPrev{width:100%;height:220px;border:1px solid var(--line);border-radius:12px;background:#fff}
 #sbPrev{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media (max-width:900px){#exPrev{height:260px}}
+
+/* ---------- ورقة الشهادة (مودرن) ---------- */
+.certsheet{max-width:980px;margin:18px auto 0;background:#fff;color:#111;border-radius:16px;
+  padding:34px 40px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.cbar{position:absolute;top:0;bottom:0;right:0;width:8px;background:linear-gradient(180deg,#B08D3F,#E3C87E 45%,#8A6A22)}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.cbrand b{display:block;font-family:Playfair,serif;letter-spacing:.26em;font-size:12.5px;color:#111}
+.cbrand span{display:block;margin-top:6px;font-size:12px;color:#8A8A8A}
+.cqrcard{display:flex;align-items:center;gap:12px;border:1px solid #ECECEC;border-radius:12px;padding:10px 14px;background:#FBFBFB}
+.cqrcard img{width:96px;height:96px;display:block}
+.cqrcard b{display:block;font-size:11.5px;color:#111}
+.cqrcard span{display:block;font-size:10.5px;color:#7A7A7A;line-height:1.7;max-width:150px}
+.cmain{margin-top:26px}
+.clabel{font-family:Playfair,serif;letter-spacing:.34em;text-transform:uppercase;color:#B08D3F;font-size:12px}
+.clabel2{font-size:11.5px;color:#9A9A9A;letter-spacing:.1em;margin-top:6px}
+.cmain h1{font-family:Cairo,sans-serif;font-weight:800;font-size:46px;line-height:1.2;color:#0C0C0C;margin:14px 0 0}
+.cnameen{font-family:Playfair,serif;font-size:15px;letter-spacing:.22em;color:#B08D3F;text-transform:uppercase;margin-top:6px}
+.crule{width:90px;height:3px;background:#B08D3F;margin:18px 0 16px}
+.cline{font-size:14px;color:#4A4A4A}
+.cline b{color:#111}
+.ccourse{font-family:Amiri,serif;font-weight:700;font-size:26px;color:#111;margin:6px 0 6px}
+.chours{font-size:12px;color:#8A8A8A}
+.cchip{display:inline-block;margin-top:12px;font-size:11px;color:#6B5A2E;background:#FBF5E4;border:1px solid #EADCB4;border-radius:999px;padding:5px 13px}
+.cverify{margin-top:20px;font-size:10.5px;color:#9A9A9A;line-height:1.9}
+.cverify b{color:#111;direction:ltr;display:inline-block}
+.cmetarow{display:flex;border-top:1px solid #ECECEC;margin-top:16px;padding-top:14px}
+.cmetarow>div{flex:1;padding-left:20px;border-left:1px solid #ECECEC}
+.cmetarow>div:last-child{border-left:none;padding-left:0}
+.cmetarow small{display:block;font-size:9.5px;letter-spacing:.14em;color:#A8A8A8;text-transform:uppercase}
+.cmetarow b{display:block;font-size:12.5px;color:#111;margin-top:5px}
+.cmetarow b.ltr{direction:ltr;text-align:right;font-family:Playfair,serif;letter-spacing:.05em}
+.crow{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px}
+.cseal{width:74px;height:74px;border-radius:50%;background:linear-gradient(145deg,#E8CE8C,#B08D3F 55%,#8A6A22);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:Playfair,serif;font-size:18px;letter-spacing:.05em;box-shadow:0 8px 20px rgba(176,141,63,.3)}
+.cseal span{font-size:7.5px;letter-spacing:.22em;opacity:.92}
+.csign{text-align:center}
+.cscript{font-family:'Great Vibes',cursive;font-size:34px;color:#111;line-height:1}
+.csignline{width:180px;height:1px;background:#111;margin:6px auto 6px}
+.csign small{font-size:10px;color:#7A7A7A}
+@media print{
+  header,footer,.crumb,.lnav{display:none!important}
+  .certsheet{box-shadow:none;margin:0;max-width:none;border-radius:0}
+  body{background:#fff!important}
+}

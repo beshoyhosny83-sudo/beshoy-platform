@@ -664,37 +664,31 @@ def build_lesson(l, prev_l, next_l, c):
                extra_head=ld, canon=lesson_url(c, l['id']), og_type='article'))
 
 
+EXAM_COUNT = 25
+
+
 def build_exam(c):
-    qs = ''
-    for qi, q in enumerate(c['exam']):
-        opts = ''
-        for oi, o in enumerate(q['o']):
-            opts += ('          <label class="opt" style="cursor:pointer"><span class="k">%s</span> %s'
-                     '<input type="radio" name="q%d" value="%d" style="margin-inline-start:auto"></label>\n'
-                     % ('أبجد'[oi], inline(o), qi, oi))
-        qs += '''      <div class="quizcard quizq" data-a="%d" style="margin-top:12px">
-        <h4>%s. %s</h4>
-%s      </div>
-''' % (q['a'], ar_num(qi + 1), inline(q['q']), opts)
-    body = '''<main class="wrap">
+    n = len(c['lessons'])
+    body = '''<main class="wrap" id="examRoot" data-course="%s" data-lessons="%d" data-count="%d">
   <div class="crumb"><a href="/">الرئيسية</a> / <a href="%s">%s</a> / <span>الاختبار النهائي</span></div>
   <section style="padding:26px 0 0;max-width:820px">
     <span class="eyebrow">&#9670; الاختبار النهائي</span>
     <h1 style="font-size:32px;margin-bottom:10px">اختبار كورس <em>%s</em></h1>
-    <p style="color:var(--muted);font-size:14.5px">%s سؤال على كل الكورس. لازم تجيب ٧٠٪ عشان تستلم شهادة إتمام باسمك.</p>
-    <form id="examForm" data-course="%s" data-total="%d" style="margin:22px 0 70px">
-%s      <div id="examResult" class="formmsg" style="margin-top:20px"></div>
+    <p style="color:var(--muted);font-size:14.5px">%s سؤال بيتولّدوا من كويزات دروس الكورس مع كل محاولة، والترتيب والاختيارات بيتغيّروا. لازم تجيب ٧٠%%%% عشان تستلم شهادة إتمام باسمك.</p>
+    <form id="examForm" data-course="%s" data-total="0" style="margin:22px 0 70px">
+      <div id="examQuestions"><p class="small">بنجهّز الأسئلة…</p></div>
+      <div id="examResult" class="formmsg" style="margin-top:20px"></div>
       <div class="lnav" style="margin-top:18px">
         <a class="btn ghost" href="%s">رجوع للكورس</a>
-        <button class="btn gold" type="submit">صحّح الاختبار</button>
+        <button class="btn gold" type="submit" id="examSubmit">صحّح الاختبار</button>
       </div>
     </form>
   </section>
-</main>
-''' % (course_url(c), c['name'], c['name'], ar_num(len(c['exam'])), c['id'], len(c['exam']), qs, course_url(c))
+</main>''' % (c['id'], n, EXAM_COUNT, course_url(c), c['name'], c['name'], ar_num(EXAM_COUNT), c['id'], course_url(c))
     write(exam_file(c), page('الاختبار النهائي — كورس %s' % c['name'],
-                             'اختبار كورس %s النهائي: %s سؤال، والنجاح ٧٠٪ للحصول على شهادة إتمام.' % (c['name'], ar_num(len(c['exam']))),
-                             body, course_url(c)))
+                             'اختبار كورس %s النهائي: %s سؤال، والنجاح ٧٠٪ للحصول على شهادة إتمام.' % (c['name'], ar_num(EXAM_COUNT)),
+                             body, course_url(c),
+                             extra_head='<script src="/assets/quizbank.js"></script>\n'))
 
 
 # ---------------------------------------------------------------- library
@@ -973,29 +967,49 @@ def build_auth():
   </div>
 
   <div id="certBody" style="display:none">
-    <div class="cert">
-      <div class="ribbon">شهادة إتمام</div>
-      <div class="chead">
-        <span class="cname">Beshoy Hosny</span>
-        <span class="seal">BH<br>2026</span>
+    <div class="certsheet">
+      <div class="cbar"></div>
+      <div class="ctop">
+        <div class="cbrand"><b>BESHOY HOSNY FOR PROGRAMMING</b><span>منصة بيشوي حسني فور بروجرامينج</span></div>
+        <div class="cqrcard">
+          <img id="certQr" alt="QR للتحقق">
+          <div><b>تحقّق فوري</b><span>امسح الكود أو افتح صفحة التحقق برقم الشهادة</span></div>
+        </div>
       </div>
-      <h1>شهادة إتمام</h1>
-      <div class="note">تشهد منصة بيشوي حسني فور بروجرامينج بأن</div>
-      <div class="certname" id="certName">—</div>
-      <div class="note">قد أتمّ بنجاح</div>
-      <div class="course" id="certCourse">كورس HTML كامل</div>
-      <div class="note">بعد اجتياز الاختبار النهائي والكويزات.</div>
-      <div class="cgrid">
-        <div>رقم الشهادة<b id="certNo" dir="ltr">—</b></div>
-        <div>تاريخ الإصدار<b id="certDate" dir="ltr">—</b></div>
-        <div>التحقق<b><a id="certLink" href="/verify.html" style="font-size:12px">صفحة التحقق</a></b></div>
+
+      <div class="cmain">
+        <div class="clabel">Certificate of Completion</div>
+        <div class="clabel2">شهادة إتمام محتوى تعليمي</div>
+        <h1 id="certName">—</h1>
+        <div id="certNameEn" class="cnameen"></div>
+        <div class="crule"></div>
+        <div class="cline">أتمّ بنجاح دراسة <b id="certCourseInline">الكورس</b> واجتاز الاختبار النهائي</div>
+        <div class="ccourse" id="certCourse">—</div>
+        <div class="chours" id="certHours">—</div>
+        <div class="cchip">شهادة إتمام محتوى تعليمي — ليست شهادة أكاديمية</div>
+      </div>
+
+      <div class="cverify" id="certVerifyLine">—</div>
+
+      <div class="cmetarow">
+        <div><small>تاريخ الإصدار</small><b id="certDate" dir="ltr">—</b></div>
+        <div><small>رقم الشهادة</small><b id="certNo" dir="ltr">—</b></div>
+        <div><small>الكورس</small><b id="certMetaCourse">—</b></div>
+      </div>
+
+      <div class="crow">
+        <div class="cseal">BH<span>2026</span></div>
+        <div class="csign">
+          <div class="cscript">Beshoy Hosny</div>
+          <div class="csignline"></div>
+          <small>المؤسس — منصة بيشوي حسني فور بروجرامينج</small>
+        </div>
       </div>
     </div>
-    <div class="lnav" style="margin-top:22px">
-      <a class="btn ghost" href="/courses.html">رجوع للكورس</a>
+
+    <div class="lnav" style="margin-top:22px;justify-content:center;gap:10px;flex-wrap:wrap">
+      <a class="btn ghost" href="/courses.html">رجوع للكورسات</a>
       <button class="btn gold" type="button" onclick="window.print()">اطبع أو احفظ PDF</button>
-    </div>
-    <div class="lnav" style="margin-top:10px;flex-wrap:wrap">
       <a class="btn ghost" id="shareWa" href="#" target="_blank" rel="noopener">شارك على واتساب</a>
       <a class="btn ghost" id="shareLi" href="#" target="_blank" rel="noopener">شارك على لينكدإن</a>
     </div>
@@ -1003,7 +1017,9 @@ def build_auth():
 </main>
 '''
     _cl = {c['id']: (len(c['lessons']) or c['total']) for c in COURSE_DEFS}
-    cert_head = '<script>window.BH_COURSE_LESSONS=' + json.dumps(_cl) + ';</script>\n'
+    cert_head = ('<script src="/assets/qrcode.js"></script>\n'
+                 '<script>window.BH_COURSE_LESSONS=' + json.dumps(_cl) + ';'
+                 + 'window.BH_COURSE_NAMES=' + json.dumps({c['id']: 'كورس ' + c['name'] + ' كامل بالعربي' for c in COURSE_DEFS}, ensure_ascii=False) + ';</script>\n')
     write('certificate.html', page('شهادة إتمام — بيشوي حسني فور بروجرامينج', 'شهادة إتمام كورس HTML باسمك ورقم تحقق.', cert_body, '', cert_head))
 
     verify_body = '''<main class="verifybox">
@@ -1149,6 +1165,10 @@ def build_assets():
 
     for f in ['app.js', 'auth.js']:
         shutil.copy(os.path.join(SRC, f), os.path.join(OUT, 'assets', f))
+    vendor = os.path.join(SRC, 'vendor')
+    if os.path.isdir(vendor):
+        for f in os.listdir(vendor):
+            shutil.copy(os.path.join(vendor, f), os.path.join(OUT, 'assets', f))
 
     # أصول ثابتة (خطوط + أيقونات) بتتنسخ من static/ في الريبو
     static = os.path.join(os.path.dirname(SRC), 'static')
