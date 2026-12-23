@@ -122,11 +122,11 @@ def check_exercise_shape(course, ex):
 
 
 def main():
-    wanted = sys.argv[1:] or [c['id'] for c in B.LIVE_COURSES]
+    wanted = sys.argv[1:] or [c['id'] for c in B.COURSE_DEFS if c['lessons']]
     all_errs = []
     all_ex = []
-    for c in B.LIVE_COURSES:
-        if c['id'] not in wanted:
+    for c in B.COURSE_DEFS:
+        if not c['lessons'] or c['id'] not in wanted:
             continue
         all_errs += check_lessons(c)
         exs = collect_exercises(c)

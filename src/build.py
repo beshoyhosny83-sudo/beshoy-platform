@@ -22,38 +22,16 @@ from exercises import EX as EXERCISES
 SRC = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(SRC), 'site')
 # ---------------- كورسات المنصة ----------------
-try:
-    from content_css_1 import LESSONS as CSS_1
-except ImportError:
-    CSS_1 = []
-try:
-    from content_css_2 import LESSONS as CSS_2
-except ImportError:
-    CSS_2 = []
-try:
-    from content_css_3 import LESSONS as CSS_3
-except ImportError:
-    CSS_3 = []
-try:
-    from content_css_4 import LESSONS as CSS_4
-except ImportError:
-    CSS_4 = []
-try:
-    from content_css_5 import LESSONS as CSS_5
-except ImportError:
-    CSS_5 = []
-try:
-    from content_css_6 import LESSONS as CSS_6
-except ImportError:
-    CSS_6 = []
-try:
-    from content_css_7 import LESSONS as CSS_7
-except ImportError:
-    CSS_7 = []
-try:
-    from content_css_8 import LESSONS as CSS_8
-except ImportError:
-    CSS_8 = []
+CSS_LESSONS = []
+CSS_EX = {}
+for _i in range(1, 13):
+    try:
+        _mod = __import__('content_css_%d' % _i)
+    except ImportError:
+        continue
+    CSS_LESSONS += getattr(_mod, 'LESSONS', [])
+    CSS_EX.update(getattr(_mod, 'EX', {}))
+
 try:
     from css_exam import EXAM as CSS_EXAM
 except ImportError:
@@ -66,11 +44,7 @@ from content_g import LESSONS as H_G, EX as H_EX_G
 from content_h import LESSONS as H_H, EX as H_EX_H
 from content_i import LESSONS as H_I, EX as H_EX_I
 
-try:
-    from exercises_css import EX as EX_CSS
-except ImportError:
-    EX_CSS = {}
-EXERCISES_BY_COURSE = {'css': EX_CSS}
+EXERCISES_BY_COURSE = {'css': CSS_EX}
 
 LESSONS = LA + LB + LC + LD
 LIB = LIBS1 + LIBS2
@@ -118,7 +92,7 @@ for _d in (H_EX_E, H_EX_F, H_EX_G, H_EX_H, H_EX_I):
 
 COURSE_LESSONS = {
     'html': HTML_LESSONS,
-    'css': CSS_1 + CSS_2 + CSS_3 + CSS_4 + CSS_5 + CSS_6 + CSS_7 + CSS_8,
+    'css': CSS_LESSONS,
 }
 COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
 _COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs']
@@ -137,7 +111,7 @@ def _build_course_defs():
     out = []
     for i, cid in enumerate(_COURSE_IDS, 1):
         m = _META.get(cid, {})
-        lessons = COURSE_LESSONS.get(cid, [])
+        lessons = [dict(l, _n=i + 1) for i, l in enumerate(COURSE_LESSONS.get(cid, []))]
         out.append({
             'id': cid,
             'num': i,

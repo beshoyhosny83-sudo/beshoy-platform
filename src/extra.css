@@ -248,4 +248,5 @@ html[data-theme="light"] .chrow.bad,html[data-theme="light"] .chfail{background:
 .exercise p{margin:4px 0 12px}
 #exCode{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--txt);font-family:Mono,monospace;font-size:12.5px;line-height:1.8;resize:vertical}
 #exPrev{width:100%;height:220px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#sbPrev{width:100%;height:260px;border:1px solid var(--line);border-radius:12px;background:#fff}
 @media (max-width:900px){#exPrev{height:260px}}
