@@ -86,6 +86,9 @@ def check_code_block(course_id, block):
         r = subprocess.run(['node', '--check', path], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append('خطأ في JS: ' + (r.stderr.strip().splitlines() or [''])[0][:80])
+    elif course_id == 'react' and not fname.endswith('.css'):
+        # JSX مش بيتفحص بـnode --check، والفحص الشكلي ليه مش CSS
+        pass
     elif course_id == 'css' or fname.endswith('.css') or ('<' not in code and '{' in code):
         errs += check_css_text(code)
     elif course_id == 'html' or fname.endswith('.html'):
