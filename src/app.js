@@ -1,0 +1,893 @@
+/* منصة بيشوي حسني فور بروجرامينج — سكريبت الصفحات */
+(function () {
+  'use strict';
+
+  /* ---------- الوضع الليلي/النهاري ---------- */
+  var TKEY = 'bh-theme';
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    var b = document.getElementById('themeBtn');
+    if (b) {
+      b.querySelector('.ico').textContent = (t === 'light' ? '🌙' : '☀');
+      b.querySelector('.lbl').textContent = (t === 'light' ? 'ليلي' : 'نهاري');
+    }
+  }
+  (function () {
+    var s = null;
+    try { s = localStorage.getItem(TKEY); } catch (e) {}
+    applyTheme(s === 'light' ? 'light' : 'dark');
+    var b = document.getElementById('themeBtn');
+    if (b) b.addEventListener('click', function () {
+      var c = document.documentElement.getAttribute('data-theme');
+      var n = (c === 'light' ? 'dark' : 'light');
+      applyTheme(n);
+      try { localStorage.setItem(TKEY, n); } catch (e) {}
+    });
+  })();
+
+  /* ---------- حالة الحساب في الهيدر ---------- */
+  function paintAuth(user) {
+    var slot = document.getElementById('authSlot');
+    if (!slot) return;
+    if (user) {
+      var name = (user.user_metadata && user.user_metadata.full_name) || (user.email || '').split('@')[0];
+      slot.innerHTML = '<a class="btn ghost" href="/account.html">' + name + '</a>';
+    } else {
+      slot.innerHTML = '<a class="btn ghost" href="/login.html">دخول</a>';
+    }
+  }
+  if (window.BH) {
+    BH.ready(function (u) { paintAuth(u); });
+  }
+
+  /* ---------- نسخ الكود ---------- */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    var box = btn.closest('.codewrap') || btn.closest('.codecard') || btn.parentElement;
+    var code = box.querySelector('pre code') || box.querySelector('pre');
+    if (!code) return;
+    var txt = code.innerText;
+    var label = btn.querySelector('.cl') || btn;
+    var done = function () {
+      var old = label.textContent;
+      label.textContent = 'تم النسخ';
+      btn.classList.add('done');
+      setTimeout(function () { label.textContent = old; btn.classList.remove('done'); }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () {});
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+  });
+
+  /* ---------- الكويز ---------- */
+  document.querySelectorAll('.quizq').forEach(function (q) {
+    var answered = false;
+    q.querySelectorAll('.opt').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        if (answered) return;
+        answered = true;
+        var correct = parseInt(q.dataset.a, 10);
+        var pick = parseInt(opt.dataset.i, 10);
+        q.querySelectorAll('.opt').forEach(function (o, i) {
+          if (i === correct) o.classList.add('ok');
+          else if (i === pick) o.classList.add('bad');
+        });
+        var why = q.querySelector('.qwhy');
+        if (why) why.classList.add('show');
+        var box = document.getElementById('quizResult');
+        if (box) {
+          var right = q.querySelectorAll('.opt.ok').length ? (pick === correct) : false;
+          var score = parseInt(box.dataset.score || '0', 10) + (right ? 1 : 0);
+          box.dataset.score = score;
+          var total = parseInt(box.dataset.total || '0', 10);
+          box.textContent = 'نتيجتك في الكويز: ' + score + ' من ' + total;
+          box.style.display = 'block';
+        }
+      });
+    });
+  });
+
+  /* ---------- صفحة الدرس ---------- */
+  var lessonMain = document.getElementById('lessonMain');
+  if (lessonMain && window.BH) {
+    var course = lessonMain.dataset.course;
+    var lesson = parseInt(lessonMain.dataset.lesson, 10);
+    var doneBtn = document.getElementById('doneBtn');
+    var stateEl = document.getElementById('lessonState');
+
+    function refresh() {
+      BH.progress.list(course).then(function (list) {
+        var isDone = list.indexOf(lesson) > -1;
+        if (doneBtn) {
+          doneBtn.textContent = isDone ? 'خلصت الدرس ✓' : 'خلصت الدرس';
+          doneBtn.classList.toggle('done', isDone);
+        }
+        if (stateEl) stateEl.textContent = isDone ? 'الدرس ده متسجل إنك خلصته.' : '';
+        var bar = document.getElementById('lessonProgressText');
+        if (bar) bar.textContent = 'تقدمك: ' + list.length + ' من 28';
+        var ring = document.getElementById('ringVal');
+        if (ring) ring.textContent = Math.round(list.length / 28 * 100) + '%';
+      });
+    }
+    if (doneBtn) {
+      doneBtn.addEventListener('click', function () {
+        BH.progress.mark(course, lesson).then(refresh);
+      });
+    }
+    refresh();
+  }
+
+  /* ---------- صفحة الكورس ---------- */
+  var courseMain = document.getElementById('courseMain');
+  if (courseMain && window.BH) {
+    var cid = courseMain.dataset.course;
+    BH.progress.list(cid).then(function (list) {
+      var total = parseInt(courseMain.dataset.total || '28', 10);
+      var pct = Math.round(list.length / total * 100);
+      var bar = document.getElementById('courseBar');
+      if (bar) bar.style.width = pct + '%';
+      var txt = document.getElementById('coursePct');
+      if (txt) txt.textContent = pct + '%';
+      var done = document.getElementById('courseDone');
+      if (done) done.textContent = list.length + ' من ' + total + ' درس';
+      list.forEach(function (n) {
+        var li = document.querySelector('.llist li[data-l="' + n + '"]');
+        if (li) { li.classList.add('dn'); var st = li.querySelector('.st'); if (st) st.textContent = '✓'; }
+      });
+      var nextLink = document.getElementById('continueBtn');
+      if (nextLink) {
+        var next = 1;
+        for (var i = 1; i <= total; i++) { if (list.indexOf(i) === -1) { next = i; break; } }
+        nextLink.setAttribute('href', '/learn/' + String(next).padStart(2, '0') + '.html');
+        nextLink.textContent = list.length ? 'كمّل من الدرس ' + next : 'ابدأ الدرس الأول';
+      }
+    });
+  }
+
+  /* ---------- المكتبة ---------- */
+  var libRoot = document.getElementById('libraryRoot');
+  if (libRoot) {
+    var pick = document.getElementById('pick');
+    var sec = document.getElementById('sec-html');
+    var lq = document.getElementById('lq');
+    var lempty = document.getElementById('lempty');
+    var libCount = document.getElementById('libCount');
+    var libCards = [].slice.call(sec.querySelectorAll('.codecard'));
+    var libHeads = [].slice.call(sec.querySelectorAll('.libcat'));
+    var libCat = 'all';
+
+    function libFilter() {
+      var term = (lq.value || '').trim().toLowerCase();
+      var shown = 0;
+      var perCat = {};
+      libCards.forEach(function (c) {
+        var okCat = (libCat === 'all' || c.dataset.cat === libCat);
+        var okQ = !term || (c.dataset.s || '').indexOf(term) > -1;
+        var ok = okCat && okQ;
+        c.style.display = ok ? '' : 'none';
+        if (ok) { shown++; perCat[c.dataset.cat] = (perCat[c.dataset.cat] || 0) + 1; }
+      });
+      libHeads.forEach(function (h) {
+        h.style.display = (libCat === 'all' && !term) ? '' : ((perCat[h.dataset.cat] || 0) ? '' : 'none');
+      });
+      if (libCount) libCount.textContent = shown + ' عنصر';
+      if (lempty) lempty.style.display = shown ? 'none' : 'block';
+    }
+
+    function libShow() {
+      if (pick) pick.style.display = 'none';
+      sec.classList.add('show');
+      document.querySelectorAll('.langcard').forEach(function (c) {
+        c.classList.toggle('on', c.dataset.lang === 'html');
+      });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      libFilter();
+    }
+    function libBack() {
+      if (pick) pick.style.display = '';
+      sec.classList.remove('show');
+      document.querySelectorAll('.langcard').forEach(function (c) { c.classList.remove('on'); });
+      libCat = 'all';
+      document.querySelectorAll('#libCats .chip').forEach(function (x) { x.classList.toggle('on', x.dataset.cat === 'all'); });
+    }
+
+    document.querySelectorAll('.langcard[data-lang]').forEach(function (c) {
+      c.addEventListener('click', libShow);
+    });
+    var backBtn = document.getElementById('libBack');
+    if (backBtn) backBtn.addEventListener('click', libBack);
+    if (lq) lq.addEventListener('input', libFilter);
+    document.querySelectorAll('#libCats .chip').forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        document.querySelectorAll('#libCats .chip').forEach(function (x) { x.classList.remove('on'); });
+        ch.classList.add('on');
+        libCat = ch.dataset.cat;
+        libFilter();
+      });
+    });
+    if ((location.hash || '') === '#html') libShow();
+  }
+
+  /* ---------- أعمالي ---------- */
+  var wgrid = document.getElementById('grid');
+  if (wgrid && document.getElementById('q')) {
+    var wq = document.getElementById('q');
+    var cards = [].slice.call(wgrid.querySelectorAll('.wcard'));
+    var cat = 'all';
+    var wempty = document.getElementById('empty');
+    function render() {
+      var term = (wq.value || '').trim().toLowerCase();
+      var n = 0;
+      cards.forEach(function (c) {
+        var okCat = (cat === 'all' || c.dataset.cat === cat);
+        var okQ = !term || c.innerText.toLowerCase().indexOf(term) > -1;
+        var ok = okCat && okQ;
+        c.style.display = ok ? '' : 'none';
+        if (ok) n++;
+      });
+      if (wempty) wempty.style.display = n ? 'none' : 'block';
+    }
+    document.querySelectorAll('.chip[data-cat]').forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        document.querySelectorAll('.chip[data-cat]').forEach(function (x) { x.classList.remove('on'); });
+        ch.classList.add('on');
+        cat = ch.dataset.cat;
+        render();
+      });
+    });
+    wq.addEventListener('input', render);
+  }
+
+  /* ---------- تسجيل الدخول وإنشاء حساب ---------- */
+  var loginForm = document.getElementById('loginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('formMsg');
+      var btn = loginForm.querySelector('button[type=submit]');
+      btn.disabled = true;
+      BH.signIn(loginForm.email.value, loginForm.password.value).then(function () {
+        location.href = '/account.html';
+      }).catch(function (err) {
+        msg.className = 'formmsg bad';
+        msg.textContent = err.message || 'حصل خطأ، جرّب تاني.';
+        btn.disabled = false;
+      });
+    });
+  }
+
+  var regForm = document.getElementById('registerForm');
+  if (regForm) {
+    regForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('formMsg');
+      var btn = regForm.querySelector('button[type=submit]');
+      if (regForm.password.value.length < 6) {
+        msg.className = 'formmsg bad';
+        msg.textContent = 'كلمة السر لازم تكون ٦ حروف على الأقل.';
+        return;
+      }
+      btn.disabled = true;
+      BH.signUp(regForm.email.value, regForm.password.value, regForm.fullname.value).then(function (u) {
+        if (u && u.pending) {
+          msg.className = 'formmsg good';
+          msg.textContent = 'بعتنا لك لينك تأكيد على بريدك. افتحه وبعدين سجّل الدخول.';
+          btn.disabled = false;
+          return;
+        }
+        location.href = '/account.html';
+      }).catch(function (err) {
+        msg.className = 'formmsg bad';
+        msg.textContent = err.message || 'حصل خطأ، جرّب تاني.';
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* ---------- تمرين الدرس (محرر + معاينة + تصحيح آلي) ---------- */
+  var exBox = document.getElementById('lessonEx');
+  if (exBox && window.BH && window.BH_EX) {
+    var exTests = window.BH_EX;
+    var exCode = document.getElementById('exCode');
+    var exPrev = document.getElementById('exPrev');
+    var exOut = document.getElementById('exTests');
+    var exStarter = exCode.value;
+    var exSolved = false;
+
+    function exRun() { exPrev.srcdoc = exCode.value; }
+
+    function exCheck() {
+      var code = exCode.value;
+      var doc = new DOMParser().parseFromString(code, 'text/html');
+      var allPass = true;
+      var rows = exTests.map(function (t) {
+        var pass = false;
+        try { pass = !!new Function('doc', 'code', t.js)(doc, code); } catch (e) { pass = false; }
+        if (!pass) allPass = false;
+        return '<div class="chrow ' + (pass ? 'ok' : 'bad') + '"><span>' + (pass ? '✓' : '✕') + '</span>' + t.t + '</div>';
+      }).join('');
+      exOut.innerHTML = rows + (allPass
+        ? '<div class="chwin">تمام، الحل صح ✓' + (exSolved ? '' : ' التمرين اتحفظ') + '</div>'
+        : '<div class="chfail">لسه فيه شرط مش متحقق. بص على ✕ وصلّح.' + '</div>');
+      if (allPass && !exSolved) {
+        exSolved = true;
+        BH.progress.mark('exercises', String(exBox.dataset.lesson));
+        BH.activity.bump('quiz');
+      }
+      exRun();
+    }
+
+    document.getElementById('exRun').addEventListener('click', exRun);
+    document.getElementById('exCheck').addEventListener('click', exCheck);
+    document.getElementById('exReset').addEventListener('click', function () {
+      exCode.value = exStarter; exOut.innerHTML = ''; exRun();
+    });
+    BH.progress.list('exercises').then(function (list) {
+      if ((list || []).indexOf(String(exBox.dataset.lesson)) > -1) {
+        exSolved = true;
+        exOut.innerHTML = '<div class="chwin">حلّيت التمرين ده قبل كده ✓</div>';
+      }
+    });
+    exRun();
+  }
+
+  /* ---------- التحديات ---------- */
+  var chList = document.getElementById('chList');
+  if (chList && window.BH_CHALLENGES && window.BH) {
+    var CHS = window.BH_CHALLENGES.challenges;
+    var solvedIds = {};
+    var cur = null;
+    var $ = function (id) { return document.getElementById(id); };
+
+    function byId(id) { for (var i = 0; i < CHS.length; i++) if (CHS[i].id === id) return CHS[i]; return null; }
+    function ptsOf() {
+      var t = 0;
+      CHS.forEach(function (c) { if (solvedIds[c.id]) t += c.points; });
+      return t;
+    }
+    function paintStats() {
+      var n = Object.keys(solvedIds).length;
+      if ($('chSolved')) $('chSolved').textContent = n;
+      if ($('chPoints')) $('chPoints').textContent = ptsOf();
+      document.querySelectorAll('.chcard').forEach(function (b) {
+        var d = b.querySelector('.chdone');
+        if (d) d.style.display = solvedIds[b.dataset.id] ? 'inline' : 'none';
+        b.classList.toggle('solved', !!solvedIds[b.dataset.id]);
+      });
+    }
+
+    function open(id) {
+      var c = byId(id);
+      if (!c) return;
+      cur = c;
+      $('chList').style.display = 'none';
+      $('chWork').style.display = 'block';
+      $('chTitle').textContent = c.title;
+      $('chBrief').textContent = c.brief;
+      $('chHint').textContent = 'تلميح: ' + c.hint;
+      $('chLevel').textContent = c.level + ' · ' + c.tech;
+      $('chPts').textContent = c.points;
+      $('chCode').value = c.starter;
+      $('chTests').innerHTML = '';
+      $('chPrev').srcdoc = c.starter;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function run() {
+      var code = $('chCode').value;
+      $('chPrev').srcdoc = code;
+    }
+
+    function check() {
+      var code = $('chCode').value;
+      var doc = new DOMParser().parseFromString(code, 'text/html');
+      var out = [];
+      var allPass = true;
+      cur.tests.forEach(function (t) {
+        var pass = false;
+        try { pass = !!new Function('doc', 'code', t.js)(doc, code); } catch (e) { pass = false; }
+        if (!pass) allPass = false;
+        out.push({ t: t.t, pass: pass });
+      });
+      $('chTests').innerHTML = out.map(function (r) {
+        return '<div class="chrow ' + (r.pass ? 'ok' : 'bad') + '"><span>' + (r.pass ? '✓' : '✕') + '</span>' + r.t + '</div>';
+      }).join('') + (allPass
+        ? '<div class="chwin">عدّيت التحدي ✓' + (solvedIds[cur.id] ? '' : ' خدت ' + cur.points + ' نقطة') + '</div>'
+        : '<div class="chfail">لسه فيه اختبار مش ناجح. صلّح الكود وجرّب تاني.</div>');
+      if (allPass && !solvedIds[cur.id]) {
+        solvedIds[cur.id] = true;
+        BH.progress.mark('challenges', cur.id);
+        BH.activity.bump('quiz');
+        paintStats();
+      }
+      run();
+    }
+
+    document.querySelectorAll('.chcard').forEach(function (b) {
+      b.addEventListener('click', function () { open(b.dataset.id); });
+    });
+    $('chBack').addEventListener('click', function () {
+      $('chWork').style.display = 'none';
+      $('chList').style.display = 'block';
+      cur = null;
+    });
+    $('chRun').addEventListener('click', run);
+    $('chCheck').addEventListener('click', check);
+    $('chReset').addEventListener('click', function () { if (cur) { $('chCode').value = cur.starter; run(); $('chTests').innerHTML = ''; } });
+
+    BH.progress.list('challenges').then(function (list) {
+      (list || []).forEach(function (id) { solvedIds[id] = true; });
+      paintStats();
+    });
+  }
+
+  /* ---------- المساعد (بوت الدرس + بوت الكود) ---------- */
+  function botsBase() {
+    return (window.BH_CONFIG && window.BH_CONFIG.botsBase) || '';
+  }
+  function showAnswer(el, text, bad) {
+    el.style.display = 'block';
+    el.className = 'askans' + (bad ? ' bad' : '');
+    el.textContent = '';
+    var lines = String(text).replace(/```/g, '').replace(/`/g, '').split('\n');
+    lines.forEach(function (ln) {
+      var d = document.createElement('div');
+      var hasAr = /[\u0600-\u06FF]/.test(ln);
+      var looksCode = /^\s*[<{]/.test(ln) || /<\/[a-z]/i.test(ln) || (/[A-Za-z]/.test(ln) && !hasAr);
+      if (ln.trim() && looksCode) {
+        d.dir = 'ltr';
+        d.style.textAlign = 'left';
+        d.style.fontFamily = 'Mono,monospace';
+        d.style.fontSize = '13px';
+        d.style.lineHeight = '1.9';
+      }
+      d.textContent = ln || ' ';
+      el.appendChild(d);
+    });
+  }
+  function askBot(path, payload, outEl, btn, btnLabel) {
+    var base = botsBase();
+    if (!base) { showAnswer(outEl, 'المساعد لسه مش متاح.', true); return; }
+    btn.disabled = true; btn.textContent = 'بيفكر…';
+    fetch(base + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      if (!res.ok) throw new Error((res.d && res.d.message) || 'error');
+      showAnswer(outEl, res.d.answer || 'مش قادر أجاوب دلوقتي.', false);
+    }).catch(function (e) {
+      showAnswer(outEl, (e && e.message && e.message !== 'error') ? e.message : 'حصلت مشكلة، جرّب تاني.', true);
+    }).then(function () {
+      btn.disabled = false; btn.textContent = btnLabel;
+    });
+  }
+
+  var askBox = document.getElementById('askLesson');
+  if (askBox) {
+    var askQ = document.getElementById('askQ');
+    var askA = document.getElementById('askA');
+    var askBtn = document.getElementById('askBtn');
+    var send = function () {
+      var q = (askQ.value || '').trim();
+      if (q.length < 3) { askQ.focus(); return; }
+      askBot('/ask/lesson', { question: q, lesson: askBox.dataset.lesson, course: askBox.dataset.course }, askA, askBtn, 'اسأل');
+    };
+    askBtn.addEventListener('click', send);
+    askQ.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  }
+
+  var codeForm = document.getElementById('codeForm');
+  if (codeForm) {
+    var codeIn = document.getElementById('codeIn');
+    var codeQ = document.getElementById('codeQ');
+    var codeA = document.getElementById('codeA');
+    var codeBtn = document.getElementById('codeBtn');
+    var codeMsg = document.getElementById('codeMsg');
+    codeForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = (codeIn.value || '').trim();
+      if (code.length < 3) {
+        codeMsg.className = 'formmsg bad';
+        codeMsg.textContent = 'الصق الكود الأول.';
+        return;
+      }
+      codeMsg.className = 'formmsg';
+      codeMsg.textContent = '';
+      codeA.style.display = 'none';
+      askBot('/ask/code', { code: code, question: (codeQ.value || '').trim() || 'إيه الغلط في الكود ده؟' }, codeA, codeBtn, 'اسأل عن الكود');
+    });
+  }
+
+  /* ---------- النشرة ---------- */
+  var nlForm = document.getElementById('nlForm');
+  if (nlForm) {
+    nlForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('nlMsg');
+      var email = (nlForm.querySelector('input[name=email]').value || '').trim();
+      var name = (nlForm.querySelector('input[name=name]').value || '').trim();
+      var endpoint = (window.BH_CONFIG && window.BH_CONFIG.newsletterEndpoint) || '';
+      msg.className = 'formmsg';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        msg.className = 'formmsg bad';
+        msg.textContent = 'اكتب بريد إلكتروني صحيح.';
+        return;
+      }
+      if (!endpoint) {
+        msg.className = 'formmsg note';
+        msg.innerHTML = 'التسجيل في النشرة لسه بيتجهّز. مش هيتسجل حاجة لحد ما نفتح التسجيل، وتقدر تبدأ من <a href="/courses/html.html" style="color:inherit;text-decoration:underline">كورس HTML</a> دلوقتي.';
+        return;
+      }
+      var btn = document.getElementById('nlBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'بنبعت…'; }
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, name: name, source: 'platform' })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('bad');
+        msg.className = 'formmsg good';
+        msg.textContent = 'وصلنا بريدك. بص في صندوق الوارد على رسالة التأكيد.';
+        nlForm.reset();
+      }).catch(function () {
+        msg.className = 'formmsg bad';
+        msg.textContent = 'حصلت مشكلة، جرّب تاني بعد شوية.';
+      }).then(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'اشترك في النشرة'; }
+      });
+    });
+  }
+
+  /* ---------- إحصائيات الأسبوع ---------- */
+  function wkScore(d) { return (d.lesson || 0) + (d.quiz || 0) + (d.day || 0) + (d.project || 0); }
+  function wkTile(n, label) {
+    return '<div class="wknum"><b>' + n + '</b><span>' + label + '</span></div>';
+  }
+  function renderStats() {
+    var bars = document.getElementById('wkBars');
+    var nums = document.getElementById('wkNums');
+    if (!bars || !nums || !BH.activity) return;
+    var wk = BH.activity.week();
+    var max = 1, sum = { lesson: 0, quiz: 0, day: 0, project: 0 };
+    wk.forEach(function (d) {
+      var t = wkScore(d.d);
+      if (t > max) max = t;
+      ['lesson', 'quiz', 'day', 'project'].forEach(function (k) { sum[k] += (d.d[k] || 0); });
+    });
+    var today = wk[wk.length - 1].date;
+    bars.innerHTML = wk.map(function (d) {
+      var t = wkScore(d.d);
+      var h = t ? Math.max(10, Math.round(t / max * 100)) : 3;
+      return '<div class="wkcol' + (d.date === today ? ' today' : '') + '">' +
+        '<div class="wkbar' + (t ? '' : ' zero') + '" style="height:' + h + '%">' + (t ? '<span>' + t + '</span>' : '') + '</div>' +
+        '<div class="wklbl">' + d.label + '</div></div>';
+    }).join('');
+    nums.innerHTML = wkTile(sum.lesson, 'درس خلصته') + wkTile(sum.quiz, 'سؤال حلّته') +
+      wkTile(sum.day, 'يوم في المسار') + wkTile(sum.project, 'مشروع حفظته') +
+      wkTile(BH.activity.streak(), 'يوم متواصل');
+  }
+
+  /* ---------- صفحة الحساب ---------- */
+  var accRoot = document.getElementById('accountRoot');
+  if (accRoot && window.BH) {
+    BH.ready(function (u) {
+      if (!u) { location.href = '/login.html'; return; }
+      document.getElementById('accName').textContent = BH.displayName();
+      document.getElementById('accEmail').textContent = u.email || '';
+      document.getElementById('accMode').textContent = (BH.mode === 'supabase' ? 'متصل بـ Supabase' : 'وضع معاينة محلي');
+      BH.progress.list('html').then(function (list) {
+        var pct = Math.round(list.length / 28 * 100);
+        document.getElementById('accBar').style.width = pct + '%';
+        document.getElementById('accPct').textContent = pct + '%';
+        document.getElementById('accCount').textContent = list.length + ' من 28 درس';
+      });
+      var certs = BH.cert.mine();
+      var box = document.getElementById('accCerts');
+      if (certs.length) {
+        box.innerHTML = certs.map(function (c) {
+          return '<div class="accrow"><span>شهادة إتمام — كورس ' + c.course.toUpperCase() + '</span>' +
+            '<a class="btn ghost" href="/certificate.html?course=' + c.course + '">اعرضها</a></div>';
+        }).join('');
+      } else {
+        box.innerHTML = '<div class="accrow"><span>مفيش شهادات لحد الآن. خلّص الكورس والاختبار النهائي.</span></div>';
+      }
+      renderStats();
+      var syncEl = document.getElementById('accSync');
+      if (syncEl) {
+        syncEl.textContent = (BH.mode === 'supabase')
+          ? 'تقدمك وشهاداتك متزامنين على كل الأجهزة اللي بتدخل منها.'
+          : 'تقدمك وشهاداتك محفوظين على الجهاز ده.';
+      }
+      var lb = document.getElementById('lbList');
+      if (lb) {
+        BH.leaderboard(20).then(function (rows) {
+          if (!rows || !rows.length) {
+            lb.innerHTML = '<div class="accrow"><span>الترتيب هيظهر أول ما طلبة يبدأوا يخلّصوا دروس.</span></div>';
+            return;
+          }
+          lb.innerHTML = rows.map(function (r, i) {
+            var me = u && r.user_id === u.id;
+            return '<div class="accrow"' + (me ? ' style="border-color:var(--gold-l)"' : '') + '><span>' +
+              (i + 1) + '. ' + (r.full_name || 'طالب') + (me ? ' (انت)' : '') + '</span>' +
+              '<span class="ltr">' + r.lessons + ' درس</span></div>';
+          }).join('');
+        });
+      }
+    });
+    var out = document.getElementById('signOut');
+    if (out) out.addEventListener('click', function () {
+      BH.signOut().then(function () { location.href = '/'; });
+    });
+  }
+
+  /* ---------- الشهادة ---------- */
+  var certRoot = document.getElementById('certRoot');
+  if (certRoot && window.BH) {
+    var params = new URLSearchParams(location.search);
+    var cc = params.get('course') || 'html';
+    BH.ready(function (u) {
+      var name = params.get('name') || (u ? BH.displayName() : '');
+      if (BH.mode === 'supabase' && !u) {
+        var lg = document.getElementById('certGate');
+        lg.style.display = 'block';
+        lg.innerHTML = '<h2 style="font-size:20px">الشهادة محتاجة حساب</h2>' +
+          '<p class="small" style="margin:8px 0 14px">سجّل دخولك الأول عشان الشهادة تطلع باسمك وتتحقق منها من أي جهاز.</p>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+          '<a class="btn gold" href="/login.html">تسجيل الدخول</a>' +
+          '<a class="btn ghost" href="/register.html">إنشاء حساب</a></div>';
+        document.getElementById('certBody').style.display = 'none';
+        return;
+      }
+      if (!name) {
+        document.getElementById('certGate').style.display = 'block';
+        document.getElementById('certBody').style.display = 'none';
+        return;
+      }
+      BH.progress.list(cc).then(function (done) {
+        var doneSet = {};
+        (done || []).forEach(function (x) { doneSet[String(x)] = 1; });
+        var need = (window.BH_COURSE_LESSONS || {})[cc] || 28;
+        var missing = 0;
+        for (var i = 1; i <= need; i++) { if (!doneSet[String(i)]) missing++; }
+        var examPassed = !!doneSet[String(need)];
+        var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+        if (missing > 0 && !examPassed) {
+          var gEl = document.getElementById('certGate');
+          gEl.style.display = 'block';
+          gEl.innerHTML = '<h2 style="font-size:20px">الشهادة لسه مش مفتوحة</h2>' +
+            '<p class="small" style="margin:8px 0 6px">الشهادة بتتفتح بعد ما تخلص دروس الكورس كلها، أو بعد ما تعدّي الاختبار النهائي.</p>' +
+            '<p class="small" style="margin:0 0 14px;color:var(--muted)">فاضل لك ' + arNum(missing) + ' درس من ' + arNum(need) + '.</p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+            '<a class="btn gold" href="/courses/' + cc + '.html">كمّل الدروس</a>' +
+            '<a class="btn ghost" href="/exam.html">الاختبار النهائي</a></div>';
+          document.getElementById('certBody').style.display = 'none';
+          return;
+        }
+      document.getElementById('certGate').style.display = 'none';
+      document.getElementById('certBody').style.display = 'block';
+      BH.cert.issue(cc, name).then(function (cert) {
+        document.getElementById('certName').textContent = cert.full_name;
+        document.getElementById('certCourse').textContent = 'كورس ' + cert.course.toUpperCase() + ' كامل';
+        document.getElementById('certNo').textContent = cert.cert_no;
+        document.getElementById('certDate').textContent = cert.issued_at;
+        document.getElementById('certLink').href = '/verify.html?no=' + cert.cert_no;
+        var vurl = location.origin + '/verify.html?no=' + cert.cert_no;
+        var msg = 'خلصت كورس ' + cert.course.toUpperCase() + ' على منصة بيشوي حسني فور بروجرامينج. شهادة الإتمام: ' + vurl;
+        var wa = document.getElementById('shareWa');
+        if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+        var li = document.getElementById('shareLi');
+        if (li) li.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(vurl);
+      });
+      });
+    });
+  }
+
+  /* ---------- التحقق ---------- */
+  var verifyForm = document.getElementById('verifyForm');
+  if (verifyForm && window.BH) {
+    var res = document.getElementById('verifyRes');
+    var run = function (no) {
+      BH.cert.verify(no).then(function (c) {
+        if (c) {
+          res.className = 'verifyres ok';
+          res.innerHTML = '<b>شهادة صحيحة ✓</b><div style="margin-top:8px;font-size:13.5px">' +
+            'الاسم: ' + c.full_name + '<br>الكورس: ' + c.course.toUpperCase() +
+            '<br>تاريخ الإصدار: ' + c.issued_at + '<br>رقم الشهادة: ' + c.cert_no + '</div>';
+        } else {
+          res.className = 'verifyres no';
+          res.innerHTML = '<b>مفيش شهادة بالرقم ده.</b><div style="margin-top:6px;font-size:13px">راجع الرقم زي ما هو مكتوب في الشهادة.</div>';
+        }
+      });
+    };
+    verifyForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      run(verifyForm.no.value);
+    });
+    var pno = new URLSearchParams(location.search).get('no');
+    if (pno) { verifyForm.no.value = pno; run(pno); }
+  }
+
+  /* ---------- الاختبار النهائي ---------- */
+  var examForm = document.getElementById('examForm');
+  if (examForm && window.BH) {
+    examForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var total = parseInt(examForm.dataset.total, 10);
+      var right = 0;
+      examForm.querySelectorAll('.quizq').forEach(function (q) {
+        var correct = parseInt(q.dataset.a, 10);
+        var picked = q.querySelector('input:checked');
+        q.querySelectorAll('.opt').forEach(function (o, i) {
+          o.classList.remove('ok', 'bad');
+          if (i === correct) o.classList.add('ok');
+        });
+        if (picked && parseInt(picked.value, 10) === correct) right++;
+        else if (picked) picked.closest('.opt').classList.add('bad');
+      });
+      var pct = Math.round(right / total * 100);
+      var answered = examForm.querySelectorAll('input[type=radio]:checked').length;
+      if (answered) BH.activity.bump('quiz', answered);
+      var box = document.getElementById('examResult');
+      box.style.display = 'block';
+      if (pct >= 70) {
+        box.className = 'formmsg good';
+        box.innerHTML = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%). نجحت ✓ ' +
+          '<a href="/certificate.html?course=html" style="color:inherit;text-decoration:underline">استلم شهادة الإتمام</a>';
+        BH.progress.mark('html', 28);
+      } else {
+        box.className = 'formmsg bad';
+        box.innerHTML = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%). محتاج ٧٠٪ على الأقل. راجع الدروس وجرّب تاني.';
+      }
+    });
+  }
+
+  /* ---------- امتحن نفسك ---------- */
+  var qzRoot = document.getElementById('quizRoot');
+  if (qzRoot && window.BH) {
+    var bank = window.BH_QUIZBANK || [];
+    var qzBox = document.getElementById('qzBox');
+    var qzInfo = document.getElementById('qzInfo');
+    var qzRes = document.getElementById('qzResult');
+    var qzPick = [];
+
+    function shuffle(a) {
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    document.getElementById('qzStart').addEventListener('click', function () {
+      var phase = document.getElementById('qzPhase').value;
+      qzRes.className = 'formmsg';
+      qzRes.textContent = '';
+      BH.progress.list('html').then(function (done) {
+        var pool = [];
+        bank.forEach(function (l) {
+          if (done.indexOf(l.id) === -1) return;
+          if (phase !== 'all' && l.phase !== phase) return;
+          l.quiz.forEach(function (q) {
+            pool.push({ lesson: l.id, title: l.title, q: q });
+          });
+        });
+        if (!pool.length) {
+          qzBox.innerHTML = '';
+          qzInfo.textContent = 'مفيش أسئلة لسه. خلّص دروس الأول (أو غيّر المستوى)، وبعدين ارجع امتحن نفسك.';
+          return;
+        }
+        qzPick = shuffle(pool.slice()).slice(0, 10);
+        qzInfo.textContent = 'الأسئلة من ' + qzPick.length + ' سؤال، من دروس خلصتها فعلاً.';
+        var html = '<form id="qzForm" data-total="' + qzPick.length + '">';
+        qzPick.forEach(function (item, qi) {
+          html += '<div class="quizcard quizq" data-a="' + item.q.a + '" style="margin-top:12px"><h4>' +
+            (qi + 1) + '. ' + item.q.q + '</h4>';
+          item.q.o.forEach(function (o, oi) {
+            html += '<label class="opt"><span class="k">' + 'أبجد'[oi] + '</span> ' + o +
+              '<input type="radio" name="q' + qi + '" value="' + oi + '"></label>';
+          });
+          html += '<p class="qwhy"><b>من الدرس:</b> ' + item.title + '</p></div>';
+        });
+        html += '<div class="lnav" style="margin-top:18px"><span></span><button class="btn gold" type="submit">صحّح</button></div></form>';
+        qzBox.innerHTML = html;
+        qzBox.querySelector('form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var total = qzPick.length, right = 0;
+          qzBox.querySelectorAll('.quizq').forEach(function (q) {
+            var correct = parseInt(q.dataset.a, 10);
+            var picked = q.querySelector('input:checked');
+            q.querySelectorAll('.opt').forEach(function (o, i) {
+              o.classList.remove('ok', 'bad');
+              if (i === correct) o.classList.add('ok');
+            });
+            if (picked && parseInt(picked.value, 10) === correct) right++;
+            else if (picked) picked.closest('.opt').classList.add('bad');
+            q.querySelector('.qwhy').classList.add('show');
+          });
+          var pct = Math.round(right / total * 100);
+          var answered = qzBox.querySelectorAll('input[type=radio]:checked').length;
+          if (answered) BH.activity.bump('quiz', answered);
+          qzRes.className = 'formmsg ' + (pct >= 70 ? 'good' : 'bad');
+          qzRes.textContent = 'نتيجتك ' + right + ' من ' + total + ' (' + pct + '%).';
+        });
+      });
+    });
+  }
+
+  /* ---------- تسجيل Service Worker ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+})();
+
+/* ---------- مسار المبتدئ ---------- */
+(function () {
+  var root = document.getElementById('roadmapRoot');
+  if (!root || !window.BH) return;
+  var cards = [].slice.call(root.querySelectorAll('.rmcard'));
+  var bar = document.getElementById('rmBar');
+  var pctEl = document.getElementById('rmPct');
+  var countEl = document.getElementById('rmCount');
+  var cert = document.getElementById('rmCert');
+
+  function paint(list) {
+    var done = 0;
+    cards.forEach(function (c) {
+      var d = parseInt(c.dataset.d, 10);
+      var isDone = list.indexOf(d) > -1;
+      c.classList.toggle('done', isDone);
+      c.querySelector('.rmchk').textContent = isDone ? '✓' : '○';
+      if (isDone) done++;
+    });
+    var pct = Math.round(done / 30 * 100);
+    if (bar) bar.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
+    if (countEl) countEl.textContent = done + ' من ٣٠ يوم';
+    if (cert) cert.style.display = (done >= 30 ? 'flex' : 'none');
+  }
+
+  BH.progress.list('roadmap').then(paint);
+
+  cards.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var d = parseInt(c.dataset.d, 10);
+      if (c.classList.contains('done')) {
+        BH.progress.unmark('roadmap', d).then(function () { return BH.progress.list('roadmap'); }).then(paint);
+      } else {
+        BH.progress.mark('roadmap', d).then(function () { return BH.progress.list('roadmap'); }).then(paint);
+      }
+    });
+  });
+})();
+
+/* ---------- حفظ مشروع ---------- */
+(function () {
+  var main = document.getElementById('prjMain');
+  if (!main || !window.BH) return;
+  var slug = main.dataset.slug;
+  var btn = document.getElementById('prjSave');
+  function refresh() {
+    BH.progress.list('projects').then(function (list) {
+      var saved = list.indexOf(slug) > -1;
+      if (btn) btn.textContent = saved ? 'محفوظ في حسابك ✓' : 'احفظ المشروع';
+    });
+  }
+  if (btn) btn.addEventListener('click', function () {
+    BH.progress.list('projects').then(function (list) {
+      if (list.indexOf(slug) > -1) return BH.progress.unmark('projects', slug);
+      return BH.progress.mark('projects', slug);
+    }).then(refresh);
+  });
+  refresh();
+})();

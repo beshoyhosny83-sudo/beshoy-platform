@@ -1,0 +1,6 @@
+.vercel-token
+src/supabase.json
+*.log
+__pycache__/
+*.pyc
+site/
