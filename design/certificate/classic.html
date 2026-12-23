@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Amiri;src:url(../../static/fonts/Amiri-400.ttf);font-weight:400}
+@font-face{font-family:Amiri;src:url(../../static/fonts/Amiri-700.ttf);font-weight:700}
+@font-face{font-family:Cairo;src:url(../../static/fonts/Cairo-400.ttf);font-weight:400}
+@font-face{font-family:Cairo;src:url(../../static/fonts/Cairo-600.ttf);font-weight:600}
+@font-face{font-family:Cairo;src:url(../../static/fonts/Cairo-800.ttf);font-weight:800}
+@font-face{font-family:Vibes;src:url(../../static/fonts/GreatVibes.ttf)}
+@font-face{font-family:Playfair;src:url(../../static/fonts/Playfair-600.ttf);font-weight:600}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow:hidden}
+html,body{width:1654px;height:1169px}
+body{background:radial-gradient(120% 90% at 50% 0%,#FFFDF7 0%,#FBF5E7 55%,#F2E8D3 100%);
+  font-family:Cairo,sans-serif;color:#2A2418;position:relative;overflow:hidden}
+.frame{position:absolute;inset:36px;border:3px solid #B08D3F}
+.frame2{position:absolute;inset:54px;border:1px solid #C9A961}
+.corner{position:absolute;width:70px;height:70px;border:3px solid #B08D3F}
+.c-tl{top:24px;right:24px;border-left:none;border-bottom:none}
+.c-tr{top:24px;left:24px;border-right:none;border-bottom:none}
+.c-bl{bottom:24px;right:24px;border-left:none;border-top:none}
+.c-br{bottom:24px;left:24px;border-right:none;border-top:none}
+.wm{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:Playfair,serif;
+  font-size:400px;color:#B08D3F;opacity:.014;line-height:1;letter-spacing:.04em}
+.wrap{position:absolute;inset:54px;padding:78px 96px 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.brandline{display:flex;align-items:center;gap:18px;color:#8A7333}
+.brandline i{display:block;width:64px;height:1px;background:#C9A961}
+.en{font-family:Playfair,serif;font-size:14px;letter-spacing:.4em;text-transform:uppercase}
+.ar{font-size:14px;letter-spacing:.05em;font-weight:600;margin-top:2px}
+h1{font-family:Amiri,serif;font-weight:700;font-size:86px;line-height:1.06;margin:18px 0 2px;
+  background:linear-gradient(180deg,#8A6A22 0%,#D8B65C 42%,#8A6A22 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-family:Playfair,serif;font-size:12.5px;letter-spacing:.32em;color:#9A854A;text-transform:uppercase}
+.kind{display:inline-block;margin-top:10px;font-size:12px;letter-spacing:.06em;color:#7A6A48;
+  border:1px solid #D6C08A;border-radius:999px;padding:5px 16px;background:rgba(255,255,255,.55)}
+.divider{display:flex;align-items:center;gap:14px;margin:14px 0 2px;width:72%}
+.divider span{flex:1;height:1px;background:linear-gradient(90deg,transparent,#C9A961,transparent)}
+.diamond{width:9px;height:9px;background:#B08D3F;transform:rotate(45deg)}
+.note{font-size:16.5px;color:#6B5C3E;margin-top:8px}
+.name{font-family:Amiri,serif;font-weight:700;font-size:74px;color:#1E1A12;margin:2px 0 0;line-height:1.24}
+.nameen{font-family:Playfair,serif;font-size:18px;letter-spacing:.3em;color:#8A7A57;text-transform:uppercase;margin-top:4px}
+.nameline{width:48%;height:1px;background:#CBB175;margin:12px auto 10px}
+.course{font-size:17.5px;color:#6B5C3E;line-height:1.85;margin-top:14px}
+.course b{font-family:Amiri,serif;font-weight:700;font-size:27px;color:#8A6A22;display:block;margin:2px 0 2px}
+.hours{font-size:12.5px;color:#8A7A57;letter-spacing:.03em;margin-top:4px}
+.meta2{position:absolute;left:0;right:0;bottom:196px;text-align:center;font-size:12px;color:#6B5C3E;letter-spacing:.02em}
+.meta2 b{font-family:Playfair,serif;color:#3A3122;letter-spacing:.06em;direction:ltr;display:inline-block}
+.orn{position:absolute;left:0;right:0;bottom:300px;display:flex;align-items:center;justify-content:center;gap:16px}
+.orn span{width:150px;height:1px;background:linear-gradient(90deg,transparent,#D6C08A)}
+.orn span:last-child{background:linear-gradient(90deg,#D6C08A,transparent)}
+.orn i{width:7px;height:7px;background:#C9A961;transform:rotate(45deg)}
+.trust{position:absolute;left:150px;right:150px;bottom:228px;text-align:center;font-size:11.5px;color:#8A7A57;line-height:1.7}
+.trust b{color:#3A3122;letter-spacing:.02em;direction:ltr;display:inline-block}
+.foot{position:absolute;left:96px;right:96px;bottom:50px;display:flex;align-items:flex-end;justify-content:space-between}
+.qrbox{display:flex;align-items:center;gap:10px}
+.qrbox img{width:150px;height:150px;border:1px solid #C9A961;padding:6px;background:#fff}
+.qrbox .cap{font-size:10.5px;color:#8A7A57;line-height:1.6;text-align:right;max-width:120px}
+.seal{width:118px;height:118px;position:relative;margin:0 0 6px}
+.seal .ring{position:absolute;inset:0;border:2px solid #B08D3F;border-radius:50%}
+.seal .ring2{position:absolute;inset:8px;border:1px solid #C9A961;border-radius:50%}
+.seal .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.seal b{font-family:Playfair,serif;font-size:26px;color:#8A6A22;letter-spacing:.04em}
+.seal span{font-size:9px;letter-spacing:.26em;color:#9A854A}
+.sign{text-align:center;min-width:240px}
+.sign .script{font-family:Vibes,cursive;font-size:50px;color:#2A2418;line-height:1}
+.sign .line{width:230px;height:1px;background:#B08D3F;margin:6px auto 7px}
+.sign small{font-size:11px;color:#7A6A48;letter-spacing:.03em;display:block;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wm">BH</div>
+<div class="frame"></div><div class="frame2"></div>
+<i class="corner c-tl"></i><i class="corner c-tr"></i><i class="corner c-bl"></i><i class="corner c-br"></i>
+
+<div class="wrap">
+  <div class="brandline">
+    <i></i>
+    <div><div class="en">Beshoy Hosny for Programming</div><div class="ar">منصة بيشوي حسني فور بروجرامينج</div></div>
+    <i></i>
+  </div>
+
+  <h1>شهادة إتمام</h1>
+  <div class="sub">Certificate of Completion</div>
+  <div class="kind">شهادة إتمام محتوى تعليمي</div>
+
+  <div class="divider"><span></span><i class="diamond"></i><span></span></div>
+
+  <div class="note">تشهد المنصة بأن</div>
+  <div class="name">محمد أحمد علي</div>
+  <div class="nameen">Mohamed Ahmed Ali</div>
+  <div class="nameline"></div>
+
+  <div class="course">
+    قد أتمّ بنجاح دراسة
+    <b>كورس HTML كامل بالعربي</b>
+    خمسون درسًا في عشر وحدات، واجتاز الاختبار النهائي
+  </div>
+  <div class="hours">٥٠ درسًا · ١٨ ساعة تعلّم · اختبار نهائي ١٢ سؤالًا</div>
+</div>
+
+<div class="orn"><span></span><i></i><span></span></div>
+
+<div class="trust">
+  للتحقق من صحة الشهادة: <b>beshoy-platform-beshoyhosny83-4121.vercel.app/verify.html</b> برقم الشهادة <b>BH-HTML-2026-8F3K2Q</b>
+</div>
+<div class="meta2">تاريخ الإصدار: <b>24 DEC 2026</b> &nbsp;·&nbsp; رقم الشهادة: <b>BH-HTML-2026-8F3K2Q</b></div>
+
+<div class="foot">
+  <div class="qrbox">
+    <img src="qr.png" alt="QR">
+    <div class="cap">امسح الكود<br>للتحقق من الشهادة</div>
+  </div>
+  <div class="seal"><div class="ring"></div><div class="ring2"></div><div class="in"><b>BH</b><span>2026</span></div></div>
+  <div class="sign">
+    <div class="script">Beshoy Hosny</div>
+    <div class="line"></div>
+    <small>المؤسس — منصة بيشوي حسني فور بروجرامينج</small>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+# -*- coding: utf-8 -*-
+"""فحص محتوى الكورسات: بنية الدروس + الكويزات + التمارين (بحل صحيح وحل ناقص).
+
+الاستخدام: python3 tools/validate.py [course_id ...]
+"""
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+import build as B  # noqa: E402
+
+BLOCK_KEYS = {'h', 'p', 'code', 'tip', 'warn', 'list'}
+PLACEHOLDERS = ['TODO', 'TBD', 'لوريم', 'lorem', 'xxx', 'هنا الشرح']
+
+
+def check_lessons(course):
+    errs = []
+    ls = course['lessons']
+    cid = course['id']
+    if not ls:
+        return errs
+    ids = [l.get('id') for l in ls]
+    if len(set(ids)) != len(ids):
+        errs.append('%s: فيه أرقام دروس مكررة' % cid)
+    disp = [l.get('_n') for l in ls]
+    if disp and disp != list(range(1, len(ls) + 1)):
+        errs.append('%s: ترتيب العرض مش متسلسل من ١' % cid)
+    phases_seen = []
+    for l in ls:
+        tag = '%s#%s' % (cid, l.get('id'))
+        for k in ('id', 'phase', 'min', 'title', 'blocks', 'quiz'):
+            if k not in l:
+                errs.append('%s: ناقص المفتاح %s' % (tag, k))
+        if not isinstance(l.get('min'), int) or l.get('min', 0) < 4:
+            errs.append('%s: مدة الدرس غلط' % tag)
+        title = l.get('title', '')
+        if not (8 <= len(title) <= 90):
+            errs.append('%s: طول العنوان غريب (%s)' % (tag, len(title)))
+        if 'video' not in l:
+            errs.append('%s: مفيش حقل video' % tag)
+        blocks = l.get('blocks') or []
+        if len(blocks) < 6:
+            errs.append('%s: البلوكات قليلة (%d)' % (tag, len(blocks)))
+        if not any('code' in b for b in blocks):
+            errs.append('%s: مفيش مثال كود' % tag)
+        if not any('h' in b for b in blocks):
+            errs.append('%s: مفيش عناوين فرعية' % tag)
+        for b in blocks:
+            keys = set(b.keys()) - {'file'}
+            if len(keys) != 1 or not (keys & BLOCK_KEYS):
+                errs.append('%s: بلوك بنوع غلط %s' % (tag, list(b.keys())))
+                continue
+            val = b.get(list(keys)[0])
+            if isinstance(val, str):
+                if not val.strip():
+                    errs.append('%s: بلوك فاضي' % tag)
+                kind = list(keys)[0]
+                min_len = 3 if kind == 'h' else 25
+                if kind in ('p', 'h', 'tip', 'warn') and len(val) < min_len:
+                    errs.append('%s: نص قصير أوي: %s' % (tag, val[:30]))
+                for ph in PLACEHOLDERS:
+                    if ph.lower() in val.lower():
+                        errs.append('%s: فيه مكان مؤقت (%s)' % (tag, ph))
+        ph = l.get('phase')
+        if not phases_seen or phases_seen[-1] != ph:
+            if ph in phases_seen:
+                errs.append('%s: المرحلة %s متكررة بعد مرحلة تانية' % (tag, ph))
+            phases_seen.append(ph)
+        quiz = l.get('quiz') or []
+        if len(quiz) != 3:
+            errs.append('%s: الكويز %d أسئلة (المطلوب ٣)' % (tag, len(quiz)))
+        for qi, q in enumerate(quiz):
+            for k in ('q', 'o', 'a', 'why'):
+                if k not in q:
+                    errs.append('%s: سؤال %d ناقص %s' % (tag, qi + 1, k))
+            if len(q.get('o', [])) != 4:
+                errs.append('%s: سؤال %d مش ٤ اختيارات' % (tag, qi + 1))
+            if len(set(q.get('o', []))) != len(q.get('o', [])):
+                errs.append('%s: سؤال %d فيه اختيار مكرر' % (tag, qi + 1))
+            if not (0 <= q.get('a', -1) < 4):
+                errs.append('%s: سؤال %d إجابته غلط' % (tag, qi + 1))
+            if len(q.get('why', '')) < 10:
+                errs.append('%s: سؤال %d تفسيره قصير' % (tag, qi + 1))
+            if len(q.get('q', '')) < 10:
+                errs.append('%s: سؤال %d قصير أوي' % (tag, qi + 1))
+    return errs
+
+
+def collect_exercises(course):
+    out = []
+    for l in course['lessons']:
+        ex = B._ex_for(course['id'], l['id'])
+        if not ex:
+            continue
+        out.append({
+            'course': course['id'], 'lesson': l['id'],
+            'brief': ex.get('brief', ''), 'starter': ex.get('starter', ''),
+            'solution': ex.get('solution', ''), 'tests': ex.get('tests', []),
+        })
+    return out
+
+
+def check_exercise_shape(course, ex):
+    errs = []
+    tag = '%s#%s' % (course['id'], ex['lesson'])
+    if not ex['brief'] or len(ex['brief']) < 15:
+        errs.append('%s: brief التمرين قصير' % tag)
+    if 'starter' not in ex:
+        errs.append('%s: مفيش starter' % tag)
+    if not ex['solution']:
+        errs.append('%s: مفيش حل مرجعي (solution)' % tag)
+    n = len(ex['tests'])
+    if not (2 <= n <= 6):
+        errs.append('%s: عدد الشروط %d (المطلوب ٢–٦)' % (tag, n))
+    for t in ex['tests']:
+        if not t.get('t') or not t.get('js'):
+            errs.append('%s: شرط ناقص' % tag)
+    return errs
+
+
+def main():
+    wanted = sys.argv[1:] or [c['id'] for c in B.LIVE_COURSES]
+    all_errs = []
+    all_ex = []
+    for c in B.LIVE_COURSES:
+        if c['id'] not in wanted:
+            continue
+        all_errs += check_lessons(c)
+        exs = collect_exercises(c)
+        missing = [l['id'] for l in c['lessons'] if not B._ex_for(c['id'], l['id'])]
+        if missing:
+            all_errs.append('%s: دروس من غير تمرين: %s' % (c['id'], missing))
+        for ex in exs:
+            all_errs += check_exercise_shape(c, ex)
+        all_ex += exs
+
+    if all_errs:
+        print('مشاكل المحتوى: %d' % len(all_errs))
+        for e in all_errs[:80]:
+            print(' -', e)
+    else:
+        print('بنية المحتوى سليمة ✓')
+
+    tmp = '/tmp/bh_exercises.json'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(all_ex, f, ensure_ascii=False)
+    node = os.environ.get('NODE', 'node')
+    script = os.path.join(ROOT, 'tools', 'check_exercises.js')
+    r = subprocess.run([node, script, tmp], capture_output=True, text=True)
+    print(r.stdout.strip())
+    if r.stderr.strip():
+        print('stderr:', r.stderr.strip()[:800])
+    ok = (not all_errs) and r.returncode == 0
+    print('النتيجة:', 'كل حاجة سليمة ✓' if ok else 'فيه حاجات محتاجة تصليح')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

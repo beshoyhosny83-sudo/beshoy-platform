@@ -226,3 +226,83 @@ EX.update({
         {'t': 'فيه footer', 'js': "return !!doc.querySelector('footer');"},
       ]},
 })
+
+# ---------------------------------------------------------------- حلول مرجعية للفحص
+DOC = ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n'
+       '  <title>تمريني</title>\n</head>\n<body>\n%s\n</body>\n</html>')
+
+_SOLUTIONS = {
+ 1: DOC % '<h1>أهلاً</h1>\n  <p>دي أول فقرة بكتبها.</p>',
+ 2: ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <title>أول صفحة</title>\n</head>\n'
+     '<body>\n  <h1>عنوان الصفحة</h1>\n</body>\n</html>'),
+ 3: DOC % '<h1>عنوان رئيسي</h1>\n  <h2>عنوان فرعي</h2>\n  <h3>عنوان أصغر</h3>',
+ 4: DOC % '<p>الفقرة الأولى بسيطة.</p>\n  <p>فقرة فيها سطر<br>وبعده سطر تاني.</p>',
+ 5: DOC % '<p>ده <strong>كلام مهم</strong> وده <em>كلام بتوكيد</em>.</p>',
+ 6: DOC % '<ul>\n    <li>عنصر أول</li>\n    <li>عنصر تاني</li>\n    <li>عنصر تالت</li>\n  </ul>\n  <ol>\n    <li>خطوة أولى</li>\n    <li>خطوة تانية</li>\n  </ol>',
+ 7: DOC % '<p><a href="https://github.com">جيت هاب</a> و<a href="about.html">عن الموقع</a></p>',
+ 8: DOC % '<img src="images/logo.png" alt="لوجو الموقع">\n  <a href="about.html">عن الموقع</a>',
+ 9: DOC % '<img src="images/hero.jpg" alt="صورة الصفحة الرئيسية" width="300">',
+ 10: DOC % ('<picture>\n    <source media="(min-width: 900px)" srcset="images/big.jpg">\n'
+            '    <img src="images/small.jpg" alt="صورة الصفحة">\n  </picture>'),
+ 11: DOC % ('<audio controls src="audio/lesson.mp3"></audio>\n'
+            '  <video controls>\n    <source src="video/intro.mp4" type="video/mp4">\n  </video>'),
+ 12: DOC % ('<iframe src="https://www.youtube.com/embed/abc123" width="560" height="315"\n'
+            '          title="فيديو الشرح" loading="lazy"></iframe>'),
+ 13: DOC % ('<table>\n    <tr><th>المادة</th><th>الدرجة</th></tr>\n'
+            '    <tr><td>عربي</td><td>٤٥</td></tr>\n    <tr><td>رياضة</td><td>٣٨</td></tr>\n  </table>'),
+ 14: DOC % ('<table>\n    <thead>\n      <tr><th colspan="2" scope="colgroup">الترم الأول</th></tr>\n'
+            '      <tr><th scope="col">المادة</th><th scope="col">الدرجة</th></tr>\n    </thead>\n'
+            '    <tbody>\n      <tr><td rowspan="2">لغات</td><td>عربي</td></tr>\n'
+            '      <tr><td>إنجليزي</td></tr>\n    </tbody>\n  </table>'),
+ 15: DOC % ('<header><h1>اسم الموقع</h1></header>\n  <nav><a href="/">الرئيسية</a></nav>\n'
+            '  <main>\n    <section><article><h2>مقال</h2><p>محتوى.</p></article></section>\n  </main>\n'
+            '  <footer><p>© ٢٠٢٦</p></footer>'),
+ 16: DOC % ('<div class="card">\n    <h2>عنوان الكارد</h2>\n    <p>كلام فيه <span class="hl">كلمة مهمة</span> جوه الفقرة.</p>\n  </div>'),
+ 17: DOC % ('<form>\n    <label for="name">الاسم</label>\n    <input type="text" id="name" name="name">\n'
+            '    <button type="submit">إرسال</button>\n  </form>'),
+ 18: DOC % ('<form>\n    <label for="n">الاسم</label><input type="text" id="n" name="name">\n'
+            '    <label for="e">الإيميل</label><input type="email" id="e" name="email">\n'
+            '    <label for="p">كلمة السر</label><input type="password" id="p" name="pass">\n'
+            '    <label for="d">التاريخ</label><input type="date" id="d" name="date">\n  </form>'),
+ 19: DOC % ('<form>\n    <fieldset>\n      <legend>بياناتك</legend>\n'
+            '      <select name="grade">\n        <option value="1">أولى</option>\n        <option value="2">تانية</option>\n      </select>\n'
+            '      <textarea name="note" rows="4"></textarea>\n    </fieldset>\n  </form>'),
+ 20: DOC % ('<form>\n    <label for="e">الإيميل</label><input type="email" id="e" name="email" required>\n'
+            '    <label for="p">كلمة السر</label><input type="password" id="p" name="pass" minlength="8" required>\n'
+            '    <button type="submit">تسجيل</button>\n  </form>'),
+ 21: DOC % ('<div id="hero">\n    <p class="item" style="color: #D4AF37">عنصر أول</p>\n'
+            '    <p class="item" data-role="main">عنصر تاني</p>\n  </div>'),
+ 22: ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n'
+     '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+     '  <title>صفحة بمعاومات كاملة</title>\n  <link rel="icon" href="/icons/icon-192.png" type="image/png">\n'
+     '</head>\n<body>\n  <h1>عنوان</h1>\n</body>\n</html>'),
+ 23: ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n'
+     '  <title>كورس HTML بالعربي — شرح وكود وكويز</title>\n'
+     '  <meta name="description" content="كورس HTML كامل بالعربي: شرح مكتوب، كود جاهز للنسخ، وكويز لكل درس.">\n'
+     '  <link rel="canonical" href="https://example.com/courses/html.html">\n'
+     '</head>\n<body>\n  <h1>كورس HTML</h1>\n  <p>محتوى الصفحة.</p>\n</body>\n</html>'),
+ 24: ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>اتجاه النص</title>\n'
+     '</head>\n<body>\n  <p>اكتب <span dir="ltr">HTML</span> في أول سطر.</p>\n</body>\n</html>'),
+ 25: DOC % ('<img src="images/logo.png" alt="شعار المنصة الذهبي">\n'
+            '  <label for="mail">بريدك</label><input type="email" id="mail" name="email">\n'
+            '  <a href="/courses.html">كل الكورسات المتاحة</a>\n'
+            '  <button type="button">تجربة</button>'),
+ 26: DOC % ('<details>\n    <summary>إزاي أشترك؟</summary>\n    <p>سجّل حساب واضغط اشترك.</p>\n  </details>\n'
+            '  <dialog open>نافذة منبثقة</dialog>\n  <progress value="70" max="100">70%</progress>\n'
+            '  <meter value="0.6">٦٠٪</meter>'),
+ 27: DOC % ('<svg width="200" height="120" viewBox="0 0 200 120">\n'
+            '    <circle cx="50" cy="60" r="40" fill="#D4AF37"></circle>\n'
+            '    <rect x="110" y="30" width="70" height="60" fill="#1B1B22"></rect>\n  </svg>\n'
+            '  <canvas width="300" height="150"></canvas>'),
+ 28: ('<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n'
+     '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+     '  <title>بيشوي حسني — صفحتي الشخصية</title>\n</head>\n<body>\n'
+     '  <header><h1>بيشوي حسني</h1></header>\n'
+     '  <nav><a href="index.html">الرئيسية</a><a href="projects.html">المشاريع</a></nav>\n'
+     '  <main>\n    <section>\n      <article><h2>عني</h2><p>مطوّر ويب من القاهرة.</p></article>\n    </section>\n  </main>\n'
+     '  <footer><p>© ٢٠٢٦</p></footer>\n</body>\n</html>'),
+}
+
+for _k, _v in _SOLUTIONS.items():
+    if _k in EX:
+        EX[_k]['solution'] = _v

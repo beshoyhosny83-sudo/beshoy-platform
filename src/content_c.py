@@ -67,7 +67,7 @@ LESSONS = [
   {"tip": "اختبر فورمك بإيدك: اكتب بيانات واضغط إرسال، وشوف إيه اللي بيوصل. الأخطاء هنا بتبان في ثانية."}
  ],
  "quiz": [
-  {"q": "إيه اللي بيربط label بالحقل؟", "o": ["class", "for يساوي id الحقل", "name", "title"], "a": 1, "why": "for = id."},
+  {"q": "إيه اللي بيربط label بالحقل؟", "o": ["class", "for يساوي id الحقل", "name", "title"], "a": 1, "why": "خاصية for في label بتاخد نفس id الحقل، فالضغط على النص بينقل التركيز للحقل."},
   {"q": "حقل من غير name، بياناته تروح فين؟", "o": ["بتروح عادي", "مش بتتبعت خالص", "بتروح في اللينك", "بتتحفظ في المتصفح"], "a": 1, "why": "name هو اسم الحقل عند الإرسال."},
   {"q": "إمتى تستخدم post؟", "o": ["للبحث", "لأي بيانات شخصية أو كلمة سر", "أبداً", "للصور بس"], "a": 1, "why": "get بيحط البيانات في اللينك."}
  ]
@@ -78,7 +78,7 @@ LESSONS = [
  "blocks": [
   {"p": "`input` وسم واحد، وخاصية `type` هي اللي بتغيّر شكله وسلوكه بالكامل. اختيار النوع الصح بيوفر على الزائر وقت كبير، وبيقلل الأخطاء."},
   {"h": "الأنواع الأساسية"},
-  {"code": "<input type=\"text\" placeholder=\"اسمك\">\n<input type=\"email\" placeholder=\"you@example.com\">\n<input type=\"password\">\n<input type=\"number\" min=\"1\" max=\"100\">\n<input type=\"tel\" placeholder=\"+20 1xx xxx xxxx\">\n<input type=\"date\">\n<input type=\"time\">\n<input type=\"search\">\n<input type=\"url\">", "file": "register.html"},
+  {"code": "<input type=\"text\" placeholder=\"اسمك\">\n<input type=\"email\" placeholder=\"you@example.com\">\n<input type=\"password\">\n<input type=\"number\" min=\"1\" max=\"100\">\n<input type=\"tel\" placeholder=\"+20 100 123 4567\">\n<input type=\"date\">\n<input type=\"time\">\n<input type=\"search\">\n<input type=\"url\">", "file": "register.html"},
   {"p": "كل نوع بيغيّر لوحة المفاتيح على الموبايل. `email` بيجيب حرف @، و`number` بيجيب أرقام، و`tel` بيجيب لوحة اتصال. التفصيلة دي بتفرق في التجربة أكتر من أي لون."},
   {"h": "الاختيار من متعدد"},
   {"code": "<label><input type=\"radio\" name=\"level\" value=\"beginner\" checked> مبتدئ</label>\n<label><input type=\"radio\" name=\"level\" value=\"pro\"> محترف</label>\n\n<label><input type=\"checkbox\" name=\"agree\" value=\"yes\"> موافق على الشروط</label>", "file": "register.html"},

@@ -290,6 +290,63 @@
     });
   }
 
+  /* ---------- مساعد CSS للتصحيح الآلي (c.get / c.has / c.rules) ---------- */
+  function bhDecls(t) {
+    var o = {};
+    t.split(';').forEach(function (d) {
+      var i = d.indexOf(':');
+      if (i < 0) return;
+      var k = d.slice(0, i).trim().toLowerCase();
+      var v = d.slice(i + 1).replace(/!important/g, '').trim().replace(/\s+/g, ' ');
+      if (k) o[k] = v.toLowerCase();
+    });
+    return o;
+  }
+  function bhParse(text, media, out) {
+    var sel = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (ch === '{') {
+        var inner = '', d = 1, j = i + 1;
+        for (; j < text.length && d > 0; j++) {
+          if (text[j] === '{') d++;
+          else if (text[j] === '}') d--;
+          if (d > 0) inner += text[j];
+        }
+        var s = sel.trim();
+        if (s.indexOf('@media') === 0) bhParse(inner, s.replace(/@media\s*/, '').trim(), out);
+        else if (s.charAt(0) !== '@') out.push({ media: media || null, sel: s.replace(/\s+/g, ' '), decls: bhDecls(inner) });
+        sel = '';
+        i = j - 1;
+      } else if (ch === '}') sel = '';
+      else sel += ch;
+    }
+    return out;
+  }
+  function BH_CSS(code) {
+    var rules = [], re = /<style[^>]*>([\s\S]*?)<\/style>/gi, m;
+    while ((m = re.exec(code))) bhParse(m[1].replace(/\/\*[\s\S]*?\*\//g, ''), null, rules);
+    function norm(v) { return (v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+    return {
+      rules: rules,
+      has: function (sel) {
+        sel = norm(sel);
+        return rules.some(function (r) { return norm(r.sel) === sel; });
+      },
+      get: function (sel, prop, media) {
+        sel = norm(sel); prop = (prop || '').toLowerCase();
+        var found = null;
+        rules.forEach(function (r) {
+          if (norm(r.sel) !== sel) return;
+          if (media === null && r.media) return;
+          if (typeof media === 'string' && norm(r.media || '').indexOf(norm(media)) < 0) return;
+          if (r.decls[prop] !== undefined) found = r.decls[prop];
+        });
+        return found;
+      }
+    };
+  }
+
   /* ---------- تمرين الدرس (محرر + معاينة + تصحيح آلي) ---------- */
   var exBox = document.getElementById('lessonEx');
   if (exBox && window.BH && window.BH_EX) {
@@ -308,7 +365,7 @@
       var allPass = true;
       var rows = exTests.map(function (t) {
         var pass = false;
-        try { pass = !!new Function('doc', 'code', t.js)(doc, code); } catch (e) { pass = false; }
+        try { pass = !!new Function('doc', 'code', 'c', t.js)(doc, code, BH_CSS(code)); } catch (e) { pass = false; }
         if (!pass) allPass = false;
         return '<div class="chrow ' + (pass ? 'ok' : 'bad') + '"><span>' + (pass ? '✓' : '✕') + '</span>' + t.t + '</div>';
       }).join('');

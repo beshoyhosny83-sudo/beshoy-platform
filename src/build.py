@@ -60,6 +60,11 @@ except ImportError:
     CSS_EXAM = []
 
 from courses_data import COURSES as COURSE_META
+from content_e import LESSONS as H_E, EX as H_EX_E
+from content_f import LESSONS as H_F, EX as H_EX_F
+from content_g import LESSONS as H_G, EX as H_EX_G
+from content_h import LESSONS as H_H, EX as H_EX_H
+from content_i import LESSONS as H_I, EX as H_EX_I
 
 try:
     from exercises_css import EX as EX_CSS
@@ -72,8 +77,47 @@ LIB = LIBS1 + LIBS2
 COURSE_ID = 'html'
 SITE = 'بيشوي حسني فور بروجرامينج'
 
+# خطة كورس HTML: ١٠ وحدات و٥٠ درس. الأرقام هي أرقام الدروس الثابتة (اللينكات)،
+# والترتيب جوه الوحدة هو ترتيب السير في الكورس.
+HTML_UNITS = [
+    ('مقدمة وإعداد', [1, 29, 2]),
+    ('النص', [3, 4, 5, 30, 31, 32, 33, 34]),
+    ('القوايم والروابط', [6, 7, 8, 35, 36]),
+    ('الوسائط', [9, 10, 37, 11, 12, 27]),
+    ('البنية الدلالية', [15, 38, 16, 39, 40, 21]),
+    ('الجداول', [13, 41, 14]),
+    ('الفورمات', [17, 18, 20, 42, 19, 43, 44, 26]),
+    ('الميتا والسيو', [22, 23, 45, 24]),
+    ('الوصولية', [25, 46, 47]),
+    ('المشاريع', [48, 49, 50, 28]),
+]
+
+_HTML_RAW = LA + LB + LC + LD + H_E + H_F + H_G + H_H + H_I
+_HTML_BY_ID = {l['id']: l for l in _HTML_RAW}
+
+
+def _html_ordered():
+    out = []
+    n = 0
+    for unit, ids in HTML_UNITS:
+        for lid in ids:
+            l = dict(_HTML_BY_ID[lid])
+            l['phase'] = unit
+            n += 1
+            l['_n'] = n
+            out.append(l)
+    assert n == len(_HTML_RAW) == len(_HTML_BY_ID), (n, len(_HTML_RAW), len(_HTML_BY_ID))
+    return out
+
+
+HTML_LESSONS = _html_ordered()
+
+# تمارين HTML: القديمة + الجديدة
+for _d in (H_EX_E, H_EX_F, H_EX_G, H_EX_H, H_EX_I):
+    EXERCISES.update(_d)
+
 COURSE_LESSONS = {
-    'html': LA + LB + LC + LD,
+    'html': HTML_LESSONS,
     'css': CSS_1 + CSS_2 + CSS_3 + CSS_4 + CSS_5 + CSS_6 + CSS_7 + CSS_8,
 }
 COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
@@ -112,9 +156,14 @@ def _build_course_defs():
     return out
 
 
+# الكورسات اللي بقت جاهزة بالكامل وبتظهر على المنصة (الباقي بيتجهّز)
+READY_COURSES = {'html'}
+
 COURSE_DEFS = _build_course_defs()
+for _c in COURSE_DEFS:
+    _c['live'] = _c['id'] in READY_COURSES and bool(_c['lessons'])
 COURSE_BY_ID = {c['id']: c for c in COURSE_DEFS}
-LIVE_COURSES = [c for c in COURSE_DEFS if c['lessons']]
+LIVE_COURSES = [c for c in COURSE_DEFS if c['live']]
 LIVE_COURSE_IDS = [c['id'] for c in LIVE_COURSES]
 
 
@@ -253,7 +302,7 @@ def page(title, desc, body, active='', extra_head='', canon='', og_type='website
 # ---------------------------------------------------------------- index
 def course_card(i, c):
     badge = {'مبتدئ': 'beg', 'متوسط': 'mid', 'متقدم': 'adv'}[c['level']]
-    live = bool(c['lessons'])
+    live = bool(c.get('live'))
     n = len(c['lessons']) if live else c['total']
     if live:
         foot = ('<div class="pbar"><i id="cbar-%s" style="width:0%%"></i></div>'
@@ -374,7 +423,7 @@ def build_course(c):
         rows = ''
         for l in items:
             rows += ('      <li data-l="%d"><span class="st">%s</span> <a class="tx" href="%s">%s</a><span class="d">%s د</span></li>\n'
-                     % (l['id'], ar_num(l['id']), lesson_url(c, l['id']), esc(l['title']), ar_num(l['min'])))
+                     % (l['id'], ar_num(l.get('_n', l['id'])), lesson_url(c, l['id']), esc(l['title']), ar_num(l['min'])))
         parts.append('''    <section style="margin-bottom:26px">
       <h2 style="font-size:20px;margin-bottom:10px">%s</h2>
       <ul class="llist" style="max-height:none">%s      </ul>
@@ -618,12 +667,12 @@ def build_lesson(l, prev_l, next_l, c):
     </aside>
   </div>
 </main>
-''' % (c['id'], l['id'], course_url(c), c['name'], ar_num(l['id']),
-           video, ar_num(l['id']), esc(l['title']), esc(l['phase']), ar_num(l['min']),
+''' % (c['id'], l['id'], course_url(c), c['name'], ar_num(l.get('_n', l['id'])),
+           video, ar_num(l.get('_n', l['id'])), esc(l['title']), esc(l['phase']), ar_num(l['min']),
            blocks, quiz, prev_link, next_link,
-           ar_num(l['id']), ar_num(n), ar_num(n),
+           ar_num(l.get('_n', l['id'])), ar_num(n), ar_num(n),
            exercise_block(l, c) + sandbox_block(l, c['id']),
-           c['id'], ar_num(l['id']), esc(l['title']),
+           c['id'], ar_num(l.get('_n', l['id'])), esc(l['title']),
            c['name'], ar_num(n), lesson_sidebar(l['id'], c), course_url(c))
     ld = '<script type="application/ld+json">' + json.dumps({
         '@context': 'https://schema.org', '@type': 'LearningResource',
@@ -636,7 +685,7 @@ def build_lesson(l, prev_l, next_l, c):
         'learningResourceType': 'lesson'
     }, ensure_ascii=False) + '</script>\n'
     write(lesson_file(c, l['id']),
-          page('الدرس %s: %s — كورس %s' % (ar_num(l['id']), l['title'], c['name']),
+          page('الدرس %s: %s — كورس %s' % (ar_num(l.get('_n', l['id'])), l['title'], c['name']),
                l['blocks'][0].get('p', l['title'])[:150], body, course_url(c),
                extra_head=ld, canon=lesson_url(c, l['id']), og_type='article'))
 
