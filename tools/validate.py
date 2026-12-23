@@ -86,6 +86,17 @@ def check_code_block(course_id, block):
         r = subprocess.run(['node', '--check', path], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append('خطأ في JS: ' + (r.stderr.strip().splitlines() or [''])[0][:80])
+    elif course_id == 'python' and fname.endswith('.py'):
+        import subprocess
+        import tempfile
+        with tempfile.NamedTemporaryFile('w', suffix='.py', delete=False, encoding='utf-8') as f:
+            f.write(code)
+            path = f.name
+        r = subprocess.run([sys.executable, '-c',
+                            'import ast,sys;ast.parse(open(sys.argv[1],encoding="utf-8").read())',
+                            path], capture_output=True, text=True)
+        if r.returncode != 0:
+            errs.append('خطأ في Python: ' + (r.stderr.strip().splitlines() or [''])[-1][:90])
     elif course_id == 'react' and not fname.endswith('.css'):
         # JSX مش بيتفحص بـnode --check، والفحص الشكلي ليه مش CSS
         pass

@@ -58,6 +58,16 @@ for _i in range(1, 8):
     REACT_LESSONS += getattr(_m, 'LESSONS', [])
     REACT_EX.update(getattr(_m, 'EX', {}))
 
+PYTHON_LESSONS = []
+PYTHON_EX = {}
+for _i in range(1, 8):
+    try:
+        _m = __import__('content_py_%d' % _i)
+    except ImportError:
+        continue
+    PYTHON_LESSONS += getattr(_m, 'LESSONS', [])
+    PYTHON_EX.update(getattr(_m, 'EX', {}))
+
 from courses_data import COURSES as COURSE_META
 from content_e import LESSONS as H_E, EX as H_EX_E
 from content_f import LESSONS as H_F, EX as H_EX_F
@@ -65,7 +75,7 @@ from content_g import LESSONS as H_G, EX as H_EX_G
 from content_h import LESSONS as H_H, EX as H_EX_H
 from content_i import LESSONS as H_I, EX as H_EX_I
 
-EXERCISES_BY_COURSE = {'css': CSS_EX, 'js': JS_EX, 'react': REACT_EX}
+EXERCISES_BY_COURSE = {'css': CSS_EX, 'js': JS_EX, 'react': REACT_EX, 'python': PYTHON_EX}
 
 LESSONS = LA + LB + LC + LD
 LIB = LIBS1 + LIBS2
@@ -116,6 +126,7 @@ COURSE_LESSONS = {
     'css': CSS_LESSONS,
     'js': JS_LESSONS,
     'react': REACT_LESSONS,
+    'python': PYTHON_LESSONS,
 }
 COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
 _COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs']
