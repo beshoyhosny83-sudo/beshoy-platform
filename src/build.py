@@ -154,7 +154,7 @@ def _build_course_defs():
 
 
 # الكورسات اللي بقت جاهزة بالكامل وبتظهر على المنصة (الباقي بيتجهّز)
-READY_COURSES = {'html', 'css', 'js'}
+READY_COURSES = {'html', 'css', 'js', 'react'}
 
 COURSE_DEFS = _build_course_defs()
 for _c in COURSE_DEFS:
