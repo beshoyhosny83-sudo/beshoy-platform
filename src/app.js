@@ -832,7 +832,14 @@
         var examInfo = null;
         try { examInfo = JSON.parse(localStorage.getItem('bh-exam-' + cc) || 'null'); } catch (err) { examInfo = null; }
         var examPassed = !!examInfo && examInfo.total > 0 && (examInfo.right / examInfo.total) >= 0.7;
-        var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
+        var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو',
+    'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var arDate = function (iso) {
+    var d = new Date((iso || '') + 'T00:00:00');
+    if (isNaN(d.getTime())) return iso || '';
+    return arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' + arNum(d.getFullYear());
+  };
+  var arNum = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); };
         if (!examPassed) {
           var gEl = document.getElementById('certGate');
           gEl.style.display = 'block';
@@ -853,10 +860,7 @@
         var examInfo = null;
         try { examInfo = JSON.parse(localStorage.getItem('bh-exam-' + cc) || 'null'); } catch (err) { examInfo = null; }
         var examN = (examInfo && examInfo.total) ? examInfo.total : 0;
-        var d = new Date(cert.issued_at + 'T00:00:00');
-        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
-          'August', 'September', 'October', 'November', 'December'];
-        var dateStr = d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+        var dateStr = arDate(cert.issued_at);
         setTxt('certName', cert.full_name);
         setTxt('certCourseInline', courseName);
         setTxt('certCourse', courseName);
@@ -883,7 +887,6 @@
         }
         var oldLink = document.getElementById('certLink');
         if (oldLink) oldLink.href = '/verify.html?no=' + cert.cert_no;
-        var vurl = location.origin + '/verify.html?no=' + cert.cert_no;
         var msg = 'خلصت كورس ' + cert.course.toUpperCase() + ' على منصة بيشوي حسني فور بروجرامينج. شهادة الإتمام: ' + vurl;
         var wa = document.getElementById('shareWa');
         if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg);
@@ -911,7 +914,7 @@
           res.className = 'verifyres ok';
           res.innerHTML = '<b>شهادة صحيحة ✓</b><div style="margin-top:8px;font-size:13.5px">' +
             'الاسم: ' + c.full_name + '<br>الكورس: ' + c.course.toUpperCase() +
-            '<br>تاريخ الإصدار: ' + c.issued_at + '<br>رقم الشهادة: ' + c.cert_no + '</div>';
+            '<br>تاريخ الإصدار: ' + arDate(c.issued_at) + '<br>رقم الشهادة: ' + c.cert_no + '</div>';
         } else {
           res.className = 'verifyres no';
           res.innerHTML = '<b>مفيش شهادة بالرقم ده.</b><div style="margin-top:6px;font-size:13px">راجع الرقم زي ما هو مكتوب في الشهادة.</div>';

@@ -1077,7 +1077,7 @@ def build_auth():
       <div class="cverify" id="certVerifyLine">—</div>
 
       <div class="cmetarow">
-        <div><small>تاريخ الإصدار</small><b id="certDate" dir="ltr">—</b></div>
+        <div><small>تاريخ الإصدار</small><b id="certDate" dir="rtl" style="unicode-bidi:isolate">—</b></div>
         <div><small>رقم الشهادة</small><b id="certNo" dir="ltr">—</b></div>
         <div><small>الكورس</small><b id="certMetaCourse">—</b></div>
       </div>
