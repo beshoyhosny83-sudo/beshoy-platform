@@ -1178,8 +1178,13 @@
     }).then(refresh);
   });
   refresh();
-  /* ---------- فيديو الدرس: تحميل الـiframe عند الضغط بس ---------- */
-  (function () {
+
+
+})();
+
+/* ---------- فيديو الدرس: تحميل الـiframe عند الضغط بس ---------- */
+(function () {
+  var init = function () {
     var faces = document.querySelectorAll('.player.yt[data-video]');
     [].forEach.call(faces, function (p) {
       var play = function () {
@@ -1201,6 +1206,7 @@
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
       });
     });
-  })();
-
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
