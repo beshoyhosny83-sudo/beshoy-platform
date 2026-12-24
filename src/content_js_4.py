@@ -153,7 +153,7 @@ LESSONS = [
   {"p": "`fetch` مابتعتبرش ردود ٤٠٤ و٥٠٠ أخطاء — بترجع `ok: false` وانت اللي لازم تفحص. من غير الفحص، هتحاول تحوّل صفحة خطأ لـJSON وتلاقي خطأ غريب."},
   {"h": "العرض في الصفحة"},
   {"p": "بعد ما البيانات توصل، ابني العناصر واعرضها. دايمًا غلّف النص بـ`textContent`، ومتستخدمش `innerHTML` مع بيانات خارجية."},
-  {"code": "const box = document.getElementById('list');\nbox.textContent = 'بيتحمّل…';\n\ntry {\n  const res = await fetch('https://api.example.com/lessons');\n  const data = await res.json();\n  box.innerHTML = '';\n  data.forEach((item) => {\n    const p = document.createElement('p');\n    p.textContent = item.title;\n    box.append(p);\n  });\n} catch (e) {\n  box.textContent = 'مش قادرين نجيب البيانات دلوقتي. جرّب تاني.';\n}", "file": "app.js"},
+  {"code": "const box = document.getElementById('list');\nbox.textContent = 'بيتحمّل…';\n\nasync function load() {\n  try {\n    const res = await fetch('https://api.example.com/lessons');\n    const data = await res.json();\n    box.innerHTML = '';\n    data.forEach((item) => {\n      const p = document.createElement('p');\n      p.textContent = item.title;\n      box.append(p);\n    });\n  } catch (e) {\n    box.textContent = 'مش قادرين نجيب البيانات دلوقتي. جرّب تاني.';\n  }\n}\n\nload();", "file": "app.js"},
   {"h": "حالات لازم تتعامل معاها"},
   {"p": "حالة تحميل، حالة نجاح، حالة فشل، وحالة «مفيش بيانات». أي واحد منهم ناقص بيخلي المستخدم قدام شاشة فاضية مش فاهم فيها إيه."},
   {"tip": "في التطوير، اطبع شكل الرد الفعلي في الكونسول قبل ما تبني عليه. الشكل بيختلف من خدمة لخدمة، والتخمين بيضيّع وقت."},
@@ -206,7 +206,7 @@ EX = {
  23: {
   'brief': 'استخدم setInterval لعدّ لـ٣ ثواني وطباعة العدد في #out، وبعدين وقّفه بـclearInterval.',
   'starter': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n</head>\n<body>\n  <p id="out"></p>\n  <script>\n\n  </script>\n</body>\n</html>',
-  'solution': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n</head>\n<body>\n  <p id="out"></p>\n  <script>\n    let seconds = 0;\n    const timer = setInterval(() => {\n      seconds++;\n      document.getElementById(\'out\').textContent = seconds;\n      if (seconds === 3) clearInterval(timer);\n    }, 100);\n  </script>\n</body>\n</html>',
+  'solution': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n</head>\n<body>\n  <p id="out"></p>\n  <script>\n    let seconds = 0;\n    const timer = setInterval(() => {\n      seconds++;\n      document.getElementById(\'out\').textContent = seconds;\n      if (seconds === 3) clearInterval(timer);\n    }, 1000);\n  </script>\n</body>\n</html>',
   'tests': [
     {'t': 'فيه setInterval وclearInterval', 'js': "return /setInterval/.test(code)&&/clearInterval/.test(code);"},
     {'t': 'العدّاد بيبدأ من صفر وبيزيد', 'js': "return /seconds\s*=\s*0/.test(code)&&/seconds\+\+|seconds\s*\+\s*1|\+\+seconds/.test(code);"},
