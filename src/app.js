@@ -404,7 +404,44 @@
     var exStarter = exCode.value;
     var exSolved = false;
 
-    function exRun() { exPrev.srcdoc = exCode.value; }
+    var BH_REACT_LIBS =
+      '<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"><\/script>' +
+      '<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>' +
+      '<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"><\/script>';
+
+    var BH_REACT_ALIAS = 'const { useState, useEffect, useRef, useMemo, useCallback, useContext, ' +
+      'createContext, useReducer, memo, lazy, Suspense, Component, StrictMode, Fragment } = React;\n' +
+      'const { createRoot } = ReactDOM;\n';
+
+    function bhReactPreview(code) {
+      if (/@testing-library|vitest|jest\./.test(code)) {
+        return '<!DOCTYPE html><html lang="ar" dir="rtl"><body style="font:15px system-ui;padding:16px;line-height:1.9">' +
+          'التمرين ده اختبار، وبيتشغّل بأمر <code dir="ltr">npm test</code> في مشروع React — مش في المعاينة.</body></html>';
+      }
+      var cleaned = code
+        .replace(/^\s*import\s[^\n]*\n/gm, '')
+        .replace(/^\s*export\s+default\s+/gm, '')
+        .replace(/^\s*export\s+/gm, '');
+      var libs = BH_REACT_LIBS;
+      var alias = BH_REACT_ALIAS;
+      if (/react-router/.test(cleaned)) {
+        libs += '<script src="https://unpkg.com/react-router-dom@6.26.2/dist/umd/react-router-dom.development.js"><\/script>';
+        alias += 'const { BrowserRouter, Routes, Route, Link, NavLink, useNavigate, useParams, ' +
+          'useSearchParams, useLocation, Navigate, Outlet } = ReactRouterDOM;\n';
+      }
+      if (/<head[^>]*>/i.test(cleaned)) {
+        cleaned = cleaned.replace(/<head([^>]*)>/i, '<head$1>' + libs);
+      } else {
+        cleaned = libs + cleaned;
+      }
+      cleaned = cleaned.replace(/type="text\/babel"/gi, 'type="text/babel" data-presets="react"');
+      cleaned = cleaned.replace(/(<script[^>]*data-presets="react"[^>]*>)/i, '$1\n' + alias);
+      return cleaned;
+    }
+
+    function exRun() {
+      exPrev.srcdoc = (exBox.dataset.course === 'react') ? bhReactPreview(exCode.value) : exCode.value;
+    }
 
     function exCheck() {
       var code = exCode.value;
