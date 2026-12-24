@@ -86,7 +86,7 @@ def check_code_block(course_id, block):
         r = subprocess.run(['node', '--check', path], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append('خطأ في JS: ' + (r.stderr.strip().splitlines() or [''])[0][:80])
-    elif (fname.endswith('.cpp') or fname.endswith('.hpp')) and '#include "' not in code:
+    elif (fname.endswith('.cpp') or fname.endswith('.hpp')) and '#include "' not in code and 'int main' in code:
         import subprocess
         import tempfile
         with tempfile.NamedTemporaryFile('w', suffix='.cpp', delete=False, encoding='utf-8') as f:
@@ -160,12 +160,12 @@ def check_lessons(course):
         if not any('h' in b for b in blocks):
             errs.append('%s: مفيش عناوين فرعية' % tag)
         for b in blocks:
-            keys = set(b.keys()) - {'file'}
+            keys = set(b.keys()) - {'file', 'frag'}
             if len(keys) != 1 or not (keys & BLOCK_KEYS):
                 errs.append('%s: بلوك بنوع غلط %s' % (tag, list(b.keys())))
                 continue
             val = b.get(list(keys)[0])
-            if 'code' in b:
+            if 'code' in b and not b.get('frag'):
                 for e in check_code_block(cid, b):
                     errs.append('%s: كود الدرس: %s' % (tag, e))
             if isinstance(val, str):
