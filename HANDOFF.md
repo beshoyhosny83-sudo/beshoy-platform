@@ -96,3 +96,10 @@ cd /workspace/platform && python3 deploy_preview.py # preview جديد
 - **أداة فحص المحتوى:** `python3 tools/validate.py [course]` بتفحص بنية كل درس وكويزه، وبتشغّل كل تمرين بحل صحيح وبكود البداية (node + jsdom في `/workspace/node_modules`). كل تمرين لازم يكون فيه `solution` في ملف المحتوى.
 - **حالة الكورسات:** HTML 50/50 مفحوص، CSS 17/50 (دروس ١–١٧ مفحوصة).
 - **أصول ثابتة في الريبو:** `static/fonts` (Cairo + Amiri + Playfair + Great Vibes) و`static/icons`، وبتتنسخ وقت البناء.
+
+## C# code checking (added 24 Dec 2026)
+- .NET SDK 8.0.428 installed at `/workspace/dotnet` (dotnet-install.sh). If it is missing after a
+  rebuild, reinstall: `curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0 --install-dir /workspace/dotnet`
+- `tools/validate.py` compiles every `.cs` code block with Roslyn `csc.dll` against the
+  `Microsoft.NETCore.App.Ref` reference assemblies (real compile, ~0.7s per block). If the SDK is
+  absent it falls back to a structural check only. Mark a fragment block `"frag": True` to skip.

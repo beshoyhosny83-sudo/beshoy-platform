@@ -91,6 +91,50 @@ def check_cs_text(code):
     return errs
 
 
+_CS_TOOL = {}
+
+
+def cs_toolchain():
+    """بترجع (dotnet, csc.dll, ref_dir) لو متاحين، وإلا None."""
+    if 'v' in _CS_TOOL:
+        return _CS_TOOL['v']
+    import glob
+    import shutil
+    dotnet = shutil.which('dotnet') or '/workspace/dotnet/dotnet'
+    tool = None
+    if os.path.exists(dotnet):
+        sdks = sorted(glob.glob('/workspace/dotnet/sdk/*/Roslyn/bincore/csc.dll'))
+        refs = sorted(glob.glob('/workspace/dotnet/packs/Microsoft.NETCore.App.Ref/*/ref/net8.0'))
+        if not sdks:
+            sdks = sorted(glob.glob(os.path.dirname(os.path.dirname(dotnet)) + '/sdk/*/Roslyn/bincore/csc.dll'))
+        if sdks and refs:
+            tool = (dotnet, sdks[-1], refs[-1])
+    _CS_TOOL['v'] = tool
+    return tool
+
+
+def check_cs_compile(code):
+    tool = cs_toolchain()
+    if tool is None:
+        return check_cs_text(code)
+    import glob
+    import tempfile
+    dotnet, csc, ref_dir = tool
+    refs = ['-r:' + p for p in sorted(glob.glob(os.path.join(ref_dir, '*.dll')))]
+    with tempfile.NamedTemporaryFile('w', suffix='.cs', delete=False, encoding='utf-8') as f:
+        f.write(code)
+        src = f.name
+    out = src + '.dll'
+    cmd = [dotnet, csc, '-nologo', '-target:library', '-langversion:latest',
+           '-nullable:disable', '-nowarn:CS0169,CS0414,CS0649,CS8618'] + refs + [src, '-out:' + out]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        lines = [l for l in (r.stdout + r.stderr).splitlines() if ': error ' in l]
+        first = lines[0].split(': error ')[-1] if lines else (r.stderr.strip().splitlines() or [''])[0]
+        return ['خطأ في C#: ' + first[:110]]
+    return []
+
+
 def check_code_block(course_id, block):
     errs = []
     code = block.get('code', '')
@@ -141,7 +185,7 @@ def check_code_block(course_id, block):
         # JSX مش بيتفحص بـnode --check، والفحص الشكلي ليه مش CSS
         pass
     elif fname.endswith('.cs'):
-        errs += check_cs_text(code)
+        errs += check_cs_compile(code)
     elif fname.endswith(('.cpp', '.hpp', '.c', '.h')):
         pass
     elif course_id == 'css' or fname.endswith('.css') or ('<' not in code and '{' in code):
