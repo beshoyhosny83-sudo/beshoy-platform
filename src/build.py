@@ -131,6 +131,9 @@ _HTML_RAW = LA + LB + LC + LD + H_E + H_F + H_G + H_H + H_I
 _HTML_BY_ID = {l['id']: l for l in _HTML_RAW}
 
 
+_HTML_NUM = {}
+
+
 def _html_ordered():
     out = []
     n = 0
@@ -140,6 +143,7 @@ def _html_ordered():
             l['phase'] = unit
             n += 1
             l['_n'] = n
+            _HTML_NUM[lid] = n
             out.append(l)
     assert n == len(_HTML_RAW) == len(_HTML_BY_ID), (n, len(_HTML_RAW), len(_HTML_BY_ID))
     return out
@@ -212,11 +216,15 @@ LIVE_COURSE_IDS = [c['id'] for c in LIVE_COURSES]
 
 
 def lesson_url(c, lid):
-    return '/learn/%02d.html' % lid if c['legacy'] else '/learn/%s/%02d.html' % (c['id'], lid)
+    if c['id'] == 'html':
+        return '/learn/html/%02d.html' % _HTML_NUM.get(lid, lid)
+    return '/learn/%s/%02d.html' % (c['id'], lid)
 
 
 def lesson_file(c, lid):
-    return 'learn/%02d.html' % lid if c['legacy'] else 'learn/%s/%02d.html' % (c['id'], lid)
+    if c['id'] == 'html':
+        return 'learn/html/%02d.html' % _HTML_NUM.get(lid, lid)
+    return 'learn/%s/%02d.html' % (c['id'], lid)
 
 
 def course_url(c):
@@ -252,7 +260,19 @@ def inline(s):
 def ar_num(n):
     return str(n).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
 
+_OLD_HTML_LINK = re.compile(r'/learn/(\d{2})\.html')
+
+
+def _fix_old_links(html):
+    def rep(m):
+        n = _HTML_NUM.get(int(m.group(1)))
+        return '/learn/html/%02d.html' % n if n else m.group(0)
+    return _OLD_HTML_LINK.sub(rep, html)
+
+
 def write(path, content):
+    if path.endswith('.html'):
+        content = _fix_old_links(content)
     full = os.path.join(OUT, path.lstrip('/'))
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, 'w', encoding='utf-8') as f:
@@ -1254,6 +1274,16 @@ def build_seo():
         urls += [exam_url(c)]
     items = ''.join('  <url><loc>%s%s</loc><changefreq>weekly</changefreq><priority>%s</priority></url>\n'
                     % (base, u, '1.0' if u == '/' else ('0.9' if '/learn/' in u else '0.7')) for u in urls)
+    # تحويلات من لينكات HTML القديمة /learn/NN.html للجديدة /learn/html/MM.html
+    redirects = []
+    for _l in HTML_LESSONS:
+        redirects.append({
+            'source': '/learn/%02d.html' % _l['id'],
+            'destination': '/learn/html/%02d.html' % _l['_n'],
+            'permanent': True,
+        })
+    write('vercel.json', json.dumps({'redirects': redirects}, ensure_ascii=False, indent=1))
+
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + '</urlset>\n')
     write('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + base + '/sitemap.xml\n')

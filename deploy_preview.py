@@ -46,12 +46,33 @@ def upload(f):
         raise RuntimeError('رفع %s فشل: %s %s' % (f['file'], e.code, e.read().decode()[:200]))
 
 
+MANIFEST = '/workspace/platform/.uploaded-shas.json'
+
+
+def load_manifest():
+    try:
+        return set(json.load(open(MANIFEST, encoding='utf-8')))
+    except Exception:
+        return set()
+
+
+def save_manifest(shas):
+    try:
+        json.dump(sorted(shas), open(MANIFEST, 'w', encoding='utf-8'))
+    except Exception:
+        pass
+
+
 def main():
     files = collect()
-    print('ملفات: %d' % len(files))
+    done = load_manifest()
+    todo = [f for f in files if f['sha'] not in done]
+    print('ملفات: %d | محتاج رفع: %d' % (len(files), len(todo)))
 
-    for f in files:
+    for f in todo:
         upload(f)
+        done.add(f['sha'])
+    save_manifest(done)
 
     payload = {
         'name': NAME,
