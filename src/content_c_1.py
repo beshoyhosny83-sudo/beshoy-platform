@@ -273,7 +273,7 @@ EX = {
  4: {
   'brief': 'اكتب برنامج بيحسب قسمة صحيحة وقسمة عشرية لنفس الرقمين (٧ و٢)، ويستخدم += مرة، ويطبع ++i وi++.',
   'starter': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n</head>\n<body>\n  <pre id="out"></pre>\n  <script type="text/plain">\n\n  </script>\n</body>\n</html>',
-  'solution': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n</head>\n<body>\n  <pre id="out"></pre>\n  <script type="text/plain">\n    #include <stdio.h>\n\n    int main(void) {\n        int a = 7, b = 2;\n        printf("%d\\n", a / b);\n        printf("%.2f\\n", (double)a / b);\n\n        int total = 10;\n        total += 5;\n        printf("%d\\n", total);\n\n        int i = 5;\n        printf("%d %d\\n", i++, ++i);\n        return 0;\n    }\n  </script>\n</body>\n</html>',
+  'solution': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n</head>\n<body>\n  <pre id="out"></pre>\n  <script type="text/plain">\n    #include <stdio.h>\n\n    int main(void) {\n        int a = 7, b = 2;\n        printf("%d\\n", a / b);\n        printf("%.2f\\n", (double)a / b);\n\n        int total = 10;\n        total += 5;\n        printf("%d\\n", total);\n\n        int i = 5;\n        printf("%d\\n", i++);\n        printf("%d\\n", ++i);\n        return 0;\n    }\n  </script>\n</body>\n</html>',
   'tests': [
     {'t': 'فيه قسمة صحيحة وعشرية', 'js': "return /a \\/ b/.test(code)&&/\\(double\\)a \\/ b/.test(code);"},
     {'t': 'فيه اختصار +=', 'js': "return /\\+=/.test(code);"},
