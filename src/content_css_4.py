@@ -14,7 +14,7 @@ LESSONS = [
   {"h": "text-decoration"},
   {"p": "بتضيف خط تحت النص أو فوقه أو تشيله. أشهر استخدام: شيل الخط من اللينكات في القوائم (`text-decoration: none`). ولو شلته، لازم تعوّض التمييز بتغيير لون أو وزن عند `:hover`."},
   {"code": "a { text-decoration: none; }\na:hover { text-decoration: underline; }\n.strike { text-decoration: line-through; }", "file": "style.css"},
-  {"p": "ممكن تتحكم في لون وسُمك ونوع الخط: `text-decoration-color` و`text-decoration-thickness`. `underline offset` بتزحزح الخط تحت النص عشان ميزحمش الحروف العربية."},
+  {"p": "ممكن تتحكم في لون وسُمك ونوع الخط: `text-decoration-color` و`text-decoration-thickness`. `text-underline-offset` بتزحزح الخط تحت النص عشان ميزحمش الحروف العربية."},
   {"code": "a {\n  text-decoration: underline;\n  text-decoration-color: #D4AF37;\n  text-underline-offset: 4px;\n}", "file": "style.css"},
   {"h": "text-shadow"},
   {"p": "ظل خفيف بيحسّن قراءة النص فوق صورة. الصيغة: الإزاحة الأفقية، الرأسية، التمويه، واللون. خليه خفيف جداً، لأن الظل القوي بيوحّل النص."},
