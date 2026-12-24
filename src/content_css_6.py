@@ -42,7 +42,7 @@ LESSONS = [
   {"code": ".card { position: relative; }\n.badge {\n  position: absolute;\n  top: 10px;\n  inset-inline-start: 10px;\n  background: #D4AF37;\n  color: #111;\n  padding: 4px 10px;\n  border-radius: 8px;\n}", "file": "style.css"},
   {"p": "لاحظ `inset-inline-start`: نفس فكرة `left` لكن بتحترم اتجاه الصفحة. في صفحة عربية (RTL) بتبقى على اليمين، وفي صفحة إنجليزية على الشمال. استخدمها بدل `left` و`right` في أي موقع عربي."},
   {"h": "fixed"},
-  {"p": "`fixed` بيخرج من التدفق وبيتثبت بالنسبة لنافذة المتصفح، فبيفضل في مكانه وانت بتنزل في الصفحة. الهيدر الثابت والزرار العائم بيستخدموه. خد بالك: `fixed` بيفضل ثابت حتى لو جوه عنصر ليه `transform`."},
+  {"p": "`fixed` بيخرج من التدفق وبيتثبت بالنسبة لنافذة المتصفح، فبيفضل في مكانه وانت بتنزل في الصفحة. الهيدر الثابت والزرار العائم بيستخدموه. خد بالك: لو فيه أب عنده `transform` أو `filter` أو `perspective`، العنصر الـ`fixed` بيتثبت بالنسبة للأب ده مش للشاشة، وده بيلخبط ناس كتير."},
   {"code": ".back-to-top {\n  position: fixed;\n  inset-block-end: 24px;\n  inset-inline-end: 24px;\n}", "file": "style.css"},
   {"h": "sticky"},
   {"p": "`sticky` خليط: العنصر بيتصرف عادي في التدفق، ولما توصل نقطة معينة في السكرول بيتثبت. لازم تحدد له `top` (أو `bottom`) عشان تعرف امتى يثبت. وعشان يشتغل، لازم محدش في الآباء يكون عنده `overflow: hidden`."},
