@@ -1363,7 +1363,8 @@
         var vavg = vkeys.length ? Math.round(vkeys.reduce(function (a, k) { return a + vids[k]; }, 0) / vkeys.length) : 0;
         var ex = exam[cid], nextLesson = null;
         for (var i = 0; i < rows.length; i++) { if (!(done[cid] || {})[rows[i][0]]) { nextLesson = rows[i]; break; } }
-        totalDone += cdone; totalLessons += rows.length; quizSum += qpct; quizCount++;
+        totalDone += cdone; totalLessons += rows.length;
+        if (q.length) { quizSum += qpct; quizCount++; }
         html += '<article class="dashcard">' +
           '<div class="dh"><h3>' + (names[cid] || cid.toUpperCase()) + '</h3><span class="dchip">' + ar(pct(cdone, rows.length)) + '٪</span></div>' +
           '<div class="dbar"><i style="width:' + pct(cdone, rows.length) + '%"></i></div>' +
