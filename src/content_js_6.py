@@ -71,7 +71,7 @@ LESSONS = [
   {"code": "function wait(ms) {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nwait(1000).then(() => console.log('بعد ثانية'));", "file": "app.js"},
   {"h": "Promise.all وPromise.allSettled"},
   {"p": "`Promise.all` بتشغّل كذا وعد مع بعض وبترجع لما كلهم ينجحوا، ولو واحد فشل الكل بيفشل. `Promise.allSettled` بترجع حالة كل واحد، ومابتوقفش لو فيه فشل — مفيدة لما عايز كل النتايج حتى لو بعضها فشل."},
-  {"code": "const [a, b] = await Promise.all([\n  fetch('https://api.example.com/a').then((r) => r.json()),\n  fetch('https://api.example.com/b').then((r) => r.json())\n]);\nconsole.log(a, b);", "file": "app.js"},
+  {"code": "async function loadBoth() {\n  const [a, b] = await Promise.all([\n    fetch('https://api.example.com/a').then((r) => r.json()),\n    fetch('https://api.example.com/b').then((r) => r.json())\n  ]);\n  console.log(a, b);\n}\n\nloadBoth();", "file": "app.js"},
   {"h": "أخطاء شائعة"},
   {"p": "نسيان `.catch` بيسيب الفشل من غير معالجة. ونسيان `return` جوه `.then` بيخلي السلسلة تكمل من غير ما تستنى النتيجة. و`new Promise` حوالين `fetch` بلا داعي — `fetch` بترجع Promise أصلًا."},
   {"tip": "لو الكود بقى فيه `.then` متداخلة، حوّله لـ`async/await`. التداخل بيصعّب التتبع أكتر من أي حاجة."},
