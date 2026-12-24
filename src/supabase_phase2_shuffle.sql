@@ -87,8 +87,13 @@ begin
   for v_i in 1 .. v_total loop
     v_qid := v_rec.question_ids[v_i];
     v_right := (v_bank -> v_qid ->> 'a')::int;
-    v_perm := array(select jsonb_array_elements_text(v_rec.perms -> (v_i - 1))::int);
-    v_shown_right := array_position(v_perm, v_right);
+    if v_rec.perms is null then
+      v_shown_right := v_right;
+    else
+      v_perm := array(select jsonb_array_elements_text(v_rec.perms -> (v_i - 1))::int);
+      -- array_position بيرجع فهرس ١-based، والعميل بيبعت فهرس ٠-based
+      v_shown_right := array_position(v_perm, v_right) - 1;
+    end if;
     v_pick := null;
     if p_answers ? v_qid::text then v_pick := (p_answers ->> v_qid::text)::int; end if;
     if v_pick is not null and v_pick = v_shown_right then
