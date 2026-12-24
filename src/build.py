@@ -628,6 +628,14 @@ def sandbox_block(l, course='html'):
     )
 
 
+import json as _json
+
+VIDEOS = {}
+try:
+    VIDEOS = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'videos.json'), encoding='utf-8'))
+except Exception:
+    VIDEOS = {}
+
 def build_lesson(l, prev_l, next_l, c):
     blocks = ''.join(render_block(b) for b in l['blocks'])
     quiz = ''
@@ -654,7 +662,15 @@ def build_lesson(l, prev_l, next_l, c):
     else:
         next_link = '<a class="btn gold" href="%s">الاختبار النهائي &#8592;</a>' % exam_url(c)
 
-    video = '''      <div class="player" style="display:grid;place-items:center;text-align:center;padding:24px">
+    vid = (VIDEOS.get(c['id']) or {}).get(str(l.get('_n', l['id']))) or ''
+    if vid:
+        video = '''      <div class="player yt" data-video="%s" role="button" tabindex="0" aria-label="تشغيل فيديو الدرس">
+        <img class="ytposter" src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+        <span class="ytplay" aria-hidden="true">&#9654;</span>
+        <span class="ytlabel">شغّل فيديو الدرس</span>
+      </div>''' % (esc(vid), esc(vid))
+    else:
+        video = '''      <div class="player" style="display:grid;place-items:center;text-align:center;padding:24px">
         <div>
           <b style="display:block;font-size:15px;margin-bottom:6px">فيديو الدرس</b>
           <span class="small">هيتضاف هنا من يوتيوب أول ما ينزل على القناة. الشرح المكتوب تحت كامل.</span>

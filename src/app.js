@@ -1178,4 +1178,29 @@
     }).then(refresh);
   });
   refresh();
+  /* ---------- فيديو الدرس: تحميل الـiframe عند الضغط بس ---------- */
+  (function () {
+    var faces = document.querySelectorAll('.player.yt[data-video]');
+    [].forEach.call(faces, function (p) {
+      var play = function () {
+        var id = p.getAttribute('data-video');
+        if (!id || p.getAttribute('data-loaded') === '1') return;
+        p.setAttribute('data-loaded', '1');
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
+        f.title = 'فيديو الدرس';
+        f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        f.setAttribute('allowfullscreen', '');
+        p.innerHTML = '';
+        p.removeAttribute('role');
+        p.removeAttribute('tabindex');
+        p.appendChild(f);
+      };
+      p.addEventListener('click', play);
+      p.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
+      });
+    });
+  })();
+
 })();
