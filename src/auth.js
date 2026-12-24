@@ -154,6 +154,47 @@
   /* ---------- progress ---------- */
   function localKey() { var u = api.user(); return 'bh-progress-' + (u ? u.id : 'guest'); }
 
+  api.quiz = {
+    save: function (course, lesson, score, total) {
+      var u = api.user();
+      if (MODE !== 'supabase' || !u) return Promise.resolve(false);
+      return sb('/rest/v1/bh_quiz_results', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: { user_id: u.id, course: course, lesson: lesson, score: score, total: total, updated_at: new Date().toISOString() }
+      }).catch(function () { return false; });
+    }
+  };
+
+  api.video = {
+    save: function (course, lesson, pct) {
+      var u = api.user();
+      if (MODE !== 'supabase' || !u) return Promise.resolve(false);
+      return sb('/rest/v1/bh_video_progress', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: { user_id: u.id, course: course, lesson: lesson, pct: Math.max(0, Math.min(100, Math.round(pct))), updated_at: new Date().toISOString() }
+      }).catch(function () { return false; });
+    }
+  };
+
+  api.dash = {
+    load: function () {
+      var u = api.user();
+      if (!u) return Promise.resolve(null);
+      var get = function (q) { return sb(q).catch(function () { return []; }); };
+      var uid = encodeURIComponent(u.id);
+      return Promise.all([
+        get('/rest/v1/bh_progress?select=course,lesson&user_id=eq.' + uid),
+        get('/rest/v1/bh_quiz_results?select=course,lesson,score,total,updated_at&user_id=eq.' + uid),
+        get('/rest/v1/bh_exam_attempts?select=course,score,total,passed,finished_at&user_id=eq.' + uid),
+        get('/rest/v1/bh_video_progress?select=course,lesson,pct,updated_at&user_id=eq.' + uid)
+      ]).then(function (r) {
+        return { progress: r[0] || [], quiz: r[1] || [], exams: r[2] || [], video: r[3] || [] };
+      });
+    }
+  };
+
   api.progress = {
     list: function (course) {
       var u = api.user();

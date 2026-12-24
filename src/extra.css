@@ -413,3 +413,47 @@ html[data-theme="light"] .trycode{background:#FBF8EF;color:#26262F;border-color:
 html[data-theme="light"] .tryframe{border-color:rgba(154,116,20,.28)}
 .badge.ready{background:rgba(143,196,140,.14);color:#8FC48C;font-weight:800}
 html[data-theme="light"] .badge.ready{background:rgba(63,122,61,.12);color:#3F7A3D}
+
+/* ================= صفحة تقدّمي ================= */
+.dashsum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 22px}
+.dashsum>div{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;text-align:center}
+.dashsum b{display:block;font-size:22px;color:var(--gold-l);font-weight:900}
+.dashsum span{font-size:12px;color:var(--muted)}
+html[data-theme="light"] .dashsum>div{background:#fff;border-color:rgba(0,0,0,.09)}
+html[data-theme="light"] .dashsum b{color:#8A6B0E}
+.dashlist{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.dashcard{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+html[data-theme="light"] .dashcard{background:#fff;border-color:rgba(0,0,0,.09)}
+.dashcard .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dashcard .dh h3{font-size:15.5px;margin:0}
+.dashcard .dchip{font-size:12px;font-weight:900;color:var(--acc,var(--gold-l));background:var(--acc-soft,rgba(212,175,55,.14));padding:3px 9px;border-radius:8px}
+.dbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:12px}
+.dbar i{display:block;height:100%;background:var(--acc,var(--gold-l));border-radius:6px}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.dgrid>div{text-align:center}
+.dgrid b{display:block;font-size:13.5px}
+.dgrid span{font-size:10.5px;color:var(--muted)}
+.dcta{display:inline-block;font-size:12.5px;padding:8px 14px}
+.dcta.done{color:#8FC48C;font-weight:800}
+@media (max-width:820px){
+  .dashsum{grid-template-columns:1fr 1fr}
+  .dashlist{grid-template-columns:1fr}
+  .dgrid{grid-template-columns:1fr 1fr}
+}
+
+/* ================= حركة كروت الكورسات ================= */
+.card{transition:transform .22s cubic-bezier(.2,.7,.3,1), box-shadow .22s ease, border-color .22s ease}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(0,0,0,.35);border-color:rgba(212,175,55,.45)}
+.card:active{transform:translateY(-2px) scale(.995)}
+.card .glyph{transition:transform .25s cubic-bezier(.2,.7,.3,1), color .25s ease}
+.card:hover .glyph{transform:translateY(-2px) scale(1.06);color:var(--gold-l)}
+html[data-theme="light"] .card:hover{box-shadow:0 18px 36px rgba(90,70,20,.16)}
+@media (prefers-reduced-motion: reduce){
+  .card,.card .glyph{transition:none}
+  .card:hover,.card:active{transform:none}
+  .card:hover .glyph{transform:none}
+}
+
+/* صور اللغات في كروت الكورسات */
+.card .glyph{display:grid;place-items:center;width:52px;height:52px}
+.card .glyph img{width:44px;height:44px;object-fit:contain;display:block}

@@ -102,6 +102,10 @@
           var total = parseInt(box.dataset.total || '0', 10);
           box.textContent = 'نتيجتك في الكويز: ' + arN(score) + ' من ' + arN(total);
           box.style.display = 'block';
+          try {
+            var lm = document.getElementById('lessonMain');
+            if (lm && window.BH && BH.quiz) BH.quiz.save(lm.dataset.course, parseInt(lm.dataset.lesson, 10), score, total);
+          } catch (e) {}
         }
       });
     });
@@ -1191,15 +1195,13 @@
         var id = p.getAttribute('data-video');
         if (!id || p.getAttribute('data-loaded') === '1') return;
         p.setAttribute('data-loaded', '1');
-        var f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
-        f.title = 'فيديو الدرس';
-        f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-        f.setAttribute('allowfullscreen', '');
         p.innerHTML = '';
         p.removeAttribute('role');
         p.removeAttribute('tabindex');
-        p.appendChild(f);
+        var host = document.createElement('div');
+        host.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+        p.appendChild(host);
+        bhYouTube(id, host);
       };
       p.addEventListener('click', play);
       p.addEventListener('keydown', function (e) {
@@ -1273,4 +1275,130 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+/* ---------- يوتيوب: تحميل الـAPI عند أول فيديو + تتبع نسبة المشاهدة ---------- */
+(function () {
+  var queue = [];
+  function ready(cb) {
+    if (window.YT && window.YT.Player) { cb(); return; }
+    queue.push(cb);
+    if (window.__bhYTLoading) return;
+    window.__bhYTLoading = true;
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof prev === 'function') prev();
+      var q = queue.slice(); queue.length = 0;
+      q.forEach(function (f) { try { f(); } catch (e) {} });
+    };
+    var s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  function where() {
+    var lm = document.getElementById('lessonMain');
+    if (!lm || !window.BH || !BH.video) return null;
+    return { course: lm.dataset.course, lesson: parseInt(lm.dataset.lesson, 10) };
+  }
+  window.bhYouTube = function (id, host) {
+    var ctx = where();
+    var best = 0, timer = null;
+    ready(function () {
+      var player = new YT.Player(host, {
+        videoId: id,
+        host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: function (e) {
+            e.target.playVideo();
+            timer = setInterval(function () {
+              try {
+                var d = e.target.getDuration(), t = e.target.getCurrentTime();
+                if (d > 0) { var pct = (t / d) * 100; if (pct > best) best = pct; }
+              } catch (err) {}
+            }, 4000);
+          },
+          onStateChange: function (e) {
+            if (!ctx || !best) return;
+            if (e.data === 0 || e.data === 2 || e.data === 1) BH.video.save(ctx.course, ctx.lesson, best);
+          }
+        }
+      });
+      window.addEventListener('beforeunload', function () {
+        if (ctx && best) BH.video.save(ctx.course, ctx.lesson, best);
+      });
+    });
+  };
+})();
+
+/* ---------- صفحة «تقدّمي» ---------- */
+(function () {
+  var root = document.getElementById('dashRoot');
+  if (!root || !window.BH) return;
+  var sum = document.getElementById('dashSum');
+  var list = document.getElementById('dashList');
+  var gate = document.getElementById('dashGate');
+  var names = window.BH_COURSE_NAMES || {};
+  var index = window.BH_LESSON_INDEX || {};
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function pct(a, b) { return b ? Math.round((a / b) * 100) : 0; }
+  function init() {
+    if (!BH.user()) { if (gate) gate.style.display = 'block'; return; }
+    BH.dash.load().then(function (d) {
+      if (!d) { if (gate) gate.style.display = 'block'; return; }
+      var done = {}, quiz = {}, video = {}, exam = {};
+      d.progress.forEach(function (r) { (done[r.course] = done[r.course] || {})[r.lesson] = 1; });
+      d.quiz.forEach(function (r) { (quiz[r.course] = quiz[r.course] || []).push(r); });
+      d.video.forEach(function (r) { (video[r.course] = video[r.course] || {})[r.lesson] = r.pct; });
+      d.exams.forEach(function (r) { if (!exam[r.course] || (r.score > exam[r.course].score)) exam[r.course] = r; });
+      var totalDone = 0, totalLessons = 0, quizSum = 0, quizCount = 0, html = '';
+      Object.keys(index).forEach(function (cid) {
+        var rows = index[cid] || [];
+        var cdone = Object.keys(done[cid] || {}).length;
+        var q = quiz[cid] || [];
+        var qpct = q.length ? Math.round(q.reduce(function (a, r) { return a + (r.total ? r.score / r.total : 0); }, 0) / q.length * 100) : 0;
+        var vids = video[cid] || {};
+        var vkeys = Object.keys(vids);
+        var vavg = vkeys.length ? Math.round(vkeys.reduce(function (a, k) { return a + vids[k]; }, 0) / vkeys.length) : 0;
+        var ex = exam[cid], nextLesson = null;
+        for (var i = 0; i < rows.length; i++) { if (!(done[cid] || {})[rows[i][0]]) { nextLesson = rows[i]; break; } }
+        totalDone += cdone; totalLessons += rows.length; quizSum += qpct; quizCount++;
+        html += '<article class="dashcard">' +
+          '<div class="dh"><h3>' + (names[cid] || cid.toUpperCase()) + '</h3><span class="dchip">' + ar(pct(cdone, rows.length)) + '٪</span></div>' +
+          '<div class="dbar"><i style="width:' + pct(cdone, rows.length) + '%"></i></div>' +
+          '<div class="dgrid">' +
+          '<div><b>' + ar(cdone) + ' / ' + ar(rows.length) + '</b><span>درس مخلص</span></div>' +
+          '<div><b>' + (q.length ? ar(qpct) + '٪' : '—') + '</b><span>متوسط الكويزات</span></div>' +
+          '<div><b>' + (ex ? ar(ex.score) + ' / ' + ar(ex.total) : '—') + '</b><span>الامتحان النهائي</span></div>' +
+          '<div><b>' + (vkeys.length ? ar(vavg) + '٪' : '—') + '</b><span>مشاهدة الفيديو</span></div>' +
+          '</div>' +
+          (nextLesson
+            ? '<a class="btn gold dcta" href="' + nextLesson[3] + '">كمّل من هنا: الدرس ' + ar(nextLesson[1]) + '</a>'
+            : '<span class="dcta done">خلصت الكورس كله ✓</span>') +
+          '</article>';
+      });
+      var streak = 0, dayMs = 86400000, today = new Date(); today.setHours(0, 0, 0, 0);
+      var dates = {};
+      d.progress.concat(d.quiz, d.video).forEach(function (r) {
+        if (r.updated_at) dates[new Date(r.updated_at).setHours(0, 0, 0, 0)] = 1;
+      });
+      for (var k = 0; k < 400; k++) {
+        var day = today.getTime() - k * dayMs;
+        if (dates[day]) streak++;
+        else if (k > 0) break;
+      }
+      if (sum) {
+        sum.innerHTML =
+          '<div><b>' + ar(totalDone) + '</b><span>درس مخلص</span></div>' +
+          '<div><b>' + (quizCount ? ar(Math.round(quizSum / quizCount)) + '٪' : '—') + '</b><span>متوسط الدرجات</span></div>' +
+          '<div><b>' + ar(streak) + '</b><span>يوم متتابع</span></div>' +
+          '<div><b>' + ar(totalLessons) + '</b><span>درس متاح</span></div>';
+      }
+      if (list) list.innerHTML = html;
+    }).catch(function () {
+      if (list) list.innerHTML = '<p class="small">مش قادر أجيب بياناتك دلوقتي. حدّث الصفحة وجرّب تاني.</p>';
+    });
+  }
+  if (BH.ready) BH.ready(init); else init();
 })();

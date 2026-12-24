@@ -286,6 +286,7 @@ NAV = [
     ('/library.html', 'المكتبة'),
     ('/challenges.html', 'التحديات'),
     ('/projects.html', 'المشاريع'),
+    ('/progress.html', 'تقدّمي'),
     ('/works.html', 'أعمالي'),
     ('/about.html', 'عن المنصة'),
 ]
@@ -328,6 +329,16 @@ def footer():
 
 def course_lessons_map():
     return {c['id']: (len(c['lessons']) or c['total']) for c in COURSE_DEFS}
+
+def write_lesson_index():
+    idx = {}
+    for c in LIVE_COURSES:
+        rows = []
+        for l in c['lessons']:
+            rows.append([l['id'], l.get('_n', l['id']), l['title'], lesson_url(c, l['id'])])
+        idx[c['id']] = rows
+    write('assets/lesson-index.js', 'window.BH_LESSON_INDEX = ' + json.dumps(idx, ensure_ascii=False) + ';\n')
+
 
 def write_course_lessons():
     _cl = course_lessons_map()
@@ -394,15 +405,18 @@ def course_card(i, c):
         href = course_url(c)
         soon = '<span class="soon">قريبًا</span>'
         ready = ''
+    LANG_IMG = {'html': 'html.svg', 'css': 'css.svg', 'js': 'js.png', 'react': 'react.svg',
+                'python': 'python.svg', 'c': 'c.png', 'cpp': 'cpp.svg', 'cs': 'cs.png'}
+    img = LANG_IMG.get(c['id'], 'html.svg')
     return '''    <a class="%s" href="%s">
       <span class="num">%s</span>
-      <span class="glyph" dir="ltr">%s</span>
+      <span class="glyph"><img src="/assets/lang/%s" alt="%s" loading="lazy" decoding="async" width="44" height="44"></span>
       <h3 dir="ltr" style="text-align:right">%s</h3>
       <span class="sub">%s</span>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge %s">%s</span>%s%s</div>
       <div class="meta"><span>%s درس</span><i>·</i><span>%s</span></div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%s</div>
-    </a>''' % (cls, href, '%02d' % (i + 1), H.escape(c['glyph'], quote=False), c['name'], c['sub'],
+    </a>''' % (cls, href, '%02d' % (i + 1), img, H.escape(c['name'], quote=False), c['name'], c['sub'],
                  badge, c['level'], soon, ready, ar_num(n),
                  'كويز لكل درس + اختبار نهائي',
                  foot)
@@ -480,7 +494,8 @@ def build_catalog():
   <div class="grid" style="margin-top:18px">
 %s
   </div>
-  <p class="small" style="margin:22px 0 70px">كل الكورسات التمانية كاملة: %s كورس، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس.</p>
+  <p class="small" style="margin:0 0 8px;color:var(--muted)">شعارات اللغات ملك أصحابها، مصدرها Wikimedia Commons، ومستخدمة للتعريف بالتقنية فقط.</p>
+  <p class="small" style="margin:0 0 70px">كل الكورسات التمانية كاملة: %s كورس، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس.</p>
 </main>''' % (cards, ar_num(live_n), ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)))
     write('courses.html', page('الكورسات — بيشوي حسني فور بروجرامينج',
                                'كورسات البرمجة بالعربي: HTML وCSS وJavaScript وReact وPython وC وC++ وC#، شرح مكتوب وكود وكويز وشهادة إتمام.',
@@ -837,6 +852,34 @@ def build_exam(c):
                              'اختبار كورس %s النهائي: %s سؤال، والنجاح ٧٠٪ للحصول على شهادة إتمام.' % (c['name'], ar_num(EXAM_COUNT)),
                              body, course_url(c),
                              extra_head='<script src="/assets/quizbank.js"></script>\n'))
+
+
+
+# ---------------------------------------------------------------- dashboard
+def build_progress():
+    body = """<main class="wrap" id="dashRoot">
+  <div class="crumb"><a href="/">الرئيسية</a> / <span>تقدّمي</span></div>
+  <section style="padding:22px 0 4px;max-width:900px">
+    <span class="eyebrow">&#9670; تقدّمي</span>
+    <h1 style="font-size:32px;margin:10px 0 8px">كل حاجة عملتها، في مكان واحد</h1>
+    <p style="color:var(--muted);font-size:14.5px">نسبة إنجازك في كل كورس، درجات الكويزات والامتحان، وكام شفت من كل فيديو.</p>
+  </section>
+  <section id="dashGate" style="display:none;padding:24px 0 60px">
+    <div class="panel" style="max-width:560px">
+      <b style="font-size:16px">سجّل دخولك الأول</b>
+      <p class="small" style="margin:8px 0 14px">تقدّمك محفوظ على حسابك، فمحتاج تسجّل دخول عشان تشوفه.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn gold" href="/login.html">تسجيل الدخول</a>
+        <a class="btn ghost" href="/register.html">إنشاء حساب</a>
+      </div>
+    </div>
+  </section>
+  <section id="dashSum" class="dashsum"></section>
+  <section id="dashList" class="dashlist" style="padding-bottom:70px"></section>
+</main>"""
+    write('progress.html', page('تقدّمي — بيشوي حسني فور بروجرامينج',
+                                'لوحة تقدّمك: نسبة الإنجاز في كل كورس، درجات الكويزات والامتحان، ونسبة مشاهدة الفيديوهات.',
+                                body, '/progress.html', '<script src="/assets/lesson-index.js"></script>', canon='/progress.html'))
 
 
 # ---------------------------------------------------------------- library
@@ -1442,6 +1485,8 @@ def main():
     build_course_pages()
     build_newsletter()
     build_askcode()
+    build_progress()
+    write_lesson_index()
     build_seo()
     build_about()
     build_auth()
