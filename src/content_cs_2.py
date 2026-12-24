@@ -3,7 +3,7 @@
 
 LESSONS = [
 {
- "id": 6, "phase": "التحكم", "min": 13, "video": "",
+ "id": 6, "phase": "التحكم والبيانات", "min": 13, "video": "",
  "title": "الحلقات: for وwhile وforeach",
  "blocks": [
   {"p": "الحلقات بتكرر كود. C# فيها `for` لعدد معروف، و`while` لشرط، و`foreach` للمرور على مجموعة."},
@@ -28,7 +28,7 @@ LESSONS = [
  ]
 },
 {
- "id": 7, "phase": "التحكم", "min": 14, "video": "",
+ "id": 7, "phase": "التحكم والبيانات", "min": 14, "video": "",
  "title": "المصفوفات وList<T>",
  "blocks": [
   {"p": "المصفوفة حجمها ثابت من لحظة الإنشاء. `List<T>` بتكبر وتصغر بحرية وهي الاختيار الافتراضي في C#."},
@@ -53,7 +53,7 @@ LESSONS = [
  ]
 },
 {
- "id": 8, "phase": "البيانات", "min": 14, "video": "",
+ "id": 8, "phase": "التحكم والبيانات", "min": 14, "video": "",
  "title": "Dictionary وHashSet",
  "blocks": [
   {"p": "`Dictionary<TKey, TValue>` بتخزن مفتاح ← قيمة، و`HashSet<T>` بتخزن قيم فريدة. الاتنين بحثهم سريع جداً."},
