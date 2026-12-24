@@ -112,7 +112,7 @@ LESSONS = [
   {"h": "تنسيق موحّد"},
   {"p": "Prettier بيظبط المسافات والاقتباسات وطول السطر تلقائياً، فمافيش خلافات شكل في التعديلات. التشغيل: `npx prettier --write .`."},
   {"h": "فحص يدوي بيشتغل في أي مكان"},
-  {"code": "function checkCode(text) {\n  const notes = [];\n  if (text.includes('console.log')) notes.push('فيه console.log')\n  if (text.includes('debugger')) notes.push('فيه debugger');\n  if (/[^=!<>]==[^=]/.test(text)) notes.push('استخدم === بدل ==');\n  return notes;\n}", "file": "quality.js"},
+  {"code": "function checkCode(text) {\n  const notes = [];\n  if (text.includes('console.log')) notes.push('فيه console.log');\n  if (text.includes('debugger')) notes.push('فيه debugger');\n  if (/[^=!<>]==[^=]/.test(text)) notes.push('استخدم === بدل ==');\n  return notes;\n}", "file": "quality.js"},
   {"p": "دالة زي دي مفيدة في الاختبارات: بتاخد نص الكود وبترجع ملاحظات. أي قاعدة فريق تقدر تحولها لفحص آلي بسيط."},
   {"h": "أوامر المشروع"},
   {"p": "في `package.json` بنحط اختصارات: `npm run lint` للفحص، `npm test` للاختبارات، `npm run build` للبناء. الشخص الجديد في الفريق بيشتغل بأمر واحد مش بعشرة."},
