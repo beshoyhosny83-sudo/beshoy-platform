@@ -399,3 +399,17 @@ html[data-theme="light"] .player.yt{background:#EFE9DA}
 .player.yt .ytlabel{position:absolute;inset-inline:0;bottom:12px;text-align:center;font-size:12.5px;font-weight:700;color:#F3EAD0;
   text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .player.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* ================= محرر «جرّب الكود» في الدرس ================= */
+.tryit{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 18px;padding:12px 14px;border:1px dashed rgba(212,175,55,.4);border-radius:14px;background:rgba(212,175,55,.05)}
+.tryit .trybtn{padding:9px 16px;font-size:13px}
+.tryit .trybody{flex:1 0 100%;display:flex;flex-direction:column;gap:10px}
+.trybar{display:flex;gap:8px;flex-wrap:wrap}
+.trybar .btn{padding:8px 14px;font-size:12.5px}
+.trycode{width:100%;box-sizing:border-box;font-family:Mono,monospace;font-size:13px;line-height:1.7;direction:ltr;text-align:left;
+  background:#0B0B10;color:#E8E8F0;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;resize:vertical}
+html[data-theme="light"] .trycode{background:#FBF8EF;color:#26262F;border-color:rgba(154,116,20,.28)}
+.tryframe{width:100%;height:250px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#fff}
+html[data-theme="light"] .tryframe{border-color:rgba(154,116,20,.28)}
+.badge.ready{background:rgba(143,196,140,.14);color:#8FC48C;font-weight:800}
+html[data-theme="light"] .badge.ready{background:rgba(63,122,61,.12);color:#3F7A3D}

@@ -34,7 +34,7 @@ def build_library():
                 '          <div><span class="k">بيعمل إيه</span><p>' + B.inline(what) + '</p></div>\n'
                 '          <div><span class="k">امتى تستخدمه</span><p>' + B.inline(when) + '</p></div>\n'
                 '        </div>\n'
-                '        <div style="padding:0 18px 16px"><a class="small" href="/learn/' + ('%02d' % lesson) +
+                '        <div style="padding:0 18px 16px"><a class="small" href="/learn/html/' + ('%02d' % lesson) +
                 '.html" style="color:var(--gold-l);font-weight:800">&#9670; افتح الدرس ' + B.ar_num(lesson) + '</a></div>\n'
                 '      </article>\n')
 
@@ -53,6 +53,7 @@ def build_library():
         '      <span class="eyebrow">&#9670; المكتبة</span>\n'
         '      <h1>مرجع كامل لكل أكواد المنصة</h1>\n'
         '      <p>اختار اللغة، وهتلاقي كل عناصرها قدامك: بيعمل إيه، امتى تستخدمه، وكود جاهز تنسخه، ولينك الدرس اللي شرحه.</p>\n'
+        '      <p class="small" style="margin-top:10px">المكتبة بدأت بوسوم <span class="ltr">HTML</span> (١١٣ عنصر)، وهتضم <span class="ltr">CSS</span> و<span class="ltr">JavaScript</span> و<span class="ltr">Python</span> بنفس الشكل: كل عنصر بشرحه وكوده ولينك درسه.</p>\n'
         '    </div>\n'
         '    <div class="wstats">\n'
         '      <div><b>' + B.ar_num(len(LIB)) + '</b><span>عنصر HTML</span></div>\n'

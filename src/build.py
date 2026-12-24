@@ -386,22 +386,24 @@ def course_card(i, c):
                 '<span class="small" style="color:var(--gold-l)">ابدأ</span></div>' % (c['id'], c['id'], ar_num(n)))
         cls = 'card'
         href = course_url(c)
-        soon = ''
+        soon = '<span class="badge ready">كامل</span>'
+        ready = ''
     else:
         foot = '<span class="small">هيبدأ بعد ما تخلص اللي قبله</span>'
         cls = 'card locked'
         href = course_url(c)
         soon = '<span class="soon">قريبًا</span>'
+        ready = ''
     return '''    <a class="%s" href="%s">
       <span class="num">%s</span>
       <span class="glyph" dir="ltr">%s</span>
       <h3 dir="ltr" style="text-align:right">%s</h3>
       <span class="sub">%s</span>
-      <div style="display:flex;gap:8px;align-items:center"><span class="badge %s">%s</span>%s</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge %s">%s</span>%s%s</div>
       <div class="meta"><span>%s درس</span><i>·</i><span>%s</span></div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%s</div>
     </a>''' % (cls, href, '%02d' % (i + 1), H.escape(c['glyph'], quote=False), c['name'], c['sub'],
-                 badge, c['level'], soon, ar_num(n),
+                 badge, c['level'], soon, ready, ar_num(n),
                  'كويز لكل درس + اختبار نهائي',
                  foot)
 
@@ -445,7 +447,7 @@ def build_index():
       <h2>الكورسات</h2>
       <p>ابدأ من الأول وامشي بالترتيب، أو ادخل على الكورس اللي محتاجه.</p>
     </div>
-    <span class="small">كورس <span class="ltr">HTML</span> كامل جاهز دلوقتي</span>
+    <span class="small">٨ كورسات كاملة · ٣٧٠ درس جاهز</span>
   </div>
 
   <div class="grid">
@@ -478,8 +480,8 @@ def build_catalog():
   <div class="grid" style="margin-top:18px">
 %s
   </div>
-  <p class="small" style="margin:22px 0 70px">%s من %s كورس جاهزين دلوقتي، والباقي بيتنزل درس ورا درس.</p>
-</main>''' % (cards, ar_num(live_n), ar_num(len(COURSE_DEFS)))
+  <p class="small" style="margin:22px 0 70px">كل الكورسات التمانية كاملة: %s كورس، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس.</p>
+</main>''' % (cards, ar_num(live_n), ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)))
     write('courses.html', page('الكورسات — بيشوي حسني فور بروجرامينج',
                                'كورسات البرمجة بالعربي: HTML وCSS وJavaScript وReact وPython وC وC++ وC#، شرح مكتوب وكود وكويز وشهادة إتمام.',
                                body, '/courses.html'))
@@ -514,6 +516,7 @@ def build_course(c):
   <section class="hero hero-course" style="padding:34px 0 10px">
     <div>
       <span class="eyebrow">&#9670; كورس %s &#183; %s</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px"><span class="badge ready">كامل</span><span class="small">%s درس جاهز</span></div>
       <h1>كورس <em>%s</em> كامل بالعربي</h1>
       <p>%s</p>
       <div class="cprog">
@@ -545,7 +548,7 @@ def build_course(c):
     </div>
   </section>
 </main>
-''' % (c['id'], n, c['name'], ar_num(c['num']), esc(c['level']), c['name'], c['lead'],
+''' % (c['id'], n, c['name'], ar_num(c['num']), esc(c['level']), ar_num(n), c['name'], c['lead'],
            ar_num(n), lesson_url(c, ls[0]['id']), exam_url(c), c['name'], ar_num(n), ar_num(len(phases)),
            chr(10).join(parts), ranges, ar_num(len(c['exam'])), exam_url(c))
     write(course_file(c), page(c['title'], c['desc'], body, '/courses.html'))
@@ -656,8 +659,35 @@ try:
 except Exception:
     VIDEOS = {}
 
+def tryit_block(lang, code):
+    return '''        <div class="tryit" data-lang="%s" data-code="%s">
+          <button class="btn gold trybtn" type="button">&#9654; جرّب الكود</button>
+          <span class="small">افتح محرر صغير وشغّل الكود هنا وشوف النتيجة على طول.</span>
+        </div>
+''' % (lang, H.escape(code, quote=True))
+
+
+def _block_lang(b):
+    f = (b.get('file') or '').lower()
+    if f.endswith(('.html', '.htm')):
+        return 'html'
+    if f.endswith('.css'):
+        return 'css'
+    if f.endswith('.js'):
+        return 'js'
+    return ''
+
+
 def build_lesson(l, prev_l, next_l, c):
-    blocks = ''.join(render_block(b) for b in l['blocks'])
+    blocks = ''
+    _tried = False
+    for _b in l['blocks']:
+        blocks += render_block(_b)
+        if not _tried and 'code' in _b and len(_b['code']) < 4000:
+            _lang = _block_lang(_b)
+            if _lang:
+                blocks += tryit_block(_lang, _b['code'])
+                _tried = True
     quiz = ''
     if l['quiz']:
         qs = ''
@@ -877,6 +907,7 @@ def _unused_build_library():
       <span class="eyebrow">◆ المكتبة</span>
       <h1>مرجع كامل لكل أكواد المنصة</h1>
       <p>اختار اللغة، وهتلاقي كل عناصرها قدامك: بيعمل إيه، امتى تستخدمه، وكود جاهز تنسخه، ولينك الدرس اللي شرحه.</p>
+      <p class="small" style="margin-top:10px">المكتبة بدأت بوسوم <span class="ltr">HTML</span> (١١٣ عنصر)، وهتضم <span class="ltr">CSS</span> و<span class="ltr">JavaScript</span> و<span class="ltr">Python</span> بنفس الشكل: كل عنصر بشرحه وكوده ولينك درسه.</p>
     </div>
     <div class="wstats">
       <div><b>%s</b><span>عنصر HTML</span></div>
@@ -1132,7 +1163,7 @@ def build_auth():
       <a class="btn ghost" href="/courses.html">رجوع للكورسات</a>
       <button class="btn gold" type="button" onclick="window.print()">اطبع أو احفظ PDF</button>
       <a class="btn ghost" id="shareWa" href="#" target="_blank" rel="noopener">شارك على واتساب</a>
-      <a class="btn ghost" id="shareLi" href="#" target="_blank" rel="noopener">شارك على لينكدإن</a>
+      <a class="btn ghost" id="shareLi" href="#" target="_blank" rel="noopener">أضف على لينكدإن</a>
     </div>
   </div>
 </main>

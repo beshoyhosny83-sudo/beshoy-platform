@@ -1210,3 +1210,67 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+
+/* ---------- «جرّب الكود»: محرر بيتفتح عند الطلب بس ---------- */
+(function () {
+  function wrap(lang, code) {
+    if (lang === 'css') {
+      return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><style>' + code + '</style></head>' +
+        '<body style="font-family:system-ui;padding:14px"><h1>عنوان تجريبي</h1><p>فقرة نصية للتجربة، اكتب هنا أي كلام.</p>' +
+        '<ul><li>عنصر أول</li><li>عنصر تاني</li></ul><a href="#">رابط تجريبي</a> <button>زر</button></body></html>';
+    }
+    if (lang === 'js') {
+      return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' +
+        '<pre id="out" style="font:13px/1.8 monospace;white-space:pre-wrap;padding:10px;margin:0"></pre>' +
+        '<script>var o=document.getElementById("out");var log=function(){o.textContent+=[].slice.call(arguments).join(" ")+"\n"};' +
+        'console.log=log;console.error=log;try{' + code + '}catch(e){log("خطأ: "+e.message)}<\/script></body></html>';
+    }
+    return code;
+  }
+  function init() {
+    var boxes = document.querySelectorAll('.tryit[data-lang]');
+    [].forEach.call(boxes, function (box) {
+      var btn = box.querySelector('.trybtn');
+      if (!btn) return;
+      var body = null, frame = null, ta = null;
+      btn.addEventListener('click', function () {
+        if (!body) {
+          var lang = box.getAttribute('data-lang');
+          var code = box.getAttribute('data-code') || '';
+          body = document.createElement('div');
+          body.className = 'trybody';
+          var bar = document.createElement('div');
+          bar.className = 'trybar';
+          var run = document.createElement('button');
+          run.type = 'button'; run.className = 'btn gold'; run.textContent = 'شغّل';
+          var reset = document.createElement('button');
+          reset.type = 'button'; reset.className = 'btn ghost'; reset.textContent = 'رجّع الكود الأصلي';
+          bar.appendChild(run); bar.appendChild(reset);
+          ta = document.createElement('textarea');
+          ta.className = 'trycode'; ta.dir = 'ltr'; ta.spellcheck = false;
+          ta.value = code;
+          ta.rows = Math.min(14, Math.max(6, code.split('\n').length + 1));
+          ta.setAttribute('aria-label', 'كود التجربة');
+          frame = document.createElement('iframe');
+          frame.className = 'tryframe';
+          frame.setAttribute('sandbox', 'allow-scripts allow-modals');
+          frame.setAttribute('title', 'نتيجة تشغيل الكود');
+          body.appendChild(bar); body.appendChild(ta); body.appendChild(frame);
+          box.appendChild(body);
+          var go = function () { frame.srcdoc = wrap(lang, ta.value); };
+          run.addEventListener('click', go);
+          reset.addEventListener('click', function () { ta.value = code; go(); });
+          go();
+          btn.textContent = '✕ اقفل المحرر';
+          return;
+        }
+        body.hidden = !body.hidden;
+        btn.textContent = body.hidden ? '▶ جرّب الكود' : '✕ اقفل المحرر';
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
