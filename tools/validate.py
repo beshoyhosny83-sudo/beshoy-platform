@@ -71,6 +71,26 @@ def check_html_text(html):
     return errs
 
 
+def check_cs_text(code):
+    """فحص شكلي لكود C# (مفيش مترجم C# في البيئة)."""
+    errs = []
+    stripped = re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)
+    stripped = re.sub(r"'(?:[^'\\]|\\.)*'", "''", stripped)
+    stripped = re.sub(r'//[^\n]*', '', stripped)
+    stripped = re.sub(r'/\*[\s\S]*?\*/', '', stripped)
+    if stripped.count('{') != stripped.count('}'):
+        errs.append('أقواس C# مش متوازنة')
+    if stripped.count('(') != stripped.count(')'):
+        errs.append('أقواس C# الدائرية مش متوازنة')
+    if code.count('"') % 2 != 0:
+        errs.append('علامات تنصيص C# فردية')
+    if 'Console.' in code and 'using System;' not in code and 'System.Console' not in code:
+        errs.append('بيستخدم Console من غير using System;')
+    if re.search(r'(^|\n)\s*(int|string|double|bool)\s+\w+\s*\([^)]*\)\s*\{', code):
+        errs.append('دالة C# من غير نوع إرجاع صريح')
+    return errs
+
+
 def check_code_block(course_id, block):
     errs = []
     code = block.get('code', '')
@@ -120,6 +140,8 @@ def check_code_block(course_id, block):
     elif course_id == 'react' and not fname.endswith('.css'):
         # JSX مش بيتفحص بـnode --check، والفحص الشكلي ليه مش CSS
         pass
+    elif fname.endswith('.cs'):
+        errs += check_cs_text(code)
     elif fname.endswith(('.cpp', '.hpp', '.c', '.h')):
         pass
     elif course_id == 'css' or fname.endswith('.css') or ('<' not in code and '{' in code):
