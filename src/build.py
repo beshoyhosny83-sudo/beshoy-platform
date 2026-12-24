@@ -491,7 +491,7 @@ def build_course(c):
     body = '''<main class="wrap" id="courseMain" data-course="%s" data-total="%d">
   <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses.html">الكورسات</a> / <span>كورس %s</span></div>
 
-  <section class="hero" style="padding:34px 0 10px;grid-template-columns:1.3fr .7fr">
+  <section class="hero hero-course" style="padding:34px 0 10px">
     <div>
       <span class="eyebrow">&#9670; كورس %s &#183; %s</span>
       <h1>كورس <em>%s</em> كامل بالعربي</h1>
@@ -946,7 +946,7 @@ def build_about():
     <p style="color:var(--muted);font-size:16px;margin-top:12px">وكل حاجة مجانية. مفيش أسعار، ولا اشتراك، ولا محتوى مقفول.</p>
   </section>
 
-  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin:30px 0 20px">
+  <div class="grid grid3" style="margin:30px 0 20px">
     <div class="panel"><b style="font-size:16px">شرح مكتوب كامل</b><p class="small" style="margin-top:8px;line-height:1.9">كل درس مكتوب بالكامل، مش ملخص. ترجع له في أي وقت وتقراه بالسرعة اللي تحبها.</p></div>
     <div class="panel"><b style="font-size:16px">كود جاهز للنسخ</b><p class="small" style="margin-top:8px;line-height:1.9">كل مثال كود بزرار نسخ. جرّبه، اكسره، وصلحه. ده اللي بيتعلم منه الناس فعلًا.</p></div>
     <div class="panel"><b style="font-size:16px">كويز بعد كل درس</b><p class="small" style="margin-top:8px;line-height:1.9">أسئلة قصيرة بتتجاوب في ثانية، وبتوريك السبب في الإجابة الصح.</p></div>

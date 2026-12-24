@@ -323,3 +323,67 @@ html[data-theme="light"] .chrow.bad,html[data-theme="light"] .chfail{background:
   .csignline{width:150px}
   .cverify{font-size:9.5px}
 }
+
+/* ================= إصلاح الموبايل: صفحة الكورس ================= */
+.hero-course{grid-template-columns:1.3fr .7fr}
+.grid3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1100px){
+  .hero-course{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .grid3{grid-template-columns:1fr}
+}
+img,svg,video,canvas,table{max-width:100%}
+pre{max-width:100%;overflow-x:auto}
+.panel,.ring,.llist,.llist li,.hero-course>*,#courseMain>*{min-width:0}
+.llist li .tx{min-width:0}
+@media (max-width:560px){
+  .llist li{flex-wrap:wrap;gap:6px 8px;padding:11px 10px;align-items:flex-start}
+  .llist li .tx{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.75;flex:1 1 auto}
+  .llist li .d{margin-inline-start:auto;flex:0 0 auto}
+  .ring{flex-wrap:wrap}
+  #courseMain .panel{padding:16px}
+}
+
+/* ================= هوية لونية لكل كورس ================= */
+:root{--acc:var(--gold-l);--acc-soft:rgba(212,175,55,.16)}
+[data-course="html"]{--acc:#E08A6E;--acc-soft:rgba(224,138,110,.16)}
+[data-course="css"]{--acc:#6FA8D0;--acc-soft:rgba(111,168,208,.16)}
+[data-course="js"]{--acc:#E2C05A;--acc-soft:rgba(226,192,90,.16)}
+[data-course="react"]{--acc:#5FC2B8;--acc-soft:rgba(95,194,184,.16)}
+[data-course="python"]{--acc:#7FA8E0;--acc-soft:rgba(127,168,224,.16)}
+[data-course="c"]{--acc:#A99AE0;--acc-soft:rgba(169,154,224,.16)}
+[data-course="cpp"]{--acc:#DE8AA2;--acc-soft:rgba(222,138,162,.16)}
+[data-course="cs"]{--acc:#8FC48C;--acc-soft:rgba(143,196,140,.16)}
+html[data-theme="light"]{--acc:#8A6B0E;--acc-soft:rgba(138,107,14,.12)}
+html[data-theme="light"] [data-course="html"]{--acc:#B25432;--acc-soft:rgba(178,84,50,.12)}
+html[data-theme="light"] [data-course="css"]{--acc:#2C6A96;--acc-soft:rgba(44,106,150,.12)}
+html[data-theme="light"] [data-course="js"]{--acc:#8A6B0E;--acc-soft:rgba(138,107,14,.12)}
+html[data-theme="light"] [data-course="react"]{--acc:#1F7A72;--acc-soft:rgba(31,122,114,.12)}
+html[data-theme="light"] [data-course="python"]{--acc:#2F5FA0;--acc-soft:rgba(47,95,160,.12)}
+html[data-theme="light"] [data-course="c"]{--acc:#5B4FB0;--acc-soft:rgba(91,79,176,.12)}
+html[data-theme="light"] [data-course="cpp"]{--acc:#9B3F5C;--acc-soft:rgba(155,63,92,.12)}
+html[data-theme="light"] [data-course="cs"]{--acc:#3F7A3D;--acc-soft:rgba(63,122,61,.12)}
+
+/* العنوان الرئيسي واسم الكورس */
+#courseMain .hero h1 em{color:var(--acc)}
+#courseMain .eyebrow{color:var(--acc)}
+#courseMain .hero .cprog b{color:var(--acc)}
+#courseMain .pbar i{background:var(--acc)}
+/* عناوين المراحل */
+#courseMain section>h2{color:var(--acc);position:relative;padding-inline-start:12px}
+#courseMain section>h2::before{content:"";position:absolute;inset-inline-start:0;top:.28em;bottom:.28em;width:3px;border-radius:3px;background:var(--acc)}
+/* أرقام الدروس */
+.llist li .st{flex:0 0 26px;height:24px;display:grid;place-items:center;border-radius:7px;background:var(--acc-soft);color:var(--acc);font-weight:800;font-size:11.5px}
+.llist li .tx{color:#CFCFDA;font-weight:600}
+html[data-theme="light"] .llist li .tx{color:#2C2C36}
+.llist li:hover{background:var(--acc-soft)}
+.llist li:hover .tx{color:var(--acc)}
+.llist li.cur{background:var(--acc-soft)!important;color:var(--acc)!important}
+.llist li.cur .tx{color:var(--acc)}
+.llist li.dn .tx{color:#77778A}
+html[data-theme="light"] .llist li.dn .tx{color:#8A8A96}
+/* الدايرة */
+#courseMain .ring .circ{background:conic-gradient(var(--acc) 0 43%, rgba(255,255,255,.08) 43% 100%)}
+html[data-theme="light"] #courseMain .ring .circ{background:conic-gradient(var(--acc) 0 43%, rgba(0,0,0,.08) 43% 100%)}
