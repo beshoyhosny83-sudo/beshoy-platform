@@ -167,7 +167,7 @@ EX = {
     {'t': '.overlay بتغطي الشاشة بـinset: 0', 'js': "return c.get('.overlay','inset')==='0';"},
   ]},
  25: {
-  'brief': 'حط صورة عائمة على الشمال داخل مقال: .thumb تبقى float: inline-start بعرض 160px وهامش 16px، وخلي الأب .article بيكتوي أبنائه بـdisplay: flow-root.',
+  'brief': 'حط صورة عائمة على الشمال داخل مقال: .thumb تبقى float: inline-start بعرض 160px وهامش 16px، وخلي الأب .article يحتوي أبنائه بـdisplay: flow-root.',
   'starter': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n  <style>\n\n  </style>\n</head>\n<body>\n  <article class="article">\n    <div class="thumb"></div>\n    <p>كلام طويل بيلف حوالين الصورة.</p>\n  </article>\n</body>\n</html>',
   'solution': '<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head>\n  <meta charset="utf-8">\n  <title>تمريني</title>\n  <style>\n    .article { display: flow-root; background: #101014; padding: 16px; }\n    .thumb {\n      float: inline-start;\n      width: 160px;\n      height: 120px;\n      margin-inline-end: 16px;\n      background: #333;\n    }\n  </style>\n</head>\n<body>\n  <article class="article">\n    <div class="thumb"></div>\n    <p>كلام طويل بيلف حوالين الصورة.</p>\n  </article>\n</body>\n</html>',
   'tests': [

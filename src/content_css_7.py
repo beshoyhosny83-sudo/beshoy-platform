@@ -144,7 +144,7 @@ LESSONS = [
   {"code": "@media (max-width: 700px) {\n  .hero { flex-direction: column; }\n  .hero .media { order: -1; }  /* الصورة تطلع الأول */\n}", "file": "style.css"},
   {"h": "الترتيب البصري والترتيب المنطقي"},
   {"p": "مهم جدًا: `order` و`reverse` بيغيّروا الشكل بس، مش ترتيب التنقل بالكيبورد ولا ترتيب قراءة قارئ الشاشة. لو الترتيب المنطقي مهم (فورم، قايمة محتوى)، غيّر HTML نفسه بدل ما تلعب بـ`order`."},
-  {"code": "/* الأفضل: غيّر الترتيب في HTML لو مهم للقراءة */\n<section class=\"hero\">\n  <div class=\"media\">...</div>\n  <div class=\"text\">...</div>\n</section>", "file": "index.html"},
+  {"code": "<!-- الأفضل: غيّر الترتيب في HTML لو مهم للقراءة -->\n<section class=\"hero\">\n  <div class=\"media\">...</div>\n  <div class=\"text\">...</div>\n</section>", "file": "index.html"},
   {"h": "الحالة العملية الأشهر"},
   {"p": "لوجو ونص وزرار في الهيدر: `display: flex; align-items: center; gap: 12px`، ولو عايز الزرار على الطرف التاني حط عليه `margin-inline-start: auto`. مش محتاج `order` خالص."},
   {"tip": "استخدم `order` في حالات نادرة وبسيطة (تغيير ترتيب كارت على الموبايل بس). لو محتاج ترتيب مختلف كتير، فكر في Grid مع `grid-template-areas`."},
