@@ -80,7 +80,7 @@ for _i in range(1, 6):
 
 CPP_LESSONS = []
 CPP_EX = {}
-for _i in range(1, 6):
+for _i in range(1, 7):
     try:
         _m = __import__('content_cpp_%d' % _i)
     except ImportError:
@@ -187,7 +187,7 @@ def _build_course_defs():
 
 
 # الكورسات اللي بقت جاهزة بالكامل وبتظهر على المنصة (الباقي بيتجهّز)
-READY_COURSES = {'html', 'css', 'js', 'react', 'python', 'c'}
+READY_COURSES = {'html', 'css', 'js', 'react', 'python', 'c', 'cpp'}
 
 COURSE_DEFS = _build_course_defs()
 for _c in COURSE_DEFS:
