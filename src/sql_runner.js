@@ -143,5 +143,76 @@
     document.addEventListener('DOMContentLoaded', warm);
   } else { warm(); }
 
+
+  /* ---------- تمارين الـschema: DDL في قاعدة منفصلة + اختبار القيود ---------- */
+  var DDL_BLOCKED = ['attach', 'detach', 'pragma', 'vacuum'];
+
+  function isSafeDdl(sql) {
+    var s = stripComments(sql).trim().toLowerCase();
+    if (!s) return { ok: false, why: 'اكتب تعريف الجداول الأول.' };
+    var words = s.match(/[a-z_]+/g) || [];
+    for (var i = 0; i < words.length; i++) {
+      if (DDL_BLOCKED.indexOf(words[i]) !== -1) {
+        return { ok: false, why: 'الأمر «' + words[i].toUpperCase() + '» مش مسموح في تمرين التصميم.' };
+      }
+    }
+    if (!/create\s+table/.test(s)) return { ok: false, why: 'التمرين محتاج تعريف جدول بـCREATE TABLE.' };
+    return { ok: true };
+  }
+
+  function checkSchema(box) {
+    var area = box.querySelector('textarea');
+    var sql = area ? area.value : '';
+    var guard = isSafeDdl(sql);
+    if (!guard.ok) { setMsg(box, guard.why, 'bad'); return; }
+    var spec = {};
+    try { spec = JSON.parse(box.getAttribute('data-checks') || '{}'); } catch (e) { spec = {}; }
+    setMsg(box, 'بنجرّب…', '');
+    loadEngine().then(function () {
+      /* كل اختبار بياخد قاعدة فاضية جديدة + تعريف الطالب، عشان الاختبارات ما تأثرش على بعض */
+      var problems = [];
+      var ddlError = null;
+      function withFreshDb(fn) {
+        var db = new SQL.Database();
+        try { db.run(sql); } catch (e) { ddlError = e.message || String(e); db.close(); return false; }
+        try { fn(db); } finally { db.close(); }
+        return true;
+      }
+      (spec.reject || []).forEach(function (q) {
+        withFreshDb(function (db) {
+          try { db.run(q); problems.push('قبل صف المفروض يترفض: ' + q); }
+          catch (e) { /* مرفوض = صح */ }
+        });
+      });
+      (spec.accept || []).forEach(function (q) {
+        withFreshDb(function (db) {
+          try { db.run(q); }
+          catch (e) { problems.push('رفض صف مفروض يتقبل (' + (e.message || e) + ')'); }
+        });
+      });
+      if (ddlError) {
+        setMsg(box, 'الـschema فيه خطأ: ' + ddlError, 'bad');
+        return;
+      }
+      if (problems.length) {
+        setMsg(box, 'لسه فيه ' + problems.length + ' مشكلة: ' + problems[0], 'bad');
+      } else {
+        setMsg(box, 'صح ✓ — الجداول اتبنت وكل القيود شغالة زي المطلوب.', 'good');
+        box.classList.add('done');
+      }
+    }, function (e) {
+      setMsg(box, 'المحرك مش راضي يتحمّل (' + (e.message || e) + '). جرّب تحديث الصفحة.', 'bad');
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-schema-run]');
+    if (!btn) return;
+    var box = btn.closest('.sqlbox');
+    if (box) checkSchema(box);
+  });
+
+  window.BH_SQL_SCHEMA = { isSafeDdl: isSafeDdl, checkSchema: checkSchema };
+
   window.BH_SQL = { isReadOnly: isReadOnly, loadEngine: loadEngine, sameRows: sameRows };
 })();

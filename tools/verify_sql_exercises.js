@@ -28,7 +28,26 @@ let SQL;
 initSqlJs({ locateFile: f => path.join(ROOT, 'site/assets/sql/', f) }).then(mod => {
   SQL = mod;
   let bad = 0;
+  /* تمارين الـschema: DDL على قاعدة فاضية + اختبارات القيود */
+  function evalDdl(ddl, spec) {
+    let problems = 0, ddlErr = null;
+    const fresh = fn => {
+      const db = new SQL.Database();
+      try { db.run(ddl); } catch (e) { ddlErr = e.message; db.close(); return; }
+      try { fn(db); } finally { db.close(); }
+    };
+    (spec.reject || []).forEach(q => fresh(db => { try { db.run(q); problems++; } catch (e) {} }));
+    (spec.accept || []).forEach(q => fresh(db => { try { db.run(q); } catch (e) { problems++; } }));
+    return { problems, ddlErr };
+  }
   for (const [lid, ex] of Object.entries(data.ex)) {
+    if (ex.checks) {
+      const r = evalDdl(ex.ref, ex.checks);
+      if (r.ddlErr || r.problems) { console.log('✗', lid, 'schema reference fails:', r.ddlErr || r.problems); bad++; }
+      const st = evalDdl(ex.st, ex.checks);
+      if (!st.ddlErr && st.problems === 0) { console.log('✗', lid, 'schema starter wrongly passes'); bad++; }
+      continue;
+    }
     const sol = run(data.seed, ex.sol);
     if (sol.err) { console.log('✗', lid, 'solution error:', sol.err); bad++; continue; }
     let got = sol.rows, exp = ex.exp;

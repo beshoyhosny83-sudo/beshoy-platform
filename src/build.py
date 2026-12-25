@@ -724,6 +724,8 @@ def _ex_for(course, lid):
 
 def sql_exercise_block(l, c, ex):
     import json as _j
+    if 'checks' in ex:
+        return sql_schema_block(l, c, ex)
     expect = _j.dumps(ex.get('expect', []), ensure_ascii=False)
     return ('''
     <div class="sqlbox" data-lesson="%(lid)s" data-expect='%(expect)s'%(unordered)s>
@@ -742,11 +744,31 @@ def sql_exercise_block(l, c, ex):
                   'hint': H.escape(ex.get('hint', ''), quote=False)})
 
 
+
+def sql_schema_block(l, c, ex):
+    import json as _j
+    checks = _j.dumps(ex.get('checks', {}), ensure_ascii=False)
+    return ('''
+    <div class="sqlbox" data-lesson="%(lid)s" data-checks='%(checks)s'>
+      <b class="sqltask">%(task)s</b>
+      <textarea class="sqlarea" spellcheck="false" dir="ltr">%(starter)s</textarea>
+      <div class="sqlrow">
+        <button class="btn gold" type="button" data-schema-run>جرّب التصميم</button>
+        <span class="sqlmsg"></span>
+      </div>
+      <p class="small sqlhint">تلميح: %(hint)s</p>
+      <p class="small sqlnote">الفحص بيبني جداولك في قاعدة فاضية لوحدها، وبعدها بيجرب يدخل صفوف غلط ويتأكد إن قيودك بترفضها.</p>
+    </div>''' % {'lid': l.get('_n', l['id']), 'checks': checks.replace("'", '&#39;'),
+                  'task': H.escape(ex.get('task', ''), quote=False),
+                  'starter': H.escape(ex.get('starter', ''), quote=False),
+                  'hint': H.escape(ex.get('hint', ''), quote=False)})
+
+
 def exercise_block(l, c):
     ex = _ex_for(c['id'], l['id'])
     if not ex:
         return ''
-    if 'expect' in ex:
+    if 'expect' in ex or 'checks' in ex:
         return sql_exercise_block(l, c, ex)
     import json as _j
     tests = _j.dumps(ex['tests'], ensure_ascii=False)

@@ -228,4 +228,36 @@ EX = {
         'hint': 'COALESCE(SUM(o.total), 0) مع LEFT JOIN.',
         'starter': 'SELECT c.name, SUM(o.total) AS spent FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY spent DESC;',
     },
+    24: {
+        'task': 'صمّم جدول order_items يربط الطلبات بالمنتجات: order_id و product_id (مفاتيح أجنبية)، وquantity لازم تكون أكبر من صفر. المفتاح الأساسي مركّب من (order_id, product_id).',
+        'starter': 'CREATE TABLE order_items (\n  order_id   INTEGER,\n  product_id INTEGER,\n  quantity   INTEGER\n);',
+        'checks': {
+            'reject': [
+                "INSERT INTO order_items (order_id, product_id, quantity) VALUES (1, 1, 0);",
+                "INSERT INTO order_items (order_id, product_id, quantity) VALUES (1, 1, 2); INSERT INTO order_items (order_id, product_id, quantity) VALUES (1, 1, 3);",
+            ],
+            'accept': [
+                "INSERT INTO order_items (order_id, product_id, quantity) VALUES (1, 1, 2);",
+            ],
+        },
+        'hint': 'PRIMARY KEY (order_id, product_id) و CHECK (quantity > 0).',
+        'ref': 'CREATE TABLE order_items (order_id INTEGER, product_id INTEGER, quantity INTEGER NOT NULL CHECK (quantity > 0), PRIMARY KEY (order_id, product_id));',
+    },
+    25: {
+        'task': 'صمّم جدول products لجدول منتجات: id مفتاح أساسي، name إجباري ومايتكررش، price رقم عشري مش سالب، stock عدد صحيح افتراضي 0 ومش سالب.',
+        'starter': 'CREATE TABLE products (\n  id INTEGER PRIMARY KEY\n);',
+        'checks': {
+            'reject': [
+                "INSERT INTO products (id, name, price, stock) VALUES (1, 'كورس', -5, 0);",
+                "INSERT INTO products (id, name, price, stock) VALUES (1, 'كورس', 10, -1);",
+                "INSERT INTO products (id, price, stock) VALUES (1, 10, 0);",
+                "INSERT INTO products (id, name, price, stock) VALUES (1, 'كورس', 10, 0); INSERT INTO products (id, name, price, stock) VALUES (2, 'كورس', 10, 0);",
+            ],
+            'accept': [
+                "INSERT INTO products (id, name, price) VALUES (1, 'كورس', 10);",
+            ],
+        },
+        'hint': 'NOT NULL و UNIQUE على name، CHECK على price و stock، و DEFAULT 0 للـstock.',
+        'ref': 'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, price NUMERIC NOT NULL CHECK (price >= 0), stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0));',
+    },
 }
