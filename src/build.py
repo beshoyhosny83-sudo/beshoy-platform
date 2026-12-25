@@ -684,7 +684,7 @@ def build_catalog():
     idx = {c['id']: i for i, c in enumerate(COURSE_DEFS)}
     sections_html = []
     for title, subtitle, ids in CATALOG_SECTIONS:
-        cards = '\n'.join(course_card(idx[cid], COURSE_BY_ID[cid]) for cid in ids if cid in COURSE_BY_ID)
+        cards = '\n'.join(course_card(k, COURSE_BY_ID[cid]) for k, cid in enumerate(ids) if cid in COURSE_BY_ID)
         ready = sum(1 for cid in ids if cid in COURSE_BY_ID and COURSE_BY_ID[cid]['live'])
         sections_html.append('''  <section class="catsec">
     <div class="cathead">
