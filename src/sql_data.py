@@ -18,6 +18,13 @@ INSERT INTO students (id, name, city, age, joined_on) VALUES
   (3, 'كريم فؤاد',    'الجيزة',     19, '2026-02-20'),
   (4, 'سارة حسن',     'القاهرة',    28, '2026-03-01'),
   (5, 'علي محمود',    NULL,         31, '2026-03-15');
+CREATE TABLE products (
+  id    INTEGER PRIMARY KEY,
+  name  TEXT NOT NULL,
+  price NUMERIC(10,2) NOT NULL
+);
+INSERT INTO products (id, name, price) VALUES
+  (1, 'كورس HTML', 199.5), (2, 'كورس CSS', 249.99), (3, 'كورس SQL', 299);
 CREATE TABLE courses (
   id    INTEGER PRIMARY KEY,
   title TEXT NOT NULL,
@@ -77,5 +84,41 @@ EX = {
         'expect': [['علي محمود', 31], ['سارة حسن', 28]],
         'hint': 'ORDER BY age DESC ثم LIMIT 2.',
         'starter': 'SELECT name, age FROM students\nORDER BY ;',
+    },
+    6: {
+        'task': 'هات اسم كل منتج وسعره مقرّب لخانتين عشريتين (اسم المنتج الأول).',
+        'solution': 'SELECT name, ROUND(price, 2) AS price FROM products ORDER BY id;',
+        'expect': [['كورس HTML', 199.5], ['كورس CSS', 249.99], ['كورس SQL', 299.0]],
+        'hint': 'ROUND(price, 2) وسمّي العمود بـAS price.',
+        'starter': 'SELECT name, price * 2 AS price FROM products ORDER BY id;',
+    },
+    7: {
+        'task': 'هات اسم كل طالب مش معاه مدينة (العمود الفاضي).',
+        'solution': 'SELECT name FROM students WHERE city IS NULL;',
+        'expect': [['علي محمود']],
+        'hint': 'المقارنة العادية مع NULL مش شغالة — استخدم IS NULL.',
+        'starter': 'SELECT name FROM students WHERE city = NULL;',
+    },
+    8: {
+        'task': "صنّف كل طالب: 'صغير' لو أقل من 20، 'متوسط' لو أقل من 28، وغير كده 'كبير'. هات الاسم والفئة بالترتيب ده.",
+        'solution': "SELECT name, CASE WHEN age < 20 THEN 'صغير' WHEN age < 28 THEN 'متوسط' ELSE 'كبير' END AS cat FROM students ORDER BY id;",
+        'expect': [['أحمد سمير', 'متوسط'], ['منى عبد الله', 'متوسط'], ['كريم فؤاد', 'صغير'],
+                   ['سارة حسن', 'كبير'], ['علي محمود', 'كبير']],
+        'hint': 'CASE WHEN … THEN … WHEN … THEN … ELSE … END وسمّيه cat.',
+        'starter': "SELECT name, 'صغير' AS cat FROM students;",
+    },
+    9: {
+        'task': 'قبل أي حذف: هات كل الصفوف اللي هتتأثر لو مسحنا الطلاب اللي سنهم أكبر من 30 (كل الأعمدة).',
+        'solution': 'SELECT * FROM students WHERE age > 30;',
+        'expect': [[5, 'علي محمود', None, 31, '2026-03-15']],
+        'hint': 'نفس شرط الحذف بالظبط، لكن في SELECT.',
+        'starter': 'SELECT * FROM students;',
+    },
+    10: {
+        'task': 'هات كل المدن المختلفة اللي عندنا فيها طلاب، من غير الفراغات، مرتبة أبجديًا.',
+        'solution': 'SELECT DISTINCT city FROM students WHERE city IS NOT NULL ORDER BY city;',
+        'expect': [['أسوان'] if False else ['الإسكندرية'], ['الجيزة'], ['القاهرة']],
+        'hint': 'DISTINCT على city، ومعاها WHERE city IS NOT NULL وORDER BY city.',
+        'starter': 'SELECT city FROM students;',
     },
 }
