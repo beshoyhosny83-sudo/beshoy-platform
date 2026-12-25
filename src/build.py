@@ -433,6 +433,7 @@ def page(title, desc, body, active='', extra_head='', canon='', og_type='website
 %s
 %s
 <script src="/assets/course-lessons.js"></script>
+<script src="/assets/lesson-index.js"></script>
 <script src="/assets/config.js"></script>
 <script src="/assets/auth.js"></script>
 <script src="/assets/app.js"></script>
@@ -618,7 +619,7 @@ def build_index():
       <h1>اتعلم البرمجة من الصفر،<br>ودرس ورا درس <em>لحد ما تكتب كود لوحدك</em></h1>
       <p>٨ كورسات مرتّبة بالترتيب الصح: <span class="ltr">HTML</span> وبعده <span class="ltr">CSS</span> وبعده <span class="ltr">JavaScript</span>، لحد <span class="ltr">C#</span>. كل درس فيه شرح مكتوب، كود جاهز تنسخه وتجربه، وكويز صغير يتأكد إنك فهمت. وفي آخر كل كورس اختبار نهائي وشهادة إتمام باسمك.</p>
       <div class="herocta">
-        <a class="btn gold" href="/learn/html/01.html">ابدأ من الصفر</a>
+        <a class="btn gold" id="startBtn" href="/learn/html/01.html">ابدأ من الصفر</a>
         <a class="btn ghost" id="resumeBtn" href="/courses.html" hidden>كمّل من حيث وقفت</a>
         <a class="btn ghost" href="/library.html">شوف المكتبة</a>
         <span class="streakchip" id="streakChip" hidden></span>

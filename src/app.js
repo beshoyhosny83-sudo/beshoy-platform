@@ -178,27 +178,36 @@
   }
 
   /* ---------- قفل الدروس: الترتيب إجباري، والدروس اللي خلصتها تفضل مفتوحة ---------- */
+  /* الترتيب المعروض هو المرجع — مش رقم الدرس (id) لأن الملفات مش بالترتيب */
   function applyUnlock(list, total) {
-    var maxDone = 0;
-    (list || []).forEach(function (n) { n = parseInt(n, 10); if (n > maxDone) maxDone = n; });
-    var unlocked = Math.min(maxDone + 1, total || maxDone + 1);
-    var items = document.querySelectorAll('.llist li[data-l]');
-    Array.prototype.forEach.call(items, function (li) {
-      var n = parseInt(li.getAttribute('data-l'), 10);
-      var isDone = (list || []).indexOf(n) > -1 || (list || []).indexOf(String(n)) > -1;
+    var done = {};
+    (list || []).forEach(function (n) { done[String(parseInt(n, 10))] = 1; });
+    var items = [].slice.call(document.querySelectorAll('.llist li[data-l]'));
+    var lastDone = -1;
+    items.forEach(function (li, i) {
+      if (done[String(parseInt(li.getAttribute('data-l'), 10))]) lastDone = i;
+    });
+    var nextIdx = -1;
+    items.forEach(function (li, i) {
+      if (nextIdx > -1) return;
+      if (!done[String(parseInt(li.getAttribute('data-l'), 10))] && i <= lastDone + 1) nextIdx = i;
+    });
+    if (nextIdx === -1 && lastDone + 1 < items.length) nextIdx = lastDone + 1;
+    items.forEach(function (li, i) {
+      var n = String(parseInt(li.getAttribute('data-l'), 10));
+      var isDone = !!done[n];
       var a = li.querySelector('a.tx');
-      if (n > unlocked && !isDone) {
-        li.classList.add('lk');
-        if (a && a.getAttribute('href')) {
-          a.setAttribute('data-href', a.getAttribute('href'));
-          a.removeAttribute('href');
-        }
-        var st = li.querySelector('.st');
-        if (st) st.textContent = '🔒';
-      } else if (n === unlocked && !isDone) {
+      var st = li.querySelector('.st');
+      li.classList.remove('lk', 'nxt');
+      if (isDone) { if (st) st.textContent = '\u2713'; return; }
+      if (i === nextIdx) {
         li.classList.add('nxt');
-        var st2 = li.querySelector('.st');
-        if (st2) st2.textContent = '▶';
+        if (st) st.textContent = '\u25B6';
+        if (a && a.getAttribute('data-href')) { a.setAttribute('href', a.getAttribute('data-href')); a.removeAttribute('data-href'); }
+      } else if (i > nextIdx) {
+        li.classList.add('lk');
+        if (a && a.getAttribute('href')) { a.setAttribute('data-href', a.getAttribute('href')); a.removeAttribute('href'); }
+        if (st) st.textContent = '\uD83D\uDD12';
       }
     });
   }
@@ -244,10 +253,18 @@
       });
       var nextLink = document.getElementById('continueBtn');
       if (nextLink) {
-        var next = 1;
-        for (var i = 1; i <= total; i++) { if (list.indexOf(i) === -1) { next = i; break; } }
-        nextLink.setAttribute('href', '/learn/' + String(next).padStart(2, '0') + '.html');
-        nextLink.textContent = list.length ? 'كمّل من الدرس ' + arN(next) : 'ابدأ الدرس الأول';
+        var rows = ((window.BH_LESSON_INDEX || {})[cid]) || [];
+        var doneMap = {};
+        list.forEach(function (n) { doneMap[String(parseInt(n, 10))] = 1; });
+        var nx = null;
+        for (var i = 0; i < rows.length; i++) { if (!doneMap[String(rows[i][0])]) { nx = rows[i]; break; } }
+        if (nx) {
+          nextLink.setAttribute('href', nx[3]);
+          nextLink.textContent = list.length ? 'كمّل من الدرس ' + arN(nx[1]) : 'ابدأ الدرس الأول';
+        } else {
+          nextLink.setAttribute('href', rows.length ? rows[rows.length - 1][3] : '/courses.html');
+          nextLink.textContent = 'خلصت الكورس كله ✓';
+        }
       }
       applyUnlock(list, total);
     });
@@ -510,12 +527,12 @@
       }
       var first = exFailed[0].t;
       if (exHintLevel === 1) {
-        return 'الشرط اللي لسه مش متحقق: «' + first + '». اقراه بالظبط، وحدد الجزء اللي كودك مش عامله: وسم؟ خاصية؟ قيمة؟';
+        return 'الشرط اللي لسه ناقص: «' + first + '». بص في كودك وحدد بنفسك إيه الجزء المسؤول عن الشرط ده — موجود ولا لسه؟';
       }
       if (exHintLevel === 2) {
-        return 'ركّز على الشرط ده لوحده: «' + first + '». جرّب تشيل أي جزء زيادة من كودك وتخليه أبسط، وشوف المعاينة قبل ما تتحقق تاني.';
+        return 'خليك في الشرط ده لوحده: «' + first + '». بسّط الكود وشيل أي حاجة زيادة، واضغط «شغّل الكود» وشوف المعاينة قبل ما تتحقق تاني.';
       }
-      return 'لو لسه واقف: ارجع للجزء اللي بيشرح «' + first + '» في الدرس فوق، وابص على المثال اللي بيغطيه. الحل الكامل مش هجيبه لك — توصّل له بنفسك هو التعلّم.';
+      return 'لو لسه واقف: ارجع للجزء اللي بيشرح «' + first + '» في الدرس فوق، وابص على المثال اللي بيغطيه، وطبّق نفس الفكرة على كودك. الحل الكامل مش هجيبه لك — التوصّل بنفسك هو التعلّم.';
     }
 
     function exCheck() {
@@ -529,10 +546,11 @@
         if (!pass) { allPass = false; exFailed.push(t); }
         return '<div class="chrow ' + (pass ? 'ok' : 'bad') + '"><span>' + (pass ? '✓' : '✕') + '</span>' + t.t + '</div>';
       }).join('');
-      var score = (exTests.length - exFailed.length) + ' من ' + exTests.length;
-      exOut.innerHTML = rows + (allPass
+      var passed = exTests.length - exFailed.length;
+      var label = '<div class="exscore">الاختبارات اللي عدّت: <b>' + passed + ' من ' + exTests.length + '</b></div>';
+      exOut.innerHTML = label + rows + (allPass
         ? '<div class="chwin">تمام، الحل صح ✓' + (exSolved ? '' : ' التمرين اتحفظ') + '</div>'
-        : '<div class="chfail">عدّيت ' + score + ' شرط. بص على ✕ وصلّح، ولو محتاج مساعدة اضغط «تلميح».</div>');
+        : '<div class="chfail">لسه فيه ' + exFailed.length + ' شرط مش متحقق (علّمهم ✕). صلّح واحد واحد، ولو محتاج مساعدة اضغط «تلميح».</div>');
       if (exHintBox) { exHintBox.hidden = true; exHintLevel = 0; }
       window.BH_EX_OK = allPass;
       if (allPass && !exSolved) {
@@ -1511,25 +1529,38 @@
   function paintResume() {
     var btn = document.getElementById('resumeBtn');
     if (!btn || !window.BH) return;
-    var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'];
-    var best = null;
-    var done = 0;
+    var startBtn = document.getElementById('startBtn');
+    var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs', 'sql'];
+    var idx = window.BH_LESSON_INDEX || {};
+    var totalDone = 0, best = null, pending = order.length;
+    function settle() {
+      if (--pending > 0) return;
+      if (!totalDone || !best) return;
+      btn.hidden = false;
+      btn.setAttribute('href', best.url);
+      btn.textContent = 'كمّل من حيث وقفت — الدرس ' + best.n;
+      btn.classList.remove('ghost');
+      btn.classList.add('gold');
+      if (startBtn) { startBtn.classList.remove('gold'); startBtn.classList.add('ghost'); }
+    }
     order.forEach(function (cid) {
       BH.progress.list(cid).then(function (list) {
-        if (!list || !list.length) return;
-        done += list.length;
-        var last = Math.max.apply(null, list.map(function (n) { return parseInt(n, 10) || 0; }));
-        var total = (window.BH_COURSE_LESSONS || {})[cid] || 0;
-        if (!best || last >= best.last) { best = { cid: cid, last: last, total: total }; }
-        var next = last + 1;
-        if (total && next > total) next = total;
-        btn.hidden = false;
-        btn.setAttribute('href', '/learn/' + cid + '/' + String(next).padStart(2, '0') + '.html');
-        btn.textContent = 'كمّل من حيث وقفت — درس ' + next;
-      });
+        var rows = idx[cid] || [];
+        if (list && list.length) {
+          totalDone += list.length;
+          var dm = {};
+          list.forEach(function (n) { dm[String(parseInt(n, 10))] = 1; });
+          for (var i = 0; i < rows.length; i++) {
+            if (!dm[String(rows[i][0])]) {
+              if (!best || list.length > best.count) best = { url: rows[i][3], n: rows[i][1], count: list.length };
+              break;
+            }
+          }
+        }
+        settle();
+      }).catch(settle);
     });
   }
-
 
   function bootHomeUi() {
     try { paintStreak(); } catch (e) {}
