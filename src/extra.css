@@ -501,3 +501,15 @@ html[data-theme="light"] .card:hover{box-shadow:0 18px 36px rgba(90,70,20,.16)}
 .sqlmsg.good{color:#6ee7a8}
 .sqlmsg.bad{color:#ff9b9b}
 .sqlhint,.sqlnote{color:var(--muted);margin:8px 0 0}
+
+/* ---------- صفحة المسار ---------- */
+.pgrid{display:grid;grid-template-columns:1.25fr .9fr;gap:16px;margin-top:14px}
+.psteps{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pstep{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}
+.pstep.live{border-color:rgba(201,162,39,.45)}
+.pstep b{font-size:14px}
+.pstep span{font-size:12px;color:var(--muted)}
+.pstep.soon{opacity:.75}
+.plist{margin:10px 0 0;padding-inline-start:18px;color:var(--muted);font-size:13.5px;line-height:2}
+@media(max-width:760px){.pgrid{grid-template-columns:1fr}}

@@ -453,7 +453,11 @@ def course_card(i, c):
         soon = '<span class="soon">قريبًا</span>'
         ready = ''
     LANG_IMG = {'html': 'html.svg', 'css': 'css.svg', 'js': 'js.png', 'react': 'react.svg',
-                'python': 'python.svg', 'c': 'c.png', 'cpp': 'cpp.svg', 'cs': 'cs.png'}
+                'python': 'python.svg', 'c': 'c.png', 'cpp': 'cpp.svg', 'cs': 'cs.png',
+                'sql': 'postgresql-orig.svg', 'ts': 'typescript-orig.svg', 'node': 'nodejs-orig.svg',
+                'java': 'java-orig.svg', 'go': 'go-orig.svg', 'rust': 'rust-orig.svg',
+                'kotlin': 'kotlin-orig.svg', 'swift': 'swift-orig.svg', 'dart': 'flutter-orig.svg',
+                'r': 'r-orig.svg'}
     img = LANG_IMG.get(c['id'])
     if img:
         glyph_html = ('<img src="/assets/lang/%s" alt="%s" loading="lazy" decoding="async" '
@@ -479,61 +483,123 @@ def course_card(i, c):
 
 # ---------------------------------------------------------------- career paths
 CAREER_PATHS = [
-    ('Full-Stack Web Developer', 'مطوّر ويب متكامل', 'أساسي',
+    ('fullstack', 'Full-Stack Web Developer', 'مطوّر ويب متكامل', 'أساسي',
      ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL'],
-     ['متجر إلكتروني', 'منصة تعليمية', 'نظام إدارة']),
-    ('AI & Machine Learning', 'ذكاء اصطناعي وتعلّم آلي', 'متقدم',
+     ['متجر إلكتروني', 'منطقة تعليمية', 'نظام إدارة'],
+     ['بناء صفحات متوافقة مع الموبايل', 'ربط الواجهة بـAPI', 'إدارة حالة التطبيق', 'قواعد بيانات علائقية', 'نشر تطبيق كامل']),
+    ('ai', 'AI & Machine Learning', 'ذكاء اصطناعي وتعلّم آلي', 'متقدم',
      ['Python', 'NumPy', 'Pandas', 'إحصاء', 'Machine Learning', 'Deep Learning', 'AI APIs'],
-     ['نظام توصيات', 'تحليل بيانات', 'مساعد ذكي']),
-    ('Data Science & Analytics', 'علم وتحليل البيانات', 'متوسط',
+     ['نظام توصيات', 'تحليل بيانات', 'مساعد ذكي'],
+     ['تنظيف وتحليل البيانات', 'التفكير الإحصائي', 'بناء نموذج تنبؤي', 'تقييم النموذج', 'ربط نموذج بـAPI']),
+    ('data', 'Data Science & Analytics', 'علم وتحليل البيانات', 'متوسط',
      ['Python', 'SQL', 'Excel', 'إحصاء', 'Pandas', 'Visualization', 'Power BI'],
-     ['Dashboard مبيعات', 'تحليل بيانات حقيقية', 'تقارير']),
-    ('Cybersecurity', 'الأمن السيبراني', 'متقدم',
+     ['Dashboard مبيعات', 'تحليل بيانات حقيقية', 'تقارير'],
+     ['كتابة استعلامات تحليلية', 'تحويل البيانات لأرقام مفهومة', 'بناء لوحة مؤشرات', 'سرد النتائج لغير التقنيين']),
+    ('security', 'Cybersecurity', 'الأمن السيبراني', 'متقدم',
      ['Networking', 'Linux', 'Python', 'أساسيات الأمان', 'Web Security', 'Ethical Hacking Labs'],
-     ['مختبر تحليل سجلات', 'فحص أمان تطبيق تجريبي']),
-    ('Mobile Development', 'تطوير تطبيقات الموبايل', 'متوسط',
+     ['مختبر تحليل سجلات', 'فحص أمان تطبيق تجريبي'],
+     ['فهم الشبكات والبروتوكولات', 'أوامر لينكس الأساسية', 'أتمتة الفحص بـPython', 'تحليل السجلات', 'اكتشاف الثغرات الشائعة']),
+    ('mobile', 'Mobile Development', 'تطوير تطبيقات الموبايل', 'متوسط',
      ['Dart', 'Flutter', 'APIs', 'Firebase', 'State Management'],
-     ['تطبيق مهام', 'تطبيق متجر', 'تطبيق محادثات']),
-    ('DevOps & Cloud', 'ديفوبس والسحابة', 'متقدم',
+     ['تطبيق مهام', 'تطبيق متجر', 'تطبيق محادثات'],
+     ['بناء واجهات موبايل', 'التعامل مع API', 'تخزين محلي ومزامنة', 'إدارة الحالة', 'نشر التطبيق']),
+    ('devops', 'DevOps & Cloud', 'ديفوبس والسحابة', 'متقدم',
      ['Linux', 'Git', 'Bash', 'Docker', 'CI/CD', 'Cloud', 'Kubernetes'],
-     ['نشر تطبيق كامل مع Pipeline آلي']),
-    ('Game Development', 'تطوير الألعاب', 'متوسط',
+     ['نشر تطبيق كامل مع Pipeline آلي'],
+     ['إدارة سيرفرات لينكس', 'أتمتة بـBash', 'تعبئة التطبيقات بـDocker', 'بناء خط نشر آلي', 'مراقبة الخدمات']),
+    ('gamedev', 'Game Development', 'تطوير الألعاب', 'متوسط',
      ['C#', 'Unity', 'فيزياء الألعاب', 'تصميم الألعاب', 'أساسيات 3D'],
-     ['لعبة 2D', 'لعبة 3D بسيطة']),
-    ('Software Engineering', 'هندسة البرمجيات', 'متقدم',
+     ['لعبة 2D', 'لعبة 3D بسيطة'],
+     ['برمجة ميكانيكا اللعب', 'إدارة المشاهد والكائنات', 'فيزياء وتصادم', 'تجربة لاعب قابلة للتعديل']),
+    ('swe', 'Software Engineering', 'هندسة البرمجيات', 'متقدم',
      ['C++ أو Java', 'OOP', 'Data Structures', 'Algorithms', 'Design Patterns', 'Testing', 'Architecture'],
-     ['نظام إدارة متكامل بتصميم احترافي']),
+     ['نظام إدارة متكامل بتصميم احترافي'],
+     ['تصميم كود قابل للتوسع', 'هياكل بيانات وخوارزميات', 'أنماط تصميم', 'اختبارات آلية', 'مراجعة كود']),
 ]
+
+PATH_BY_SLUG = {p[0]: p for p in CAREER_PATHS}
 
 
 def build_paths():
     cards = []
-    for i, (en, ar, level, track, projects) in enumerate(CAREER_PATHS, 1):
+    for i, (slug, en, ar, level, track, projects, skills) in enumerate(CAREER_PATHS, 1):
         chips = ''.join('<span class="pchip ltr">%s</span>' % H.escape(t, quote=False) for t in track)
-        projs = ' &#183; '.join(H.escape(x, quote=False) for x in projects)
-        cards.append('''    <div class="card locked pathcard">
+        cards.append('''    <a class="card pathcard" href="/paths/%s.html">
       <span class="num">%02d</span>
       <h3>%s</h3>
       <span class="sub" dir="ltr" style="text-align:right">%s</span>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge mid">%s</span><span class="soon">قريبًا</span></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge mid">%s</span><span class="badge ready">التفاصيل</span></div>
       <div class="ptrack">%s</div>
       <div class="foot"><span class="small">مشاريع التخرج: %s</span></div>
-    </div>''' % (i, H.escape(ar, quote=False), H.escape(en, quote=False), level, chips, projs))
+    </a>''' % (slug, i, H.escape(ar, quote=False), H.escape(en, quote=False), level, chips,
+                 ' &#183; '.join(H.escape(x, quote=False) for x in projects)))
     body = '''<main class="wrap">
   <div class="crumb"><a href="/">الرئيسية</a> / <span>المسارات</span></div>
   <section style="padding:26px 0 6px;max-width:880px">
     <span class="eyebrow">&#9670; المسارات التخصصية</span>
     <h1 style="font-size:34px;margin:12px 0 10px">٨ مسارات، كل واحد بيوصل لمجال شغل</h1>
-    <p style="color:var(--muted);font-size:15.5px;line-height:2">بدل ما تختار لغة عشوائية، اختار المجال اللي عايز تشتغل فيه: كل مسار فيه ترتيب كورسات، ومشاريع تخرج تعرضها في البورتفوليو. المسارات بتفتح بالترتيب مع ما الكورسات تخلص — والكورس الواحد بيخدم أكتر من مسار.</p>
+    <p style="color:var(--muted);font-size:15.5px;line-height:2">اختار المجال اللي عايز تشتغل فيه، وافتح المسار تشوف ترتيب الكورسات والمهارات ومشاريع التخرج. المسار مفتوح للقراءة من دلوقتي، والكورس اللي لسه مش جاهز عليه «قريبًا» وبيتفتح لما يخلص.</p>
   </section>
   <div class="grid" style="margin-top:18px">
 %s
   </div>
-  <p class="small" style="margin:18px 0 70px">المسارات دلوقتي في الخطة، وكل واحد هيتفتح لما الكورسات اللي جواه تبقى جاهزة. الأساس الأول: <a href="/courses.html">كورسات البرمجة</a>.</p>
+  <p class="small" style="margin:18px 0 70px">الأساس الأول لكل المسارات: <a href="/courses.html">كورسات البرمجة</a>.</p>
 </main>''' % chr(10).join(cards)
     write('paths.html', page('المسارات التخصصية — بيشوي حسني فور بروجرامينج',
                              'ثمانية مسارات تخصصية في البرمجة: ويب متكامل، ذكاء اصطناعي، تحليل بيانات، أمن سيبراني، موبايل، ديفوبس، ألعاب، وهندسة برمجيات.',
                              body, '/paths.html'))
+
+    for i, (slug, en, ar, level, track, projects, skills) in enumerate(CAREER_PATHS, 1):
+        steps = []
+        for j, t in enumerate(track, 1):
+            cid = _course_for_track(t)
+            c = COURSE_BY_ID.get(cid) if cid else None
+            if c and c['live']:
+                link = '<a class="pstep live" href="%s"><b>%s</b><span>%s</span></a>' % (
+                    course_url(c), H.escape(t, quote=False), 'كورس جاهز — افتحه')
+            else:
+                link = '<div class="pstep soon"><b>%s</b><span>قريبًا</span></div>' % H.escape(t, quote=False)
+            steps.append('      <li>%s</li>' % link)
+        skills_html = ''.join('<li>%s</li>' % H.escape(x, quote=False) for x in skills)
+        projects_html = ''.join('<li>%s</li>' % H.escape(x, quote=False) for x in projects)
+        pbody = '''<main class="wrap">
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/paths.html">المسارات</a> / <span>%s</span></div>
+  <section style="padding:26px 0 8px;max-width:900px">
+    <span class="eyebrow">&#9670; مسار تخصصي &#183; %s</span>
+    <h1 style="font-size:32px;margin:12px 0 6px">%s</h1>
+    <p class="sub" dir="ltr" style="text-align:right;color:var(--muted);font-size:15px">%s</p>
+    <p style="color:var(--muted);font-size:15.5px;line-height:2;margin-top:10px">المسار ده بيمشي بالترتيب من أول كورس لآخره. الكورس اللي عليه «قريبًا» لسه بيتكتب، وبيتفتح أول ما يخلص — والكورس الجاهز بتدوس عليه وبتدخل دروسه على طول.</p>
+  </section>
+  <div class="pgrid">
+    <section class="panel">
+      <b style="font-size:15px">ترتيب الكورسات</b>
+      <ol class="psteps">
+%s
+      </ol>
+    </section>
+    <aside>
+      <div class="panel"><b style="font-size:15px">المهارات اللي بتطلع بيها</b><ul class="plist">%s</ul></div>
+      <div class="panel" style="margin-top:14px"><b style="font-size:15px">مشاريع التخرج</b><ul class="plist">%s</ul></div>
+      <div class="panel" style="margin-top:14px"><b style="font-size:15px">الاختبار والشهادة</b><p class="small" style="margin:6px 0 0;color:var(--muted)">كل كورس في المسار ليه اختبار نهائي (٢٥ سؤال، النجاح ٧٠٪) وشهادة إتمام برقم تحقق. وخلاص المسار بتطلع لك شهادة المسار الكامل.</p></div>
+    </aside>
+  </div>
+  <p class="small" style="margin:20px 0 70px"><a href="/paths.html">&#8592; كل المسارات</a> &#183; <a href="/courses.html">كل الكورسات</a></p>
+</main>''' % (H.escape(ar, quote=False), H.escape(level, quote=False), H.escape(ar, quote=False),
+                H.escape(en, quote=False), chr(10).join(steps), skills_html, projects_html)
+        write('paths/%s.html' % slug, page('%s — مسار تخصصي في منصة بيشوي حسني' % ar,
+                                           'مسار %s: ترتيب الكورسات والمهارات ومشاريع التخرج على منصة بيشوي حسني فور بروجرامينج.' % ar,
+                                           pbody, '/paths.html'))
+
+
+def _course_for_track(label):
+    t = label.lower()
+    table = {
+        'html': 'html', 'css': 'css', 'javascript': 'js', 'react': 'react', 'python': 'python',
+        'typescript': 'ts', 'node.js': 'node', 'postgresql': 'sql', 'sql': 'sql', 'java': 'java',
+        'go': 'go', 'rust': 'rust', 'kotlin': 'kotlin', 'swift': 'swift', 'flutter': 'dart',
+        'dart': 'dart', 'c#': 'cs', 'c++': 'cpp', 'c': 'c', 'r': 'r',
+    }
+    return table.get(t)
 
 
 def build_index():
