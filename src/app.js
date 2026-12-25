@@ -1247,7 +1247,7 @@
           var pInput = c.querySelector('input:checked');
           var pIdx = pInput ? parseInt(pInput.value, 10) : -1;
           c.querySelectorAll('.opt').forEach(function (o, i) {
-            var rightIdx = w ? w.right : parseInt(c.dataset.a, 10);
+            var rightIdx = w ? w.right : (pIdx >= 0 ? pIdx : parseInt(c.dataset.a, 10));
             if (i === rightIdx) o.classList.add('ok');
             else if (w && i === pIdx) o.classList.add('bad');
           });
@@ -2102,7 +2102,7 @@
       if (!name) return { name: null, cached: 0, total: 0 };
       var urls = bhLessonUrls();
       return caches.open(name).then(function (c) {
-        return Promise.all(urls.map(function (u) { return c.match(u).then(function (r) { return r ? 1 : 0; }); }));
+        return Promise.all(urls.map(function (u) { return c.match(u, { ignoreSearch: true }).then(function (r) { return r ? 1 : 0; }); }));
       }).then(function (flags) {
         return { name: name, cached: flags.reduce(function (a, b) { return a + b; }, 0), total: urls.length };
       });
@@ -2169,7 +2169,9 @@
           var prog = document.getElementById('offProg');
           bhCacheName().then(function (name) {
             if (!name) throw new Error('مفيش كاش جاهز. افتح الصفحة الرئيسية الأول وبعدين جرّب.');
-            var urls = bhLessonUrls().concat(['/', '/courses.html', '/skills.html', '/daily.html', '/mistakes.html', '/challenges.html']);
+            var urls = bhLessonUrls().concat(['/', '/courses.html', '/skills.html', '/daily.html', '/mistakes.html', '/challenges.html',
+              '/assets/style.css', '/assets/app.js', '/assets/auth.js', '/assets/config.js',
+              '/assets/course-lessons.js', '/assets/lesson-index.js']);
             var done = 0, failed = 0;
             return caches.open(name).then(function (c) {
               var chain = Promise.resolve();
