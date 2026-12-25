@@ -341,6 +341,7 @@ NAV = [
     ('/challenges.html', 'التحديات'),
     ('/projects.html', 'المشاريع'),
     ('/progress.html', 'تقدّمي'),
+    ('/skills.html', 'مهاراتي'),
     ('/mistakes.html', 'أخطائي'),
     ('/works.html', 'أعمالي'),
     ('/about.html', 'عن المنصة'),
@@ -361,6 +362,7 @@ def header(active=''):
     <nav class="menu">
 %s    </nav>
     <div class="navcta">
+      <a class="offbadge" id="offBadge" href="/offline.html" hidden><span class="lbl">أوفلاين</span></a>
       <button class="themebtn" id="themeBtn" type="button"><span class="ico">☀</span><span class="lbl">نهاري</span></button>
       <span id="authSlot"><a class="btn gold" href="/register.html">اعمل حساب</a><a class="btn ghost sec" href="/login.html">سجّل دخول</a></span>
     </div>
@@ -373,7 +375,7 @@ def footer():
   <div class="wrap">
     <div class="fgrid">
       <div><span class="sig">Beshoy Hosny</span><p style="margin-top:8px">منصة تعليم برمجة بالعربي، من الصفر لحد ما تكتب كود لوحدك.</p></div>
-      <div><h4>المنصة</h4><a href="/courses/html.html">الكورسات</a><a href="/roadmap.html">المسار</a><a href="/library.html">المكتبة</a><a href="/challenges.html">التحديات</a><a href="/projects.html">المشاريع</a><a href="/works.html">أعمالي</a></div>
+      <div><h4>المنصة</h4><a href="/courses/html.html">الكورسات</a><a href="/roadmap.html">المسار</a><a href="/library.html">المكتبة</a><a href="/challenges.html">التحديات</a><a href="/projects.html">المشاريع</a><a href="/skills.html">مهاراتي</a><a href="/daily.html">تحدي اليوم</a><a href="/offline.html">أوفلاين</a><a href="/works.html">أعمالي</a></div>
       <div><h4>حسابك</h4><a href="/ask-code.html">اسأل عن كودك</a><a href="/newsletter.html">النشرة الأسبوعية</a><a href="/login.html">تسجيل الدخول</a><a href="/register.html">إنشاء حساب</a><a href="/account.html">شهاداتي</a></div>
       <div><h4>تواصل</h4><a href="mailto:beshoyhosny83@gmail.com">beshoyhosny83@gmail.com</a><a href="tel:+201551454381">+20 155 145 4381</a><a href="https://portfolio-alpha-ivory-45.vercel.app/" target="_blank" rel="noopener">البورتفوليو</a></div>
     </div>
@@ -644,6 +646,18 @@ def build_index():
 
 <span class="tk-tag">&lt;img</span> <span class="tk-attr">src</span>=<span class="tk-str">"beshoy.png"</span>
      <span class="tk-attr">alt</span>=<span class="tk-str">"Beshoy Hosny"</span><span class="tk-tag">&gt;</span></pre>
+    </div>
+  </section>
+
+  <section class="dailycard">
+    <div>
+      <span class="eyebrow">&#9670; تحدي اليوم</span>
+      <h2>٥ أسئلة من كورسات مختلفة، في ٥ دقايق</h2>
+      <p>سؤال جديد كل يوم من بنك أسئلة المنصة. كل غلطة بتتسجل في «أخطائي» وترجعلك للمراجعة بعد يوم — فالتحدي بيفضل يبني على اللي نسيت.</p>
+    </div>
+    <div class="dcR">
+      <a class="btn gold" href="/daily.html">ابدأ تحدي النهاردة</a>
+      <span class="small" id="dailyState"></span>
     </div>
   </section>
 
@@ -1731,6 +1745,7 @@ def build_assets():
     write('sw.js', '''/* Service worker — تحميل أوفلاين للصفحات الأساسية */
 const CACHE = 'bh-__BUILD_ID__';
 const CORE = ['/', '/courses/html.html', '/library.html', '/works.html', '/about.html',
+  '/skills.html', '/daily.html', '/mistakes.html', '/offline.html', '/challenges.html',
   '/assets/style.css', '/assets/app.js', '/assets/auth.js', '/assets/config.js',
   '/icons/icon-192.png'];
 
@@ -1762,6 +1777,9 @@ self.addEventListener('fetch', (e) => {
 ''')
 
 # ---------------------------------------------------------------- main
+import extras_pages as _x
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     # دروس الكورسات اللي لسه مش منشورة متفضلش في المخرجات (صفحات قديمة أو ناقصة)
@@ -1790,6 +1808,9 @@ def main():
     build_projects()
     build_mistakes()
     build_challenges()
+    _x.build_skills()
+    _x.build_daily()
+    _x.build_offline()
     build_course_pages()
     build_paths()
     build_newsletter()
