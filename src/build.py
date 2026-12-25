@@ -312,7 +312,7 @@ def header(active=''):
 %s    </nav>
     <div class="navcta">
       <button class="themebtn" id="themeBtn" type="button"><span class="ico">☀</span><span class="lbl">نهاري</span></button>
-      <span id="authSlot"><a class="btn ghost" href="/login.html">دخول</a></span>
+      <span id="authSlot"><a class="btn gold" href="/register.html">اعمل حساب</a><a class="btn ghost sec" href="/login.html">سجّل دخول</a></span>
     </div>
   </div>
 </header>
@@ -750,6 +750,11 @@ def build_lesson(l, prev_l, next_l, c):
     n = len(c['lessons'])
     body = '''<main class="wrap" id="lessonMain" data-course="%s" data-lesson="%d" data-total="%d">
   <div class="crumb"><a href="/">الرئيسية</a> / <a href="%s">%s</a> / <span>الدرس %s</span></div>
+
+  <div class="signupbar" id="signupBar">
+    <div><b>تقدّمك بيتحفظ لما تعمل حساب مجاني</b><span>الدروس اللي خلصتها، درجات الكويزات، وشهادتك — كلها بتتحفظ في حسابك.</span></div>
+    <div class="sbcta"><a class="btn gold" href="/register.html">اعمل حساب مجاني وابدأ</a><a class="btn ghost" href="/login.html">سجّل دخول</a></div>
+  </div>
 
   <div class="lwrap">
     <div>

@@ -33,8 +33,11 @@
       var name = (user.user_metadata && user.user_metadata.full_name) || (user.email || '').split('@')[0];
       slot.innerHTML = '<a class="btn ghost" href="/account.html">' + name + '</a>';
     } else {
-      slot.innerHTML = '<a class="btn ghost" href="/login.html">دخول</a>';
+      slot.innerHTML = '<a class="btn gold" href="/register.html">اعمل حساب</a>' +
+        '<a class="btn ghost sec" href="/login.html">سجّل دخول</a>';
     }
+    var sb = document.getElementById('signupBar');
+    if (sb) sb.style.display = user ? 'none' : '';
   }
   if (window.BH) {
     BH.ready(function (u) { paintAuth(u); });
