@@ -362,7 +362,7 @@ def header(active=''):
     <nav class="menu">
 %s    </nav>
     <div class="navcta">
-      <a class="offbadge" id="offBadge" href="/offline.html" hidden><span class="lbl">أوفلاين</span></a>
+      <a class="offbadge" id="offBadge" href="/offline.html" hidden aria-label="التعلّم أوفلاين"><span class="ico2">&#8623;</span><span class="lbl">أوفلاين</span></a>
       <button class="themebtn" id="themeBtn" type="button"><span class="ico">☀</span><span class="lbl">نهاري</span></button>
       <span id="authSlot"><a class="btn gold" href="/register.html">اعمل حساب</a><a class="btn ghost sec" href="/login.html">سجّل دخول</a></span>
     </div>
