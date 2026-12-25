@@ -359,8 +359,12 @@ def header(active=''):
       <span class="bar"></span>
       <span class="who"><b>BESHOY HOSNY</b><span>FOR PROGRAMMING</span></span>
     </a>
-    <nav class="menu">
-%s    </nav>
+    <nav class="menu" id="mainMenu">
+%s      <div class="navmore" id="navMore" hidden>
+        <button class="navmore-btn" id="navMoreBtn" type="button" aria-expanded="false" aria-controls="navMoreList">المزيد <span aria-hidden="true">&#9662;</span></button>
+        <div class="navmore-list" id="navMoreList" hidden></div>
+      </div>
+    </nav>
     <div class="navcta">
       <a class="offbadge" id="offBadge" href="/offline.html" hidden aria-label="التعلّم أوفلاين"><span class="ico2">&#8623;</span><span class="lbl">أوفلاين</span></a>
       <button class="themebtn" id="themeBtn" type="button"><span class="ico">☀</span><span class="lbl">نهاري</span></button>

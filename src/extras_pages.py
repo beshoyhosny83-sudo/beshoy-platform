@@ -70,6 +70,7 @@ def build_offline():
     <span class="eyebrow">&#9670; أوفلاين</span>
     <h1 style="font-size:32px;margin:10px 0 8px">المنصة بتشتغل من غير نت</h1>
     <p style="color:var(--muted);font-size:14.5px;line-height:2">الدروس والمحرر والتحديات كلها بتشتغل من غير إنترنت بعد ما تفتحها مرة. من هنا تقدر تحمّل الكورسات اللي بتذاكرها كلها، وتشوف إيه المتاح أوفلاين دلوقتي بالظبط.</p>
+    <p style="color:var(--muted);font-size:13.5px;line-height:2;margin-top:10px"><b style="color:#ffd47a">اللي لسه محتاج إنترنت:</b> الفيديوهات المدمجة من يوتيوب، والامتحانات اللي بتتصحح على السيرفر، وتسجيل الدخول والحساب. الباقي — الشرح المكتوب والكود والكويزات والتمارين والتحديات وأخطائي — بيشتغل أوفلاين.</p>
   </section>
   <section class="offbar" id="offlineTop"></section>
   <section id="offlineRoot" style="padding-bottom:70px"></section>
