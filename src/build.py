@@ -658,6 +658,7 @@ def build_index():
     <div class="dcR">
       <a class="btn gold" href="/daily.html">ابدأ تحدي النهاردة</a>
       <span class="small" id="dailyState"></span>
+      <a class="small" href="/offline.html" id="offLine" style="color:#ffd47a;text-decoration:none">التعلّم أوفلاين</a>
     </div>
   </section>
 
