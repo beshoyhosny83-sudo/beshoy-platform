@@ -1,10 +1,32 @@
 # -*- coding: utf-8 -*-
 """مكتبة المشاريع الصغيرة."""
 
+from html import escape as B_esc
+
+
+
+CRITERIA = [
+    'المشروع بيعمل اللي مكتوب في الهدف بالظبط، من غير خطوات ناقصة',
+    'الكود كله متقفل صح، ومفيش خطأ في الكونسول',
+    'جرّبت المشروع على الشاشة الصغيرة (الموبايل) وعلى الكبيرة',
+    'النصوص كلها ليها معنى، ومفيش نص مؤقت زي «نص هنا»',
+    'لو مسحت الكود كله، تقدر تكتبه تاني من دماغك',
+    'تعرف تشرح كل سطر في الكود لمين يسألك',
+]
+
+
+def _crit_html():
+    out = ''
+    for i, c in enumerate(CRITERIA):
+        out += ('      <li><label><input type="checkbox" value="' + str(i) + '"> <span>' +
+                B_esc(c) + '</span></label></li>\n')
+    return out
+
 
 def build_projects():
     import build as B
     from projects_data import PROJECTS
+    crit_html = _crit_html()
 
     cards = ''
     for i, p in enumerate(PROJECTS):
@@ -55,7 +77,11 @@ def build_projects():
             '      <div class="cb"><span>' + p['slug'] + '.html</span><span class="copy" data-copy>نسخ الكود</span></div>\n'
             '      <pre class="code"><code>' + B.H.escape(p['code'], quote=False) + '</code></pre>\n'
             '    </div>\n\n'
-            '    <div class="callout" style="margin-top:16px"><span>&#9670;</span><span><b>النتيجة:</b> ' + B.inline(p['result']) + '</span></div>\n\n'
+            '    <div class="callout" style="margin-top:16px"><span>&#9670;</span><span><b>النتيجة:</b> ' + B.inline(p['result']) + '</span></div>\n\n'            '    <h3 style="font-size:19px;margin:24px 0 10px">معايير التقييم — راجع نفسك قبل ما تعتبره خلص</h3>\n'
+            '    <p style="color:var(--muted);font-size:14px;margin-bottom:10px">دي نفس الحاجات اللي أي حد هيقيس بيها المشروع. علّم على اللي خلصته، والتقييم بيتحفظ على جهازك.</p>\n'
+            '    <ul class="prjcrit" id="prjCriteria" data-slug="' + p['slug'] + '">\n'
+            + crit_html + '    </ul>\n'
+            '    <div class="prjscore" id="prjScore">0 من ' + B.ar_num(len(CRITERIA)) + ' معيار</div>\n\n'
             '    <div class="lnav" style="margin:22px 0 60px">\n'
             '      <a class="btn ghost" href="/projects.html">كل المشاريع</a>\n'
             '      <button class="btn gold" id="prjSave" type="button">احفظ المشروع</button>\n'

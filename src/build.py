@@ -341,6 +341,7 @@ NAV = [
     ('/challenges.html', 'التحديات'),
     ('/projects.html', 'المشاريع'),
     ('/progress.html', 'تقدّمي'),
+    ('/mistakes.html', 'أخطائي'),
     ('/works.html', 'أعمالي'),
     ('/about.html', 'عن المنصة'),
 ]
@@ -1166,6 +1167,23 @@ def build_progress():
                                 body, '/progress.html', '<script src="/assets/lesson-index.js"></script>', canon='/progress.html'))
 
 
+# ---------------------------------------------------------------- mistakes
+def build_mistakes():
+    body = """<main class="wrap" id="mistakesPage">
+  <div class="crumb"><a href="/">الرئيسية</a> / <span>أخطائي</span></div>
+  <section style="padding:22px 0 4px;max-width:900px">
+    <span class="eyebrow">&#9670; أخطائي</span>
+    <h1 style="font-size:32px;margin:10px 0 8px">السؤال اللي غلطت فيه، بيرجعلك</h1>
+    <p style="color:var(--muted);font-size:14.5px">كل سؤال تغلط فيه في كويز درس أو في الامتحان النهائي بيتسجل هنا لوحده، مع إجابتك والإجابة الصح والسبب. راجعه بعد يوم، وبعدها بعد ٣ أيام، وبعدها بعد أسبوع — ولما تحس إنه ثبت اضغط «فهمتها».</p>
+  </section>
+  <section id="mistakesRoot" style="padding-bottom:70px"></section>
+</main>"""
+    write('mistakes.html', page('أخطائي — بيشوي حسني فور بروجرامينج',
+                                'كل سؤال غلطت فيه في كويزات المنصة والامتحانات، مع الإجابة الصح والشرح وموعد المراجعة.',
+                                body, '/mistakes.html',
+                                '<script src="/assets/lesson-index.js"></script>', canon='/mistakes.html'))
+
+
 # ---------------------------------------------------------------- library
 def _unused_build_library():
     cats = []
@@ -1770,6 +1788,7 @@ def main():
     build_quiz()
     build_roadmap()
     build_projects()
+    build_mistakes()
     build_challenges()
     build_course_pages()
     build_paths()
