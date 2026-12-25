@@ -556,8 +556,8 @@ html[data-theme="light"] .card:hover{box-shadow:0 18px 36px rgba(90,70,20,.16)}
 /* الهيدر: منع تداخل لينكات النافبار مع أزرار الدخول */
 .nav{min-width:0}
 .nav>.brand,.nav>.navcta{flex-shrink:0}
-.nav>nav{display:flex;align-items:center;justify-content:center;gap:26px;min-width:0;overflow:hidden;flex:1 1 auto}
-.nav>nav a{white-space:nowrap}
-@media (max-width:1560px){.nav>nav{gap:18px}}
-@media (max-width:1400px){.nav>nav{gap:12px}.nav>nav a{font-size:13.5px}}
-@media (max-width:1300px){.nav>nav{gap:9px}.nav>nav a{font-size:12.5px}}
+.nav .menu{display:flex;align-items:center;justify-content:center;gap:26px;min-width:0;overflow:hidden;flex:1 1 auto}
+.nav .menu a{white-space:nowrap}
+@media (max-width:1560px){.nav .menu{gap:18px}}
+@media (max-width:1400px){.nav .menu{gap:12px}.nav .menu a{font-size:13.5px}}
+@media (max-width:1300px){.nav .menu{gap:9px}.nav .menu a{font-size:12.5px}}
