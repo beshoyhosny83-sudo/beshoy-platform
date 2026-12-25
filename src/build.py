@@ -260,6 +260,11 @@ def inline(s):
 def ar_num(n):
     return str(n).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
 
+
+def latn(n):
+    # أرقام لاتينية للعدّادات الصغيرة: «٥» العربي بيتقري «٠» في الخط الصغير
+    return str(n)
+
 _OLD_HTML_LINK = re.compile(r'/learn/(\d{2})\.html')
 
 
@@ -393,8 +398,8 @@ def course_card(i, c):
     n = len(c['lessons']) if live else c['total']
     if live:
         foot = ('<div class="pbar"><i id="cbar-%s" style="width:0%%"></i></div>'
-                '<div style="display:flex;justify-content:space-between"><span class="small" id="ctext-%s">٠ من %s درس</span>'
-                '<span class="small" style="color:var(--gold-l)">ابدأ</span></div>' % (c['id'], c['id'], ar_num(n)))
+                '<div style="display:flex;justify-content:space-between"><span class="small" id="ctext-%s">0 من %s درس</span>'
+                '<span class="small" style="color:var(--gold-l)">ابدأ</span></div>' % (c['id'], c['id'], latn(n)))
         cls = 'card'
         href = course_url(c)
         soon = '<span class="badge ready">كامل</span>'
@@ -417,7 +422,7 @@ def course_card(i, c):
       <div class="meta"><span>%s درس</span><i>·</i><span>%s</span></div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%s</div>
     </a>''' % (cls, href, '%02d' % (i + 1), img, H.escape(c['name'], quote=False), c['name'], c['sub'],
-                 badge, c['level'], soon, ready, ar_num(n),
+                 badge, c['level'], soon, ready, latn(n),
                  'كويز لكل درس + اختبار نهائي',
                  foot)
 
@@ -538,7 +543,7 @@ def build_course(c):
         <div class="pbar" style="flex:1"><i id="courseBar" style="width:0%%"></i></div>
         <b id="coursePct" style="font-size:13px;color:var(--gold-l)">٠٪</b>
       </div>
-      <p class="small" id="courseDone" style="margin-bottom:16px">٠ من %s درس</p>
+      <p class="small" id="courseDone" style="margin-bottom:16px">0 من %s درس</p>
       <div class="herocta">
         <a class="btn gold" id="continueBtn" href="%s">ابدأ الدرس الأول</a>
         <a class="btn ghost" href="%s">الاختبار النهائي</a>
@@ -563,8 +568,8 @@ def build_course(c):
     </div>
   </section>
 </main>
-''' % (c['id'], n, c['name'], ar_num(c['num']), esc(c['level']), ar_num(n), c['name'], c['lead'],
-           ar_num(n), lesson_url(c, ls[0]['id']), exam_url(c), c['name'], ar_num(n), ar_num(len(phases)),
+''' % (c['id'], n, c['name'], latn(c['num']), esc(c['level']), latn(n), c['name'], c['lead'],
+           latn(n), lesson_url(c, ls[0]['id']), exam_url(c), c['name'], latn(n), latn(len(phases)),
            chr(10).join(parts), ranges, ar_num(len(c['exam'])), exam_url(c))
     write(course_file(c), page(c['title'], c['desc'], body, '/courses.html'))
 

@@ -186,7 +186,7 @@
       var txt = document.getElementById('coursePct');
       if (txt) txt.textContent = arN(pct) + '%';
       var done = document.getElementById('courseDone');
-      if (done) done.textContent = arN(list.length) + ' من ' + arN(total) + ' درس';
+      if (done) done.textContent = list.length + ' من ' + total + ' درس';
       list.forEach(function (n) {
         var li = document.querySelector('.llist li[data-l="' + n + '"]');
         if (li) { li.classList.add('dn'); var st = li.querySelector('.st'); if (st) st.textContent = '✓'; }
@@ -756,7 +756,7 @@
         var pct = Math.round(list.length / accTotal * 100);
         document.getElementById('accBar').style.width = pct + '%';
         document.getElementById('accPct').textContent = arN(pct) + '%';
-        document.getElementById('accCount').textContent = arN(list.length) + ' من ' + arN(accTotal) + ' درس';
+        document.getElementById('accCount').textContent = list.length + ' من ' + accTotal + ' درس';
       });
       BH.progress.list('challenges').then(function (cl) {
         var el = document.getElementById('accCh');
