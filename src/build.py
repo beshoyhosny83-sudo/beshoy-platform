@@ -1814,7 +1814,36 @@ def main():
     print('build id:', _bid)
     print('courses:', [(c['id'], len(c['lessons'])) for c in LIVE_COURSES])
     print('library items:', len(LIB))
+    stamp_assets(OUT)
     print('built into', OUT)
+
+def stamp_assets(root):
+    """Append a content hash to local asset URLs so browsers pick up new builds."""
+    import hashlib, os, re
+    names = ('app.js', 'style.css', 'auth.js', 'config.js', 'course-lessons.js',
+             'lesson-index.js', 'sql_runner.js', 'qrcode.js', 'quizbank.js')
+    assets = {}
+    adir = os.path.join(root, 'assets')
+    for name in names:
+        ap = os.path.join(adir, name)
+        if os.path.exists(ap):
+            with open(ap, 'rb') as fh:
+                assets[name] = hashlib.sha1(fh.read()).hexdigest()[:8]
+    for dirpath, _dirs, files in os.walk(root):
+        for fn in files:
+            if not fn.endswith('.html'):
+                continue
+            fp = os.path.join(dirpath, fn)
+            with open(fp, encoding='utf-8') as fh:
+                src = fh.read()
+            out = src
+            for name, h in assets.items():
+                out = re.sub(r'/assets/' + re.escape(name) + r'(?!\?)(["\'])',
+                             '/assets/' + name + '?v=' + h + r'\1', out)
+            if out != src:
+                with open(fp, 'w', encoding='utf-8') as fh:
+                    fh.write(out)
+
 
 if __name__ == '__main__':
     main()
