@@ -72,7 +72,7 @@ def main():
     for f in todo:
         upload(f)
         done.add(f['sha'])
-    save_manifest(done)
+        save_manifest(done)
 
     payload = {
         'name': NAME,

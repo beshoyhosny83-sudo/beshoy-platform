@@ -4,3 +4,5 @@ src/supabase.json
 __pycache__/
 *.pyc
 site/
+.uploaded-shas.json
+.vercel-token
