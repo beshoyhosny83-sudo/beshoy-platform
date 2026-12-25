@@ -179,6 +179,10 @@
 
   /* ---------- شريط أيام التعلّم المتواصلة (نشاط حقيقي: درس/كويز/مشروع — مش فتح صفحات) ---------- */
   (function () {
+    if (!window.BH || !BH.ready) return;
+    BH.ready(function () { paintStreak(); });
+  })();
+  function paintStreak() {
     var chip = document.getElementById('streakChip');
     if (!chip || !window.BH || !BH.activity) return;
     var n = BH.activity.streak();
@@ -186,10 +190,14 @@
       chip.hidden = false;
       chip.textContent = '🔥 ' + n + ' يوم تعلّم متواصل';
     }
-  })();
+  }
 
   /* ---------- «كمّل من حيث وقفت» في الصفحة الرئيسية ---------- */
   (function () {
+    if (!window.BH || !BH.ready) return;
+    BH.ready(function () { paintResume(); });
+  })();
+  function paintResume() {
     var btn = document.getElementById('resumeBtn');
     if (!btn || !window.BH) return;
     var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'];
@@ -209,7 +217,7 @@
         btn.textContent = 'كمّل من حيث وقفت — درس ' + next;
       });
     });
-  })();
+  }
 
   /* ---------- قفل الدروس: الترتيب إجباري، والدروس اللي خلصتها تفضل مفتوحة ---------- */
   function applyUnlock(list, total) {
