@@ -5,28 +5,66 @@ from html import escape as B_esc
 
 
 
-CRITERIA = [
-    'المشروع بيعمل اللي مكتوب في الهدف بالظبط، من غير خطوات ناقصة',
-    'الكود كله متقفل صح، ومفيش خطأ في الكونسول',
-    'جرّبت المشروع على الشاشة الصغيرة (الموبايل) وعلى الكبيرة',
-    'النصوص كلها ليها معنى، ومفيش نص مؤقت زي «نص هنا»',
-    'لو مسحت الكود كله، تقدر تكتبه تاني من دماغك',
-    'تعرف تشرح كل سطر في الكود لمين يسألك',
+CRITERIA_BY_SLUG = {
+    'profile-card': [
+        'الصورة ظاهرة وباين فيها وشك، ومكتوب لها alt بيقول مين في الصورة',
+        'الاسم والوصف القصير مكتوبين بصيغة حقيقية، ومفيش نص مؤقت زي «نص هنا»',
+        'اللينكات شغالة وبتفتح في تاب جديد (target="_blank")',
+    ],
+    'grades-table': [
+        'الصف الأول كله <th> جوّه <thead>، ومفيش خلية عنوان متكررة في النص',
+        'كل مادة ليها صف، وعدد الخلايا في كل صف نفس عدد الأعمدة',
+        'صف الإجمالي جوّه <tfoot>، والجدول فيه <caption> بيقول هو عن إيه',
+    ],
+    'contact-form': [
+        'كل حقل ليه <label for> مطابق للـ id بتاعه، مش بلاص هولدر بس',
+        'حقل الإيميل نوعه type="email" ومكتوب فيه required',
+        'الزرار type="submit" جوّه <form>، والـ form ليه طريقة إرسال واضحة',
+    ],
+    'faq': [
+        'كل سؤال جوّه <summary> والجواب جوّه <details>، من غير أي JavaScript',
+        'الأسئلة مكتوبة بصيغة سؤال، وكل جواب بيرد على سؤاله فعلاً',
+        'بتفتح وتقفل بالكيبورد: Tab للوصول و Enter للفتح',
+    ],
+    'gallery': [
+        'كل صورة ليها alt بيوصفها، والصور كلها بنفس المقاس أو aspect-ratio ثابت',
+        'الشبكة بتترتب صح على الموبايل (عمود أو اتنين بالكتير)',
+        'الصورة الكبيرة بتفتح لما تدوس على الصورة الصغيرة، وتقدر تقفلها',
+    ],
+    'landing': [
+        'عنوان واحد واضح (h1) بيقول فايدة المنتج في سطر',
+        'قسم المميزات فيه ٣ مميزات على الأقل، كل واحدة بعنوان وسطر شرح',
+        'زرار الشراء واحد وواضح، ولونه مختلف عن باقي الصفحة',
+    ],
+}
+
+CRITERIA_GENERAL = [
+    'الكود متقفل صح ومفيش خطأ في الكونسول',
+    'جرّبته على الموبايل وعلى الشاشة الكبيرة',
 ]
 
+CRITERIA = CRITERIA_GENERAL
 
-def _crit_html():
+
+def criteria_for(slug):
+    return list(CRITERIA_BY_SLUG.get(slug, [])) + list(CRITERIA_GENERAL)
+
+
+
+def _crit_html(slug):
     out = ''
-    for i, c in enumerate(CRITERIA):
-        out += ('      <li><label><input type="checkbox" value="' + str(i) + '"> <span>' +
+    items = criteria_for(slug)
+    n_spec = len(CRITERIA_BY_SLUG.get(slug, []))
+    for i, c in enumerate(items):
+        gen = ' class="gen"' if i >= n_spec else ''
+        out += ('      <li' + gen + '><label><input type="checkbox" value="' + str(i) + '"> <span>' +
                 B_esc(c) + '</span></label></li>\n')
-    return out
+    return out, len(items)
 
 
 def build_projects():
     import build as B
     from projects_data import PROJECTS
-    crit_html = _crit_html()
 
     cards = ''
     for i, p in enumerate(PROJECTS):
@@ -63,6 +101,7 @@ def build_projects():
     for p in PROJECTS:
         steps = ''.join('        <li><span class="lbl">' + B.inline(s) + '</span></li>\n' for s in p['steps'])
         goal = p['goal'].replace('حسابا\ufffd\ufffdك', 'حساباتك')
+        crit_html, n_crit = _crit_html(p['slug'])
         body = (
             '<main class="wrap" id="prjMain" data-slug="' + p['slug'] + '">\n'
             '  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/projects.html">المشاريع</a> / <span>' + B.esc(p['title']) + '</span></div>\n'
@@ -78,10 +117,10 @@ def build_projects():
             '      <pre class="code"><code>' + B.H.escape(p['code'], quote=False) + '</code></pre>\n'
             '    </div>\n\n'
             '    <div class="callout" style="margin-top:16px"><span>&#9670;</span><span><b>النتيجة:</b> ' + B.inline(p['result']) + '</span></div>\n\n'            '    <h3 style="font-size:19px;margin:24px 0 10px">معايير التقييم — راجع نفسك قبل ما تعتبره خلص</h3>\n'
-            '    <p style="color:var(--muted);font-size:14px;margin-bottom:10px">دي نفس الحاجات اللي أي حد هيقيس بيها المشروع. علّم على اللي خلصته، والتقييم بيتحفظ على جهازك.</p>\n'
+            '    <p style="color:var(--muted);font-size:14px;margin-bottom:10px">دول معايير المشروع ده بالذات، وآخر اتنين جودة عامة. علّم على اللي خلصته، والتقييم بيتحفظ على جهازك.</p>\n'
             '    <ul class="prjcrit" id="prjCriteria" data-slug="' + p['slug'] + '">\n'
             + crit_html + '    </ul>\n'
-            '    <div class="prjscore" id="prjScore">0 من ' + B.ar_num(len(CRITERIA)) + ' معيار</div>\n\n'
+            '    <div class="prjscore" id="prjScore" data-total="' + str(n_crit) + '">المعايير المكتملة: ٠ من ' + B.ar_num(n_crit) + '</div>\n\n'
             '    <div class="lnav" style="margin:22px 0 60px">\n'
             '      <a class="btn ghost" href="/projects.html">كل المشاريع</a>\n'
             '      <button class="btn gold" id="prjSave" type="button">احفظ المشروع</button>\n'
