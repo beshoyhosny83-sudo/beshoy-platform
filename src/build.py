@@ -48,6 +48,16 @@ for _i in range(1, 13):
     JS_LESSONS += getattr(_m, 'LESSONS', [])
     JS_EX.update(getattr(_m, 'EX', {}))
 
+SQL_LESSONS = []
+SQL_EX = {}
+for _i in range(1, 13):
+    try:
+        _m = __import__('content_sql_%d' % _i)
+    except ImportError:
+        continue
+    SQL_LESSONS += getattr(_m, 'LESSONS', [])
+    SQL_EX.update(getattr(_m, 'EX', {}))
+
 REACT_LESSONS = []
 REACT_EX = {}
 for _i in range(1, 8):
@@ -105,7 +115,7 @@ from content_g import LESSONS as H_G, EX as H_EX_G
 from content_h import LESSONS as H_H, EX as H_EX_H
 from content_i import LESSONS as H_I, EX as H_EX_I
 
-EXERCISES_BY_COURSE = {'css': CSS_EX, 'js': JS_EX, 'react': REACT_EX, 'python': PYTHON_EX, 'c': C_EX, 'cpp': CPP_EX, 'cs': CS_EX}
+EXERCISES_BY_COURSE = {'sql': SQL_EX, 'css': CSS_EX, 'js': JS_EX, 'react': REACT_EX, 'python': PYTHON_EX, 'c': C_EX, 'cpp': CPP_EX, 'cs': CS_EX}
 
 LESSONS = LA + LB + LC + LD
 LIB = LIBS1 + LIBS2
@@ -164,9 +174,10 @@ COURSE_LESSONS = {
     'c': C_LESSONS,
     'cpp': CPP_LESSONS,
     'cs': CS_LESSONS,
+    'sql': SQL_LESSONS,
 }
 COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
-_COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs']
+_COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs', 'sql']
 
 # كورسات الخطة اللي لسه مش جاهزة: بتظهر في الخريطة بشارة «قريبًا» ومش بتفتح
 SOON_COURSES = [
@@ -221,6 +232,8 @@ READY_COURSES = {'html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'}
 COURSE_DEFS = _build_course_defs()
 _next_num = len(COURSE_DEFS)
 for _sc in SOON_COURSES:
+    if any(_c['id'] == _sc['id'] for _c in COURSE_DEFS):
+        continue
     _next_num += 1
     COURSE_DEFS.append({
         'id': _sc['id'], 'num': _next_num, 'name': _sc['name'], 'glyph': _sc['glyph'],
@@ -234,6 +247,10 @@ for _c in COURSE_DEFS:
     # الاختبار النهائي بيتولّد من بنك الأسئلة على السيرفر، فمحتاج بس علامة إن الكورس ليه اختبار
     if _c['live'] and not _c['exam']:
         _c['exam'] = ['server'] * 25
+PLAN_TOTAL = {'sql': 40}
+for _c in COURSE_DEFS:
+    if not _c['live'] and _c['id'] in PLAN_TOTAL:
+        _c['total'] = PLAN_TOTAL[_c['id']]
 COURSE_BY_ID = {c['id']: c for c in COURSE_DEFS}
 LIVE_COURSES = [c for c in COURSE_DEFS if c['live']]
 LIVE_COURSE_IDS = [c['id'] for c in LIVE_COURSES]
@@ -1475,7 +1492,12 @@ def build_assets():
     vendor = os.path.join(SRC, 'vendor')
     if os.path.isdir(vendor):
         for f in os.listdir(vendor):
-            shutil.copy(os.path.join(vendor, f), os.path.join(OUT, 'assets', f))
+            srcf = os.path.join(vendor, f)
+            if os.path.isdir(srcf):
+                # مجلدات فرعية زي محرك SQL (sql.js) بتتنسخ زي ما هي
+                shutil.copytree(srcf, os.path.join(OUT, 'assets', f), dirs_exist_ok=True)
+            else:
+                shutil.copy(srcf, os.path.join(OUT, 'assets', f))
 
     # أصول ثابتة (خطوط + أيقونات) بتتنسخ من static/ في الريبو
     static = os.path.join(os.path.dirname(SRC), 'static')
