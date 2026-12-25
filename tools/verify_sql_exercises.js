@@ -33,6 +33,7 @@ initSqlJs({ locateFile: f => path.join(ROOT, 'site/assets/sql/', f) }).then(mod 
     let problems = 0, ddlErr = null;
     const fresh = fn => {
       const db = new SQL.Database();
+      try { db.run('PRAGMA foreign_keys = ON'); } catch (e) {}
       try { db.run(ddl); } catch (e) { ddlErr = e.message; db.close(); return; }
       try { fn(db); } finally { db.close(); }
     };

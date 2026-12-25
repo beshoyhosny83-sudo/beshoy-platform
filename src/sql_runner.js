@@ -174,6 +174,7 @@
       var ddlError = null;
       function withFreshDb(fn) {
         var db = new SQL.Database();
+        try { db.run('PRAGMA foreign_keys = ON'); } catch (e) {}
         try { db.run(sql); } catch (e) { ddlError = e.message || String(e); db.close(); return false; }
         try { fn(db); } finally { db.close(); }
         return true;

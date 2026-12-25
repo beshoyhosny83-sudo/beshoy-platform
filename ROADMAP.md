@@ -31,7 +31,9 @@
 | الحالة | الكورسات |
 | --- | --- |
 | ✅ جاهز وكامل | HTML (٥٠)، CSS (٥٠)، JavaScript (٦٠)، React (٤٠)، Python (٥٠)، C (٤٠)، C++ (٤٠)، C# (٤٠) |
-| ⏳ «قريبًا» (مرحلة ٢) | SQL (٤٠)، TypeScript (٤٠)، Node.js (٤٠)، Java (٤٠) |
+| 🟡 محتوى SQL خلص (٤٠ درس) — ناقص بنك أسئلة الاختبار والتمارين | SQL (٤٠) |
+| ⏳ «قريبًا» (مرحلة ٢) | TypeScript (٤٠)، Node.js (٤٠)، Java (٤٠)، PHP (٣٥) |
+| ⏳ «قريبًا» (أساسيات) | Computer Fundamentals (٢٥)، Programming Fundamentals (٣٠)، Problem Solving (٢٥)، Git & GitHub (٢٠)، Data Structures (٣٠)، Algorithms (٣٠) |
 | ⏳ «قريبًا» (مرحلة متقدمة) | Go (٣٠)، Rust (٣٠)، Kotlin (٣٠)، Swift (٣٠)، Dart & Flutter (٣٠)، R (٢٥) |
 
 الإجمالي الجاهز: **٨ كورسات / ٣٧٠ درس / ٣٧٠ كويز / ٨ اختبارات نهائية / شهادة لكل كورس**.

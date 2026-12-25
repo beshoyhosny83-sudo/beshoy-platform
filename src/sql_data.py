@@ -260,4 +260,49 @@ EX = {
         'hint': 'NOT NULL و UNIQUE على name، CHECK على price و stock، و DEFAULT 0 للـstock.',
         'ref': 'CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, price NUMERIC NOT NULL CHECK (price >= 0), stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0));',
     },
+    26: {
+        'task': 'صمّم جدولين: customers (id مفتاح أساسي، name إجباري) وorders (id مفتاح أساسي، customer_id مفتاح أجنبي إجباري بيشاور على customers.id).',
+        'starter': 'CREATE TABLE customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT\n);\nCREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  customer_id INTEGER\n);',
+        'checks': {
+            'reject': [
+                "INSERT INTO orders (id) VALUES (1);",
+                "INSERT INTO orders (id, customer_id) VALUES (2, 99);",
+            ],
+            'accept': [
+                "INSERT INTO customers (id, name) VALUES (9, 'عميل'); INSERT INTO orders (id, customer_id) VALUES (1, 9);",
+            ],
+        },
+        'hint': 'customer_id INTEGER NOT NULL REFERENCES customers(id).',
+        'ref': 'CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL); CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id));',
+    },
+    28: {
+        'task': "صمّم جدول orders بحالة إجبارية واحدة من ('new','paid') ووقت دفع paid_at، وبقيد إن أي حالة غير new لازم يكون معاها paid_at.",
+        'starter': 'CREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  status TEXT,\n  paid_at TEXT\n);',
+        'checks': {
+            'reject': [
+                "INSERT INTO orders (id, status) VALUES (1, 'paid');",
+                "INSERT INTO orders (id, status) VALUES (2, 'cancelled');",
+            ],
+            'accept': [
+                "INSERT INTO orders (id, status) VALUES (3, 'new');",
+                "INSERT INTO orders (id, status, paid_at) VALUES (4, 'paid', '2026-01-01');",
+            ],
+        },
+        'hint': "CHECK (status IN ('new','paid')) و CHECK (status = 'new' OR paid_at IS NOT NULL).",
+        'ref': "CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT NOT NULL CHECK (status IN ('new','paid')), paid_at TEXT, CHECK (status = 'new' OR paid_at IS NOT NULL));",
+    },
+    37: {
+        'task': 'هات اسم كل طالب ومدينته ورقمه داخل مدينته مرتب بالسن من الأكبر (عمود اسمه rn)، مرتب بالمدينة ثم rn.',
+        'solution': 'SELECT name, city, ROW_NUMBER() OVER (PARTITION BY city ORDER BY age DESC) AS rn FROM students WHERE city IS NOT NULL ORDER BY city, rn;',
+        'expect': [['منى عبد الله', 'الإسكندرية', 1], ['كريم فؤاد', 'الجيزة', 1], ['سارة حسن', 'القاهرة', 1], ['أحمد سمير', 'القاهرة', 2]],
+        'hint': 'ROW_NUMBER() OVER (PARTITION BY city ORDER BY age DESC) AS rn',
+        'starter': 'SELECT name, city, 1 AS rn FROM students WHERE city IS NOT NULL ORDER BY city, rn;',
+    },
+    39: {
+        'task': 'تقرير إجمالي المشتريات: هات اسم كل عميل وعدد طلباته (orders_count) وإجمالي مشترياته (revenue)، لكل العملاء حتى اللي مشتروش، مرتب بالإيراد من الأعلى للأقل (الفاضي في الآخر).',
+        'solution': 'SELECT c.name, COUNT(o.id) AS orders_count, COALESCE(SUM(o.total), 0) AS revenue FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY revenue DESC;',
+        'expect': [['مؤسسة الأمل', 1, 900.0], ['شركة النور', 2, 750.5], ['متجر السلام', 0, 0.0]],
+        'hint': 'LEFT JOIN + COUNT(o.id) + COALESCE(SUM(o.total), 0) + ORDER BY revenue DESC.',
+        'starter': 'SELECT c.name, COUNT(o.id) AS orders_count, SUM(o.total) AS revenue FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY revenue DESC;',
+    },
 }
