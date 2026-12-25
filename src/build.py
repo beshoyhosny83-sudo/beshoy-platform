@@ -181,6 +181,13 @@ _COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs', 'sql']
 
 # كورسات الخطة اللي لسه مش جاهزة: بتظهر في الخريطة بشارة «قريبًا» ومش بتفتح
 SOON_COURSES = [
+    {'id': 'cf', 'name': 'Computer Fundamentals', 'glyph': 'PC', 'sub': 'أساسيات الكمبيوتر والإنترنت', 'level': 'مبتدئ', 'total': 25},
+    {'id': 'pf', 'name': 'Programming Fundamentals', 'glyph': 'PF', 'sub': 'المتغيرات والشروط والحلقات', 'level': 'مبتدئ', 'total': 30},
+    {'id': 'ps', 'name': 'Problem Solving', 'glyph': 'PS', 'sub': 'حل المشكلات والتفكير المنطقي', 'level': 'مبتدئ', 'total': 25},
+    {'id': 'git', 'name': 'Git & GitHub', 'glyph': 'GIT', 'sub': 'إدارة الأكواد والمشاريع', 'level': 'مبتدئ', 'total': 20},
+    {'id': 'ds', 'name': 'Data Structures', 'glyph': 'DS', 'sub': 'هياكل البيانات', 'level': 'متوسط', 'total': 30},
+    {'id': 'algo', 'name': 'Algorithms', 'glyph': 'AL', 'sub': 'الخوارزميات', 'level': 'متقدم', 'total': 30},
+    {'id': 'php', 'name': 'PHP', 'glyph': 'PHP', 'sub': 'ويب وMySQL وLaravel', 'level': 'متوسط', 'total': 35},
     {'id': 'sql', 'name': 'SQL', 'glyph': 'DB', 'sub': 'قواعد البيانات والاستعلامات', 'level': 'متوسط', 'total': 40},
     {'id': 'ts', 'name': 'TypeScript', 'glyph': 'TS', 'sub': 'JavaScript بأنواع', 'level': 'متوسط', 'total': 40},
     {'id': 'node', 'name': 'Node.js', 'glyph': 'N', 'sub': 'سيرفر بـJavaScript', 'level': 'متقدم', 'total': 40},
@@ -661,24 +668,61 @@ def build_index():
     write('index.html', page('بيشوي حسني فور بروجرامينج — تعلّم البرمجة بالعربي', 'منصة تعليم برمجة بالعربي: كورسات HTML وCSS وJavaScript وغيرها، شرح مكتوب وكود وكويز وشهادة إتمام.', body, '/'))
 
 # ---------------------------------------------------------------- catalog
+CATALOG_SECTIONS = [
+    ('أساسيات البرمجة', 'البداية الصح لأي حد جديد: الكمبيوتر والإنترنت، منطق البرمجة، حل المشكلات، Git، وهياكل البيانات والخوارزميات.',
+     ['cf', 'pf', 'ps', 'git', 'ds', 'algo']),
+    ('لغات الويب', 'بناء صفحات وواجهات: من هيكل الصفحة وتنسيقها لحد التفاعل والواجهات الحديثة.',
+     ['html', 'css', 'js', 'ts', 'react']),
+    ('البرمجة العامة', 'لغات بتشتغل في كل حاجة: سكربتات، تطبيقات، سيرفرات، وقواعد بيانات.',
+     ['python', 'java', 'cs', 'php', 'c', 'cpp', 'sql', 'node']),
+    ('لغات متقدمة', 'بعد ما تبقى متمكن: أنظمة، موبايل، وسحابة.',
+     ['go', 'rust', 'kotlin', 'swift', 'dart', 'r']),
+]
+
+
 def build_catalog():
-    cards = '\n'.join(course_card(i, c) for i, c in enumerate(COURSE_DEFS))
+    idx = {c['id']: i for i, c in enumerate(COURSE_DEFS)}
+    sections_html = []
+    for title, subtitle, ids in CATALOG_SECTIONS:
+        cards = '\n'.join(course_card(idx[cid], COURSE_BY_ID[cid]) for cid in ids if cid in COURSE_BY_ID)
+        ready = sum(1 for cid in ids if cid in COURSE_BY_ID and COURSE_BY_ID[cid]['live'])
+        sections_html.append('''  <section class="catsec">
+    <div class="cathead">
+      <h2>%s</h2>
+      <span class="small">%s</span>
+      <span class="catcount">%s من %s جاهز</span>
+    </div>
+    <div class="grid">
+%s
+    </div>
+  </section>''' % (H.escape(title, quote=False), H.escape(subtitle, quote=False),
+                      latn(ready), latn(len(ids)), cards))
+    paths_block = '''  <section class="catsec">
+    <div class="cathead">
+      <h2>المسارات التخصصية</h2>
+      <span class="small">مش متأكد تبدأ منين؟ اختار المجال اللي عايز تشتغل فيه، وشوف ترتيب الكورسات والمهارات ومشاريع التخرج في كل مسار.</span>
+    </div>
+    <a class="card pathlink" href="/paths.html">
+      <b>٨ مسارات: ويب متكامل، ذكاء اصطناعي، تحليل بيانات، أمن سيبراني، موبايل، ديفوبس، ألعاب، هندسة برمجيات</b>
+      <span class="small">افتح المسارات ←</span>
+    </a>
+  </section>'''
     live_n = len(LIVE_COURSES)
     body = '''<main class="wrap">
   <div class="crumb"><a href="/">الرئيسية</a> / <span>الكورسات</span></div>
   <section style="padding:26px 0 6px;max-width:860px">
     <span class="eyebrow">&#9670; الكورسات</span>
     <h1 style="font-size:34px;margin:12px 0 10px">خريطة الكورسات كاملة</h1>
-    <p style="color:var(--muted);font-size:15.5px;line-height:2">الجاهز دلوقتي: <span class="ltr">HTML</span> و<span class="ltr">CSS</span> و<span class="ltr">JavaScript</span> وReact وPython وC وC++ وC#. والباقي في الخريطة بشارة «قريبًا» وبيتفتح بالترتيب: <span class="ltr">SQL</span> وبعده <span class="ltr">TypeScript</span> و<span class="ltr">Node.js</span> وJava وبعدهم Go وRust وKotlin وSwift وDart وR. كل كورس فيه شرح مكتوب وكود جاهز وكويز لكل درس، وفي آخره اختبار نهائي وشهادة إتمام.</p>
+    <p style="color:var(--muted);font-size:15.5px;line-height:2">الكورسات متقسمة بالترتيب الصح للتعلم: أساسيات الأول، وبعدها الويب، وبعدها لغات البرمجة العامة، وبعدها المتقدمة. الجاهز بيفتح على طول، واللي عليه «قريبًا» بيتفتح لما يخلص. كل كورس فيه شرح مكتوب وكود جاهز وكويز لكل درس، وفي آخره اختبار نهائي وشهادة إتمام.</p>
   </section>
-  <div class="grid" style="margin-top:18px">
 %s
-  </div>
-  <p class="small" style="margin:0 0 8px;color:var(--muted)">شعارات اللغات ملك أصحابها، مصدرها Wikimedia Commons، ومستخدمة للتعريف بالتقنية فقط.</p>
-  <p class="small" style="margin:0 0 70px">الجاهز دلوقتي: %s كورس كامل، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس. والباقي في الخريطة بشارة «قريبًا».</p>
-</main>''' % (cards, ar_num(live_n), ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)))
+%s
+  <p class="small" style="margin:18px 0 8px;color:var(--muted)">شعارات اللغات ملك أصحابها، مصدرها devicon وWikimedia Commons، ومستخدمة للتعريف بالتقنية فقط.</p>
+  <p class="small" style="margin:0 0 70px">الجاهز دلوقتي: %s كورس كامل، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس.</p>
+</main>''' % (chr(10).join(sections_html), paths_block, ar_num(live_n),
+              ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)))
     write('courses.html', page('الكورسات — بيشوي حسني فور بروجرامينج',
-                               'كورسات البرمجة بالعربي: HTML وCSS وJavaScript وReact وPython وC وC++ وC#، شرح مكتوب وكود وكويز وشهادة إتمام.',
+                               'كورسات البرمجة بالعربي مقسمة: أساسيات، لغات ويب، لغات عامة، ولغات متقدمة — شرح مكتوب وكود وكويز وشهادة إتمام.',
                                body, '/courses.html'))
 
 
