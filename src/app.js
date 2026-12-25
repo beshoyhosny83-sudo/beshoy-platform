@@ -550,7 +550,7 @@
       var label = '<div class="exscore">الاختبارات اللي عدّت: <b>' + passed + ' من ' + exTests.length + '</b></div>';
       exOut.innerHTML = label + rows + (allPass
         ? '<div class="chwin">تمام، الحل صح ✓' + (exSolved ? '' : ' التمرين اتحفظ') + '</div>'
-        : '<div class="chfail">لسه فيه ' + exFailed.length + ' شرط مش متحقق (علّمهم ✕). صلّح واحد واحد، ولو محتاج مساعدة اضغط «تلميح».</div>');
+        : '<div class="chfail">لسه فيه شروط مش متحققة (علّمهم ✕). صلّح واحد واحد، ولو محتاج مساعدة اضغط «تلميح».</div>');
       if (exHintBox) { exHintBox.hidden = true; exHintLevel = 0; }
       window.BH_EX_OK = allPass;
       if (allPass && !exSolved) {
