@@ -121,4 +121,32 @@ EX = {
         'hint': 'DISTINCT على city، ومعاها WHERE city IS NOT NULL وORDER BY city.',
         'starter': 'SELECT city FROM students;',
     },
+    11: {
+        'task': 'هات عدد الطلاب الكلي ومتوسط أعمارهم مقرّب لخانة عشرية واحدة (العمودين باسم total و avg_age).',
+        'solution': 'SELECT COUNT(*) AS total, ROUND(AVG(age), 1) AS avg_age FROM students;',
+        'expect': [[5, 25.0]],
+        'hint': 'COUNT(*) و ROUND(AVG(age), 1) مع أسماء بديلة.',
+        'starter': 'SELECT COUNT(*) AS total, MIN(age) AS avg_age FROM students;',
+    },
+    12: {
+        'task': "هات عدد الطلاب في كل مدينة من المدينتين القاهرة والجيزة بس، مرتب بالعدد تنازليًا (المدينة والعدد باسم n).",
+        'solution': "SELECT city, COUNT(*) AS n FROM students WHERE city IN ('القاهرة', 'الجيزة') GROUP BY city ORDER BY n DESC, city;",
+        'expect': [['القاهرة', 2], ['الجيزة', 1]],
+        'hint': "WHERE city IN (...) ثم GROUP BY city ثم ORDER BY n DESC.",
+        'starter': "SELECT city, COUNT(*) AS n FROM students GROUP BY city;",
+    },
+    13: {
+        'task': 'هات المدن اللي فيها أكتر من طالب واحد، مع عدد الطلاب في كل واحدة (اسم العمود n).',
+        'solution': 'SELECT city, COUNT(*) AS n FROM students GROUP BY city HAVING COUNT(*) > 1;',
+        'expect': [['القاهرة', 2]],
+        'hint': 'الفلترة على عدد المجموعة بتحصل في HAVING مش WHERE.',
+        'starter': 'SELECT city, COUNT(*) AS n FROM students WHERE COUNT(*) > 1 GROUP BY city;',
+    },
+    14: {
+        'task': 'هات عدد الطلاب الكلي، وعدد الطلاب اللي سنهم ٢٥ أو أكتر في عمود اسمه older.',
+        'solution': 'SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE age >= 25) AS older FROM students;',
+        'expect': [[5, 3]],
+        'hint': 'COUNT(*) FILTER (WHERE age >= 25).',
+        'starter': 'SELECT COUNT(*) AS total, COUNT(*) AS older FROM students;',
+    },
 }
