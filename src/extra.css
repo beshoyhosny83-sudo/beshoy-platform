@@ -554,10 +554,10 @@ html[data-theme="light"] .card:hover{box-shadow:0 18px 36px rgba(90,70,20,.16)}
 [hidden]{display:none !important}
 
 /* الهيدر: منع تداخل لينكات النافبار مع أزرار الدخول */
-.nav{min-width:0}
+.nav{min-width:0;height:auto;min-height:82px;flex-wrap:wrap;row-gap:6px}
+.wrap.nav{max-width:1440px}
 .nav>.brand,.nav>.navcta{flex-shrink:0}
-.nav .menu{display:flex;align-items:center;justify-content:center;gap:26px;min-width:0;overflow:hidden;flex:1 1 auto}
+.nav .menu{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;row-gap:2px;gap:22px;min-width:0;flex:1 1 auto;overflow:visible}
 .nav .menu a{white-space:nowrap}
-@media (max-width:1600px){.nav .menu{gap:14px}.nav .menu a{font-size:13px}}
-@media (max-width:1450px){.nav .menu{gap:9px}.nav .menu a{font-size:12.5px}}
-@media (max-width:1300px){.nav .menu{gap:7px}.nav .menu a{font-size:12px}.navcta .lbl{display:none}}
+@media (max-width:1500px){.nav .menu{gap:14px}.nav .menu a{font-size:13px}}
+@media (max-width:1340px){.nav .menu{gap:10px}.nav .menu a{font-size:12.5px}.navcta .btn{padding:8px 12px;font-size:12px}}
