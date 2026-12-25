@@ -618,8 +618,10 @@ def build_index():
       <h1>اتعلم البرمجة من الصفر،<br>ودرس ورا درس <em>لحد ما تكتب كود لوحدك</em></h1>
       <p>٨ كورسات مرتّبة بالترتيب الصح: <span class="ltr">HTML</span> وبعده <span class="ltr">CSS</span> وبعده <span class="ltr">JavaScript</span>، لحد <span class="ltr">C#</span>. كل درس فيه شرح مكتوب، كود جاهز تنسخه وتجربه، وكويز صغير يتأكد إنك فهمت. وفي آخر كل كورس اختبار نهائي وشهادة إتمام باسمك.</p>
       <div class="herocta">
-        <a class="btn gold" href="/courses/html.html">ابدأ بكورس HTML</a>
+        <a class="btn gold" href="/learn/html/01.html">ابدأ من الصفر</a>
+        <a class="btn ghost" id="resumeBtn" href="/courses.html" hidden>كمّل من حيث وقفت</a>
         <a class="btn ghost" href="/library.html">شوف المكتبة</a>
+        <span class="streakchip" id="streakChip" hidden></span>
       </div>
       <div class="stats">
         <div class="stat"><b>٨</b><span>كورسات مرتبة</span></div>
@@ -684,7 +686,9 @@ def build_catalog():
     idx = {c['id']: i for i, c in enumerate(COURSE_DEFS)}
     sections_html = []
     for title, subtitle, ids in CATALOG_SECTIONS:
-        cards = '\n'.join(course_card(k, COURSE_BY_ID[cid]) for k, cid in enumerate(ids) if cid in COURSE_BY_ID)
+        ordered = sorted([cid for cid in ids if cid in COURSE_BY_ID],
+                         key=lambda cid: 0 if COURSE_BY_ID[cid]['live'] else 1)
+        cards = '\n'.join(course_card(k, COURSE_BY_ID[cid]) for k, cid in enumerate(ordered))
         ready = sum(1 for cid in ids if cid in COURSE_BY_ID and COURSE_BY_ID[cid]['live'])
         sections_html.append('''  <section class="catsec">
     <div class="cathead">
@@ -893,6 +897,7 @@ def exercise_block(l, c):
         '            <div class="chactions">\n'
         '              <button class="btn gold" id="exRun" type="button">شغّل الكود</button>\n'
         '              <button class="btn ghost" id="exCheck" type="button">تحقق من الحل</button>\n'
+        '              <button class="btn ghost" id="exHint" type="button">تلميح</button>\n'
         '              <button class="btn ghost" id="exReset" type="button">رجّع الكود</button>\n'
         '            </div>\n'
         '          </div>\n'
@@ -900,6 +905,7 @@ def exercise_block(l, c):
         '            <div class="chlabel">النتيجة</div>\n'
         '            <iframe id="exPrev" sandbox="allow-scripts" title="نتيجة الكود"></iframe>\n'
         '            <div id="exTests" class="chtests"></div>\n'
+        '            <div id="exHintBox" class="exhint" hidden></div>\n'
         '          </div>\n'
         '        </div>\n'
         '      </div>\n'

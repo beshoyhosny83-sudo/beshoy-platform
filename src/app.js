@@ -177,7 +177,89 @@
     refresh();
   }
 
+  /* ---------- شريط أيام التعلّم المتواصلة (نشاط حقيقي: درس/كويز/مشروع — مش فتح صفحات) ---------- */
+  (function () {
+    var chip = document.getElementById('streakChip');
+    if (!chip || !window.BH || !BH.activity) return;
+    var n = BH.activity.streak();
+    if (n > 0) {
+      chip.hidden = false;
+      chip.textContent = '🔥 ' + n + ' يوم تعلّم متواصل';
+    }
+  })();
+
+  /* ---------- «كمّل من حيث وقفت» في الصفحة الرئيسية ---------- */
+  (function () {
+    var btn = document.getElementById('resumeBtn');
+    if (!btn || !window.BH) return;
+    var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'];
+    var best = null;
+    var done = 0;
+    order.forEach(function (cid) {
+      BH.progress.list(cid).then(function (list) {
+        if (!list || !list.length) return;
+        done += list.length;
+        var last = Math.max.apply(null, list.map(function (n) { return parseInt(n, 10) || 0; }));
+        var total = (window.BH_COURSE_LESSONS || {})[cid] || 0;
+        if (!best || last >= best.last) { best = { cid: cid, last: last, total: total }; }
+        var next = last + 1;
+        if (total && next > total) next = total;
+        btn.hidden = false;
+        btn.setAttribute('href', '/learn/' + cid + '/' + String(next).padStart(2, '0') + '.html');
+        btn.textContent = 'كمّل من حيث وقفت — درس ' + next;
+      });
+    });
+  })();
+
+  /* ---------- قفل الدروس: الترتيب إجباري، والدروس اللي خلصتها تفضل مفتوحة ---------- */
+  function applyUnlock(list, total) {
+    var maxDone = 0;
+    (list || []).forEach(function (n) { n = parseInt(n, 10); if (n > maxDone) maxDone = n; });
+    var unlocked = Math.min(maxDone + 1, total || maxDone + 1);
+    var items = document.querySelectorAll('.llist li[data-l]');
+    Array.prototype.forEach.call(items, function (li) {
+      var n = parseInt(li.getAttribute('data-l'), 10);
+      var isDone = (list || []).indexOf(n) > -1 || (list || []).indexOf(String(n)) > -1;
+      var a = li.querySelector('a.tx');
+      if (n > unlocked && !isDone) {
+        li.classList.add('lk');
+        if (a && a.getAttribute('href')) {
+          a.setAttribute('data-href', a.getAttribute('href'));
+          a.removeAttribute('href');
+        }
+        var st = li.querySelector('.st');
+        if (st) st.textContent = '🔒';
+      } else if (n === unlocked && !isDone) {
+        li.classList.add('nxt');
+        var st2 = li.querySelector('.st');
+        if (st2) st2.textContent = '▶';
+      }
+    });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest('.llist li.lk a');
+    if (!a) return;
+    ev.preventDefault();
+    var li = a.closest('li');
+    var msg = li.querySelector('.lkmsg');
+    if (!msg) {
+      msg = document.createElement('span');
+      msg.className = 'lkmsg';
+      msg.textContent = 'خلّص الدرس اللي قبله الأول';
+      li.appendChild(msg);
+      setTimeout(function () { if (msg.parentNode) msg.parentNode.removeChild(msg); }, 2600);
+    }
+  });
+
   /* ---------- صفحة الكورس ---------- */
+  var lessonMain = document.getElementById('lessonMain');
+  if (lessonMain && window.BH) {
+    BH.progress.list(lessonMain.dataset.course).then(function (list) {
+      applyUnlock(list, parseInt(lessonMain.dataset.total || '0', 10) || 0);
+    });
+  }
+
   var courseMain = document.getElementById('courseMain');
   if (courseMain && window.BH) {
     var cid = courseMain.dataset.course;
@@ -201,6 +283,7 @@
         nextLink.setAttribute('href', '/learn/' + String(next).padStart(2, '0') + '.html');
         nextLink.textContent = list.length ? 'كمّل من الدرس ' + arN(next) : 'ابدأ الدرس الأول';
       }
+      applyUnlock(list, total);
     });
   }
 
@@ -450,19 +533,41 @@
       exPrev.srcdoc = (exBox.dataset.course === 'react') ? bhReactPreview(exCode.value) : exCode.value;
     }
 
+    var exFailed = [];
+    var exHintLevel = 0;
+    var exHintBox = null;
+
+    /* تلميح تدريجي: بيقول الشرط اللي مش متحقق وإيه اللي تركّز عليه — من غير ما يدّي الحل */
+    function exHintText() {
+      if (!exFailed.length) {
+        return 'اضغط «تحقق من الحل» الأول، عشان أعرف أنهي شرط لسه مش متحقق وأقدر أساعدك بدقة.';
+      }
+      var first = exFailed[0].t;
+      if (exHintLevel === 1) {
+        return 'الشرط اللي لسه مش متحقق: «' + first + '». اقراه بالظبط، وحدد الجزء اللي كودك مش عامله: وسم؟ خاصية؟ قيمة؟';
+      }
+      if (exHintLevel === 2) {
+        return 'ركّز على الشرط ده لوحده: «' + first + '». جرّب تشيل أي جزء زيادة من كودك وتخليه أبسط، وشوف المعاينة قبل ما تتحقق تاني.';
+      }
+      return 'لو لسه واقف: ارجع للجزء اللي بيشرح «' + first + '» في الدرس فوق، وابص على المثال اللي بيغطيه. الحل الكامل مش هجيبه لك — توصّل له بنفسك هو التعلّم.';
+    }
+
     function exCheck() {
       var code = exCode.value;
       var doc = new DOMParser().parseFromString(code, 'text/html');
       var allPass = true;
+      exFailed = [];
       var rows = exTests.map(function (t) {
         var pass = false;
         try { pass = !!new Function('doc', 'code', 'c', t.js)(doc, code, BH_CSS(code)); } catch (e) { pass = false; }
-        if (!pass) allPass = false;
+        if (!pass) { allPass = false; exFailed.push(t); }
         return '<div class="chrow ' + (pass ? 'ok' : 'bad') + '"><span>' + (pass ? '✓' : '✕') + '</span>' + t.t + '</div>';
       }).join('');
+      var score = (exTests.length - exFailed.length) + ' من ' + exTests.length;
       exOut.innerHTML = rows + (allPass
         ? '<div class="chwin">تمام، الحل صح ✓' + (exSolved ? '' : ' التمرين اتحفظ') + '</div>'
-        : '<div class="chfail">لسه فيه شرط مش متحقق. بص على ✕ وصلّح.' + '</div>');
+        : '<div class="chfail">عدّيت ' + score + ' شرط. بص على ✕ وصلّح، ولو محتاج مساعدة اضغط «تلميح».</div>');
+      if (exHintBox) { exHintBox.hidden = true; exHintLevel = 0; }
       window.BH_EX_OK = allPass;
       if (allPass && !exSolved) {
         exSolved = true;
@@ -471,6 +576,15 @@
       }
       exRun();
     }
+
+    exHintBox = document.getElementById('exHintBox');
+    var exHintBtn = document.getElementById('exHint');
+    if (exHintBtn) exHintBtn.addEventListener('click', function () {
+      exHintLevel = Math.min(exHintLevel + 1, 3);
+      if (!exHintBox) return;
+      exHintBox.hidden = false;
+      exHintBox.innerHTML = '<b>تلميح ' + exHintLevel + ':</b> ' + exHintText();
+    });
 
     document.getElementById('exRun').addEventListener('click', exRun);
     document.getElementById('exCheck').addEventListener('click', exCheck);
