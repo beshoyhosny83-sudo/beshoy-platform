@@ -177,48 +177,6 @@
     refresh();
   }
 
-  /* ---------- شريط أيام التعلّم المتواصلة (نشاط حقيقي: درس/كويز/مشروع — مش فتح صفحات) ---------- */
-  (function () {
-    if (!window.BH || !BH.ready) return;
-    BH.ready(function () { paintStreak(); });
-  })();
-  function paintStreak() {
-    var chip = document.getElementById('streakChip');
-    if (!chip || !window.BH || !BH.activity) return;
-    var n = BH.activity.streak();
-    if (n > 0) {
-      chip.hidden = false;
-      chip.textContent = '🔥 ' + n + ' يوم تعلّم متواصل';
-    }
-  }
-
-  /* ---------- «كمّل من حيث وقفت» في الصفحة الرئيسية ---------- */
-  (function () {
-    if (!window.BH || !BH.ready) return;
-    BH.ready(function () { paintResume(); });
-  })();
-  function paintResume() {
-    var btn = document.getElementById('resumeBtn');
-    if (!btn || !window.BH) return;
-    var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'];
-    var best = null;
-    var done = 0;
-    order.forEach(function (cid) {
-      BH.progress.list(cid).then(function (list) {
-        if (!list || !list.length) return;
-        done += list.length;
-        var last = Math.max.apply(null, list.map(function (n) { return parseInt(n, 10) || 0; }));
-        var total = (window.BH_COURSE_LESSONS || {})[cid] || 0;
-        if (!best || last >= best.last) { best = { cid: cid, last: last, total: total }; }
-        var next = last + 1;
-        if (total && next > total) next = total;
-        btn.hidden = false;
-        btn.setAttribute('href', '/learn/' + cid + '/' + String(next).padStart(2, '0') + '.html');
-        btn.textContent = 'كمّل من حيث وقفت — درس ' + next;
-      });
-    });
-  }
-
   /* ---------- قفل الدروس: الترتيب إجباري، والدروس اللي خلصتها تفضل مفتوحة ---------- */
   function applyUnlock(list, total) {
     var maxDone = 0;
@@ -1528,3 +1486,58 @@
   }
   if (BH.ready) BH.ready(init); else init();
 })();
+
+  /* ---------- تحديث واجهة الصفحة الرئيسية بعد معرفة حالة الحساب ---------- */
+  /* ---------- شريط أيام التعلّم المتواصلة (نشاط حقيقي: درس/كويز/مشروع — مش فتح صفحات) ---------- */
+  (function () {
+    if (!window.BH || !BH.ready) return;
+    BH.ready(function () { paintStreak(); });
+  })();
+  function paintStreak() {
+    var chip = document.getElementById('streakChip');
+    if (!chip || !window.BH || !BH.activity) return;
+    var n = BH.activity.streak();
+    if (n > 0) {
+      chip.hidden = false;
+      chip.textContent = '🔥 ' + n + ' يوم تعلّم متواصل';
+    }
+  }
+
+  /* ---------- «كمّل من حيث وقفت» في الصفحة الرئيسية ---------- */
+  (function () {
+    if (!window.BH || !BH.ready) return;
+    BH.ready(function () { paintResume(); });
+  })();
+  function paintResume() {
+    var btn = document.getElementById('resumeBtn');
+    if (!btn || !window.BH) return;
+    var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'];
+    var best = null;
+    var done = 0;
+    order.forEach(function (cid) {
+      BH.progress.list(cid).then(function (list) {
+        if (!list || !list.length) return;
+        done += list.length;
+        var last = Math.max.apply(null, list.map(function (n) { return parseInt(n, 10) || 0; }));
+        var total = (window.BH_COURSE_LESSONS || {})[cid] || 0;
+        if (!best || last >= best.last) { best = { cid: cid, last: last, total: total }; }
+        var next = last + 1;
+        if (total && next > total) next = total;
+        btn.hidden = false;
+        btn.setAttribute('href', '/learn/' + cid + '/' + String(next).padStart(2, '0') + '.html');
+        btn.textContent = 'كمّل من حيث وقفت — درس ' + next;
+      });
+    });
+  }
+
+
+  function bootHomeUi() {
+    try { paintStreak(); } catch (e) {}
+    try { paintResume(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(bootHomeUi, 0); });
+  } else {
+    setTimeout(bootHomeUi, 0);
+  }
+  if (window.BH && BH.ready) { BH.ready(function () { setTimeout(bootHomeUi, 0); }); }
