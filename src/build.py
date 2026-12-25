@@ -795,7 +795,7 @@ def build_course(c):
 </main>
 ''' % (c['id'], n, c['name'], latn(c['num']), esc(c['level']), latn(n), c['name'], c['lead'],
            latn(n), lesson_url(c, ls[0]['id']), exam_url(c), c['name'], latn(n), latn(len(phases)),
-           chr(10).join(parts), ranges, ar_num(len(c['exam'])), exam_url(c))
+           ranges, chr(10).join(parts), ar_num(len(c['exam'])), exam_url(c))
     write(course_file(c), page(c['title'], c['desc'], body, '/courses.html'))
 
 
