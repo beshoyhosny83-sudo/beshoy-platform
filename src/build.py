@@ -437,19 +437,24 @@ def course_card(i, c):
         ready = ''
     LANG_IMG = {'html': 'html.svg', 'css': 'css.svg', 'js': 'js.png', 'react': 'react.svg',
                 'python': 'python.svg', 'c': 'c.png', 'cpp': 'cpp.svg', 'cs': 'cs.png'}
-    img = LANG_IMG.get(c['id'], 'html.svg')
+    img = LANG_IMG.get(c['id'])
+    if img:
+        glyph_html = ('<img src="/assets/lang/%s" alt="%s" loading="lazy" decoding="async" '
+                      'width="44" height="44">' % (img, H.escape(c['name'], quote=False)))
+    else:
+        glyph_html = '<b class="glyph-t">%s</b>' % H.escape(c.get('glyph', c['name'])[:3], quote=False)
     tag = 'a' if href else 'div'
     hattr = (' href="%s"' % href) if href else ' role="link" aria-disabled="true" tabindex="-1"'
     return '''    <%(tag)s class="%(cls)s"%(hattr)s>
       <span class="num">%(num)s</span>
-      <span class="glyph"><img src="/assets/lang/%(img)s" alt="%(name)s" loading="lazy" decoding="async" width="44" height="44"></span>
+      <span class="glyph">%(glyph)s</span>
       <h3 dir="ltr" style="text-align:right">%(name)s</h3>
       <span class="sub">%(sub)s</span>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge %(badge)s">%(level)s</span>%(soon)s%(ready)s</div>
       <div class="meta"><span>%(total)s درس</span><i>&#183;</i><span>كويز لكل درس + اختبار نهائي</span></div>
       <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%(foot)s</div>
     </%(tag)s>''' % {'tag': tag, 'cls': cls, 'hattr': hattr, 'num': '%02d' % (i + 1),
-                     'img': img, 'name': H.escape(c['name'], quote=False), 'sub': c['sub'],
+                     'glyph': glyph_html, 'name': H.escape(c['name'], quote=False), 'sub': c['sub'],
                      'badge': badge, 'level': c['level'], 'soon': soon, 'ready': ready,
                      'total': latn(n), 'foot': foot}
 
