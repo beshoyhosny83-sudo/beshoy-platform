@@ -51,8 +51,8 @@ def build_daily():
   <div class="crumb"><a href="/">الرئيسية</a> / <span>تحدي اليوم</span></div>
   <section style="padding:22px 0 4px;max-width:900px">
     <span class="eyebrow">&#9670; تحدي يومي</span>
-    <h1 style="font-size:32px;margin:10px 0 8px">٥ أسئلة، ٥ دقايق، كل يوم</h1>
-    <p style="color:var(--muted);font-size:14.5px;line-height:2">٥ أسئلة من كورسات مختلفة، بيتغيّروا كل يوم. كل غلطة بتتسجل في «أخطائي» وترجعلك للمراجعة بعد يوم، فالتحدي بيفضل يبني على اللي اتنسى.</p>
+    <h1 style="font-size:32px;margin:10px 0 8px">5 أسئلة، 5 دقايق، كل يوم</h1>
+    <p style="color:var(--muted);font-size:14.5px;line-height:2">5 أسئلة من كورسات مختلفة، بيتغيّروا كل يوم. كل غلطة بتتسجل في «أخطائي» وترجعلك للمراجعة بعد يوم، فالتحدي بيفضل يبني على اللي اتنسى.</p>
   </section>
   <section id="dailyRoot" style="padding-bottom:70px"></section>
 </main>'''
