@@ -722,10 +722,30 @@ def _ex_for(course, lid):
     return EXERCISES_BY_COURSE.get(course, {}).get(lid)
 
 
+def sql_exercise_block(l, c, ex):
+    import json as _j
+    expect = _j.dumps(ex.get('expect', []), ensure_ascii=False)
+    lesson_id = l.get('_n', l['id'])
+    return ('''
+    <div class="sqlbox" data-lesson="%s" data-expect='%s'>
+      <b class="sqltask">%s</b>
+      <textarea class="sqlarea" spellcheck="false" dir="ltr">%s</textarea>
+      <div class="sqlrow">
+        <button class="btn gold" type="button" data-sql-run>شغّل الاستعلام</button>
+        <span class="sqlmsg"></span>
+      </div>
+      <p class="small sqlhint">تلميح: %s</p>
+      <p class="small sqlnote">التدريب بيشتغل على قاعدة بيانات تجريبية جوه صفحتك — استعلام قراءة بس (SELECT)، وأي تعديل مرفوض.</p>
+    </div>''' % (lesson_id, expect, H.escape(ex.get('task', ''), quote=False),
+                H.escape(ex.get('starter', ''), quote=False), H.escape(ex.get('hint', ''), quote=False)))
+
+
 def exercise_block(l, c):
     ex = _ex_for(c['id'], l['id'])
     if not ex:
         return ''
+    if 'expect' in ex:
+        return sql_exercise_block(l, c, ex)
     import json as _j
     tests = _j.dumps(ex['tests'], ensure_ascii=False)
     return (
@@ -940,6 +960,10 @@ def build_lesson(l, prev_l, next_l, c):
         'timeRequired': 'PT%dM' % l['min'],
         'learningResourceType': 'lesson'
     }, ensure_ascii=False) + '</script>\n'
+    if c['id'] == 'sql':
+        from sql_data import SEED_SQL
+        ld += ('<script>window.BH_SQL_SEED=%s;</script>\n<script defer src="/assets/sql_runner.js"></script>\n'
+               % json.dumps(SEED_SQL, ensure_ascii=False))
     write(lesson_file(c, l['id']),
           page('الدرس %s: %s — كورس %s' % (ar_num(l.get('_n', l['id'])), l['title'], c['name']),
                l['blocks'][0].get('p', l['title'])[:150], body, course_url(c),
@@ -1487,7 +1511,7 @@ def build_assets():
     extra = open(os.path.join(SRC, 'extra.css'), encoding='utf-8').read()
     write('assets/style.css', base + '\n' + extra)
 
-    for f in ['app.js', 'auth.js']:
+    for f in ['app.js', 'auth.js', 'sql_runner.js']:
         shutil.copy(os.path.join(SRC, f), os.path.join(OUT, 'assets', f))
     vendor = os.path.join(SRC, 'vendor')
     if os.path.isdir(vendor):
