@@ -1533,10 +1533,12 @@
     var order = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs', 'sql'];
     var idx = window.BH_LESSON_INDEX || {};
     var totalDone = 0, best = null, pending = order.length;
+    btn.style.display = 'none';
     function settle() {
       if (--pending > 0) return;
-      if (!totalDone || !best) return;
+      if (!totalDone || !best) { btn.style.display = 'none'; return; }
       btn.hidden = false;
+      btn.style.display = '';
       btn.setAttribute('href', best.url);
       btn.textContent = 'كمّل من حيث وقفت — الدرس ' + best.n;
       btn.classList.remove('ghost');
