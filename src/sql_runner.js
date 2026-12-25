@@ -108,7 +108,13 @@
         return;
       }
       db.close();
-      if (sameRows(out.rows, expect)) {
+      var got = out.rows;
+      if (box.getAttribute('data-unordered') === '1') {
+        var key = function (r) { return JSON.stringify(r); };
+        got = got.slice().sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0; });
+        expect = expect.slice().sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0; });
+      }
+      if (sameRows(got, expect)) {
         setMsg(box, 'صح ✓ — النتيجة مطابقة للمطلوب (' + out.rows.length + ' صف).', 'good');
         box.classList.add('done');
         if (window.BH && BH.progress && box.getAttribute('data-lesson')) {

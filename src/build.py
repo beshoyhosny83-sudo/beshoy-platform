@@ -725,19 +725,21 @@ def _ex_for(course, lid):
 def sql_exercise_block(l, c, ex):
     import json as _j
     expect = _j.dumps(ex.get('expect', []), ensure_ascii=False)
-    lesson_id = l.get('_n', l['id'])
     return ('''
-    <div class="sqlbox" data-lesson="%s" data-expect='%s'>
-      <b class="sqltask">%s</b>
-      <textarea class="sqlarea" spellcheck="false" dir="ltr">%s</textarea>
+    <div class="sqlbox" data-lesson="%(lid)s" data-expect='%(expect)s'%(unordered)s>
+      <b class="sqltask">%(task)s</b>
+      <textarea class="sqlarea" spellcheck="false" dir="ltr">%(starter)s</textarea>
       <div class="sqlrow">
         <button class="btn gold" type="button" data-sql-run>شغّل الاستعلام</button>
         <span class="sqlmsg"></span>
       </div>
-      <p class="small sqlhint">تلميح: %s</p>
+      <p class="small sqlhint">تلميح: %(hint)s</p>
       <p class="small sqlnote">التدريب بيشتغل على قاعدة بيانات تجريبية جوه صفحتك — استعلام قراءة بس (SELECT)، وأي تعديل مرفوض.</p>
-    </div>''' % (lesson_id, expect, H.escape(ex.get('task', ''), quote=False),
-                H.escape(ex.get('starter', ''), quote=False), H.escape(ex.get('hint', ''), quote=False)))
+    </div>''' % {'lid': l.get('_n', l['id']), 'expect': expect,
+                  'unordered': ' data-unordered="1"' if ex.get('unordered') else '',
+                  'task': H.escape(ex.get('task', ''), quote=False),
+                  'starter': H.escape(ex.get('starter', ''), quote=False),
+                  'hint': H.escape(ex.get('hint', ''), quote=False)})
 
 
 def exercise_block(l, c):

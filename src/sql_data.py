@@ -18,6 +18,19 @@ INSERT INTO students (id, name, city, age, joined_on) VALUES
   (3, 'كريم فؤاد',    'الجيزة',     19, '2026-02-20'),
   (4, 'سارة حسن',     'القاهرة',    28, '2026-03-01'),
   (5, 'علي محمود',    NULL,         31, '2026-03-15');
+CREATE TABLE customers (
+  id   INTEGER PRIMARY KEY,
+  name TEXT NOT NULL
+);
+INSERT INTO customers (id, name) VALUES
+  (1, 'شركة النور'), (2, 'مؤسسة الأمل'), (3, 'متجر السلام');
+CREATE TABLE orders (
+  id          INTEGER PRIMARY KEY,
+  customer_id INTEGER,
+  total       NUMERIC(10,2) NOT NULL
+);
+INSERT INTO orders (id, customer_id, total) VALUES
+  (1, 1, 500.00), (2, 1, 250.50), (3, 2, 900.00), (4, NULL, 120.00);
 CREATE TABLE products (
   id    INTEGER PRIMARY KEY,
   name  TEXT NOT NULL,
@@ -148,5 +161,41 @@ EX = {
         'expect': [[5, 3]],
         'hint': 'COUNT(*) FILTER (WHERE age >= 25).',
         'starter': 'SELECT COUNT(*) AS total, COUNT(*) AS older FROM students;',
+    },
+    15: {
+        'task': 'هات اسم كل عميل مع رقم الطلب بتاعه (name و order_id)، مرتب بالاسم.',
+        'solution': 'SELECT c.name, o.id AS order_id FROM customers c JOIN orders o ON o.customer_id = c.id ORDER BY c.name, o.id;',
+        'expect': [['شركة النور', 1], ['شركة النور', 2], ['مؤسسة الأمل', 3]],
+        'hint': 'JOIN orders o ON o.customer_id = c.id',
+        'starter': 'SELECT c.name, o.id AS order_id FROM customers c JOIN orders o ON 1 = 1 ORDER BY c.name, o.id;',
+    },
+    16: {
+        'task': 'هات اسم كل عميل وعدد طلباته (اسم العمود n)، لكل العملاء حتى اللي مش عنده طلبات، مرتب بالاسم.',
+        'solution': 'SELECT c.name, COUNT(o.id) AS n FROM customers c LEFT JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY n DESC;',
+        'expect': [['شركة النور', 2], ['مؤسسة الأمل', 1], ['متجر السلام', 0]],
+        'hint': 'LEFT JOIN + COUNT(o.id) + GROUP BY',
+        'starter': 'SELECT c.name, COUNT(o.id) AS n FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY n DESC;',
+    },
+    17: {
+        'task': 'هات اسم العميل اللي معندوش أي طلب خالص.',
+        'solution': 'SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.id IS NULL;',
+        'expect': [['متجر السلام']],
+        'hint': 'LEFT JOIN وبعدها WHERE o.id IS NULL.',
+        'starter': 'SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id;',
+    },
+    18: {
+        'task': 'هات إجمالي مشتريات كل عميل (اسم العميل وعمود total_spent)، للعملاء اللي عندهم طلبات بس، مرتب من الأعلى للأقل.',
+        'solution': 'SELECT c.name, SUM(o.total) AS total_spent FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY total_spent DESC;',
+        'expect': [['مؤسسة الأمل', 900.0], ['شركة النور', 750.5]],
+        'hint': 'SUM(o.total) مع GROUP BY والترتيب على total_spent DESC.',
+        'starter': 'SELECT c.name, SUM(o.total) AS total_spent FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.id, c.name ORDER BY total_spent ASC;',
+    },
+    19: {
+        'task': "هات كل الأسماء من جدول students ومن جدول customers في عمود واحد اسمه name، من غير تكرار، مرتبة أبجديًا.",
+        'solution': 'SELECT name FROM students UNION SELECT name FROM customers;',
+        'expect': [['أحمد سمير'], ['سارة حسن'], ['شركة النور'], ['علي محمود'], ['كريم فؤاد'], ['مؤسسة الأمل'], ['متجر السلام'], ['منى عبد الله']],
+        'unordered': True,
+        'hint': 'SELECT name FROM students UNION SELECT name FROM customers; (الترتيب مش مهم هنا)',
+        'starter': 'SELECT name FROM students;',
     },
 }
