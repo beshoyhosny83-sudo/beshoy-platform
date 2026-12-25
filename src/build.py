@@ -1072,7 +1072,7 @@ def build_lesson(l, prev_l, next_l, c):
       <div class="panel">
         <div class="ring">
           <div class="circ"><span id="ringVal">٠٪</span></div>
-          <div><b style="font-size:14.5px">كورس %s</b><br><span class="small">%s درس &#183; اختبار نهائي</span></div>
+          <div><b style="font-size:14.5px">تقدمك في كورس %s</b><br><span class="small">%s درس &#183; اختبار نهائي</span></div>
         </div>
         <div class="hr"></div>
         <b style="font-size:13.5px">دروس الكورس</b>

@@ -245,6 +245,8 @@
       if (bar) bar.style.width = pct + '%';
       var txt = document.getElementById('coursePct');
       if (txt) txt.textContent = arN(pct) + '%';
+      var rv = document.getElementById('ringVal');
+      if (rv) rv.textContent = arN(pct) + '%';
       var done = document.getElementById('courseDone');
       if (done) done.textContent = list.length + ' من ' + total + ' درس';
       list.forEach(function (n) {
