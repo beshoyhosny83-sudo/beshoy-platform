@@ -167,6 +167,20 @@ COURSE_LESSONS = {
 }
 COURSE_EXAMS = {'html': FINAL_EXAM, 'css': CSS_EXAM}
 _COURSE_IDS = ['html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs']
+
+# كورسات الخطة اللي لسه مش جاهزة: بتظهر في الخريطة بشارة «قريبًا» ومش بتفتح
+SOON_COURSES = [
+    {'id': 'sql', 'name': 'SQL', 'glyph': 'DB', 'sub': 'قواعد البيانات والاستعلامات', 'level': 'متوسط', 'total': 40},
+    {'id': 'ts', 'name': 'TypeScript', 'glyph': 'TS', 'sub': 'JavaScript بأنواع', 'level': 'متوسط', 'total': 40},
+    {'id': 'node', 'name': 'Node.js', 'glyph': 'N', 'sub': 'سيرفر بـJavaScript', 'level': 'متقدم', 'total': 40},
+    {'id': 'java', 'name': 'Java', 'glyph': 'JV', 'sub': 'كائنات وأنظمة كبيرة', 'level': 'متوسط', 'total': 40},
+    {'id': 'go', 'name': 'Go', 'glyph': 'GO', 'sub': 'Backend والسحابة', 'level': 'متقدم', 'total': 30},
+    {'id': 'rust', 'name': 'Rust', 'glyph': 'RS', 'sub': 'أنظمة وأمان الذاكرة', 'level': 'متقدم', 'total': 30},
+    {'id': 'kotlin', 'name': 'Kotlin', 'glyph': 'KT', 'sub': 'تطبيقات أندرويد', 'level': 'متقدم', 'total': 30},
+    {'id': 'swift', 'name': 'Swift', 'glyph': 'SW', 'sub': 'تطبيقات iOS', 'level': 'متقدم', 'total': 30},
+    {'id': 'dart', 'name': 'Dart & Flutter', 'glyph': 'FL', 'sub': 'تطبيقات موبايل بواجهة واحدة', 'level': 'متقدم', 'total': 30},
+    {'id': 'r', 'name': 'R', 'glyph': 'R', 'sub': 'إحصاء وتحليل بيانات', 'level': 'متوسط', 'total': 25},
+]
 _META = {m['id']: m for m in COURSE_META}
 _HTML_LEAD = ('خمسون درسًا من الصفر: من أول سطر لحد مشروع صفحة شخصية كاملة. كل درس فيه شرح مكتوب، '
               'كود جاهز للنسخ، وكويز قصير. وفي الآخر اختبار نهائي وشهادة إتمام باسمك.')
@@ -205,6 +219,16 @@ def _build_course_defs():
 READY_COURSES = {'html', 'css', 'js', 'react', 'python', 'c', 'cpp', 'cs'}
 
 COURSE_DEFS = _build_course_defs()
+_next_num = len(COURSE_DEFS)
+for _sc in SOON_COURSES:
+    _next_num += 1
+    COURSE_DEFS.append({
+        'id': _sc['id'], 'num': _next_num, 'name': _sc['name'], 'glyph': _sc['glyph'],
+        'sub': _sc['sub'], 'level': _sc['level'], 'total': _sc['total'], 'lessons': [],
+        'exam': [], 'legacy': False, 'title': 'كورس %s — قريبًا' % _sc['name'],
+        'desc': 'كورس %s بالعربي — قريبًا على منصة بيشوي حسني فور بروجرامينج.' % _sc['name'],
+        'lead': '', 'soon': True,
+    })
 for _c in COURSE_DEFS:
     _c['live'] = _c['id'] in READY_COURSES and bool(_c['lessons'])
     # الاختبار النهائي بيتولّد من بنك الأسئلة على السيرفر، فمحتاج بس علامة إن الكورس ليه اختبار
@@ -287,6 +311,7 @@ def write(path, content):
 NAV = [
     ('/', 'الرئيسية'),
     ('/courses.html', 'الكورسات'),
+    ('/paths.html', 'المسارات'),
     ('/roadmap.html', 'المسار'),
     ('/library.html', 'المكتبة'),
     ('/challenges.html', 'التحديات'),
@@ -405,26 +430,88 @@ def course_card(i, c):
         soon = '<span class="badge ready">كامل</span>'
         ready = ''
     else:
-        foot = '<span class="small">هيبدأ بعد ما تخلص اللي قبله</span>'
+        foot = '<span class="small">لسه في الخطة — هيتفتح لما يبقى جاهز</span>'
         cls = 'card locked'
-        href = course_url(c)
+        href = ''
         soon = '<span class="soon">قريبًا</span>'
         ready = ''
     LANG_IMG = {'html': 'html.svg', 'css': 'css.svg', 'js': 'js.png', 'react': 'react.svg',
                 'python': 'python.svg', 'c': 'c.png', 'cpp': 'cpp.svg', 'cs': 'cs.png'}
     img = LANG_IMG.get(c['id'], 'html.svg')
-    return '''    <a class="%s" href="%s">
-      <span class="num">%s</span>
-      <span class="glyph"><img src="/assets/lang/%s" alt="%s" loading="lazy" decoding="async" width="44" height="44"></span>
-      <h3 dir="ltr" style="text-align:right">%s</h3>
-      <span class="sub">%s</span>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge %s">%s</span>%s%s</div>
-      <div class="meta"><span>%s درس</span><i>·</i><span>%s</span></div>
-      <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%s</div>
-    </a>''' % (cls, href, '%02d' % (i + 1), img, H.escape(c['name'], quote=False), c['name'], c['sub'],
-                 badge, c['level'], soon, ready, latn(n),
-                 'كويز لكل درس + اختبار نهائي',
-                 foot)
+    tag = 'a' if href else 'div'
+    hattr = (' href="%s"' % href) if href else ' role="link" aria-disabled="true" tabindex="-1"'
+    return '''    <%(tag)s class="%(cls)s"%(hattr)s>
+      <span class="num">%(num)s</span>
+      <span class="glyph"><img src="/assets/lang/%(img)s" alt="%(name)s" loading="lazy" decoding="async" width="44" height="44"></span>
+      <h3 dir="ltr" style="text-align:right">%(name)s</h3>
+      <span class="sub">%(sub)s</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge %(badge)s">%(level)s</span>%(soon)s%(ready)s</div>
+      <div class="meta"><span>%(total)s درس</span><i>&#183;</i><span>كويز لكل درس + اختبار نهائي</span></div>
+      <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px">%(foot)s</div>
+    </%(tag)s>''' % {'tag': tag, 'cls': cls, 'hattr': hattr, 'num': '%02d' % (i + 1),
+                     'img': img, 'name': H.escape(c['name'], quote=False), 'sub': c['sub'],
+                     'badge': badge, 'level': c['level'], 'soon': soon, 'ready': ready,
+                     'total': latn(n), 'foot': foot}
+
+
+
+# ---------------------------------------------------------------- career paths
+CAREER_PATHS = [
+    ('Full-Stack Web Developer', 'مطوّر ويب متكامل', 'أساسي',
+     ['HTML', 'CSS', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Node.js', 'PostgreSQL'],
+     ['متجر إلكتروني', 'منصة تعليمية', 'نظام إدارة']),
+    ('AI & Machine Learning', 'ذكاء اصطناعي وتعلّم آلي', 'متقدم',
+     ['Python', 'NumPy', 'Pandas', 'إحصاء', 'Machine Learning', 'Deep Learning', 'AI APIs'],
+     ['نظام توصيات', 'تحليل بيانات', 'مساعد ذكي']),
+    ('Data Science & Analytics', 'علم وتحليل البيانات', 'متوسط',
+     ['Python', 'SQL', 'Excel', 'إحصاء', 'Pandas', 'Visualization', 'Power BI'],
+     ['Dashboard مبيعات', 'تحليل بيانات حقيقية', 'تقارير']),
+    ('Cybersecurity', 'الأمن السيبراني', 'متقدم',
+     ['Networking', 'Linux', 'Python', 'أساسيات الأمان', 'Web Security', 'Ethical Hacking Labs'],
+     ['مختبر تحليل سجلات', 'فحص أمان تطبيق تجريبي']),
+    ('Mobile Development', 'تطوير تطبيقات الموبايل', 'متوسط',
+     ['Dart', 'Flutter', 'APIs', 'Firebase', 'State Management'],
+     ['تطبيق مهام', 'تطبيق متجر', 'تطبيق محادثات']),
+    ('DevOps & Cloud', 'ديفوبس والسحابة', 'متقدم',
+     ['Linux', 'Git', 'Bash', 'Docker', 'CI/CD', 'Cloud', 'Kubernetes'],
+     ['نشر تطبيق كامل مع Pipeline آلي']),
+    ('Game Development', 'تطوير الألعاب', 'متوسط',
+     ['C#', 'Unity', 'فيزياء الألعاب', 'تصميم الألعاب', 'أساسيات 3D'],
+     ['لعبة 2D', 'لعبة 3D بسيطة']),
+    ('Software Engineering', 'هندسة البرمجيات', 'متقدم',
+     ['C++ أو Java', 'OOP', 'Data Structures', 'Algorithms', 'Design Patterns', 'Testing', 'Architecture'],
+     ['نظام إدارة متكامل بتصميم احترافي']),
+]
+
+
+def build_paths():
+    cards = []
+    for i, (en, ar, level, track, projects) in enumerate(CAREER_PATHS, 1):
+        chips = ''.join('<span class="pchip ltr">%s</span>' % H.escape(t, quote=False) for t in track)
+        projs = ' &#183; '.join(H.escape(x, quote=False) for x in projects)
+        cards.append('''    <div class="card locked pathcard">
+      <span class="num">%02d</span>
+      <h3>%s</h3>
+      <span class="sub" dir="ltr" style="text-align:right">%s</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge mid">%s</span><span class="soon">قريبًا</span></div>
+      <div class="ptrack">%s</div>
+      <div class="foot"><span class="small">مشاريع التخرج: %s</span></div>
+    </div>''' % (i, H.escape(ar, quote=False), H.escape(en, quote=False), level, chips, projs))
+    body = '''<main class="wrap">
+  <div class="crumb"><a href="/">الرئيسية</a> / <span>المسارات</span></div>
+  <section style="padding:26px 0 6px;max-width:880px">
+    <span class="eyebrow">&#9670; المسارات التخصصية</span>
+    <h1 style="font-size:34px;margin:12px 0 10px">٨ مسارات، كل واحد بيوصل لمجال شغل</h1>
+    <p style="color:var(--muted);font-size:15.5px;line-height:2">بدل ما تختار لغة عشوائية، اختار المجال اللي عايز تشتغل فيه: كل مسار فيه ترتيب كورسات، ومشاريع تخرج تعرضها في البورتفوليو. المسارات بتفتح بالترتيب مع ما الكورسات تخلص — والكورس الواحد بيخدم أكتر من مسار.</p>
+  </section>
+  <div class="grid" style="margin-top:18px">
+%s
+  </div>
+  <p class="small" style="margin:18px 0 70px">المسارات دلوقتي في الخطة، وكل واحد هيتفتح لما الكورسات اللي جواه تبقى جاهزة. الأساس الأول: <a href="/courses.html">كورسات البرمجة</a>.</p>
+</main>''' % chr(10).join(cards)
+    write('paths.html', page('المسارات التخصصية — بيشوي حسني فور بروجرامينج',
+                             'ثمانية مسارات تخصصية في البرمجة: ويب متكامل، ذكاء اصطناعي، تحليل بيانات، أمن سيبراني، موبايل، ديفوبس، ألعاب، وهندسة برمجيات.',
+                             body, '/paths.html'))
 
 
 def build_index():
@@ -493,14 +580,14 @@ def build_catalog():
   <div class="crumb"><a href="/">الرئيسية</a> / <span>الكورسات</span></div>
   <section style="padding:26px 0 6px;max-width:860px">
     <span class="eyebrow">&#9670; الكورسات</span>
-    <h1 style="font-size:34px;margin:12px 0 10px">٨ كورسات، مترتبة بالترتيب الصح</h1>
-    <p style="color:var(--muted);font-size:15.5px;line-height:2">ابدأ من <span class="ltr">HTML</span> وبعده <span class="ltr">CSS</span> وبعده <span class="ltr">JavaScript</span>، وبعدهم React وPython وC وC++ وC#. كل كورس فيه شرح مكتوب وكود جاهز وكويز لكل درس، وفي آخره اختبار نهائي وشهادة إتمام.</p>
+    <h1 style="font-size:34px;margin:12px 0 10px">خريطة الكورسات كاملة</h1>
+    <p style="color:var(--muted);font-size:15.5px;line-height:2">الجاهز دلوقتي: <span class="ltr">HTML</span> و<span class="ltr">CSS</span> و<span class="ltr">JavaScript</span> وReact وPython وC وC++ وC#. والباقي في الخريطة بشارة «قريبًا» وبيتفتح بالترتيب: <span class="ltr">SQL</span> وبعده <span class="ltr">TypeScript</span> و<span class="ltr">Node.js</span> وJava وبعدهم Go وRust وKotlin وSwift وDart وR. كل كورس فيه شرح مكتوب وكود جاهز وكويز لكل درس، وفي آخره اختبار نهائي وشهادة إتمام.</p>
   </section>
   <div class="grid" style="margin-top:18px">
 %s
   </div>
   <p class="small" style="margin:0 0 8px;color:var(--muted)">شعارات اللغات ملك أصحابها، مصدرها Wikimedia Commons، ومستخدمة للتعريف بالتقنية فقط.</p>
-  <p class="small" style="margin:0 0 70px">كل الكورسات التمانية كاملة: %s كورس، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس.</p>
+  <p class="small" style="margin:0 0 70px">الجاهز دلوقتي: %s كورس كامل، %s درس، وكويز لكل درس واختبار نهائي وشهادة في آخر كل كورس. والباقي في الخريطة بشارة «قريبًا».</p>
 </main>''' % (cards, ar_num(live_n), ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)))
     write('courses.html', page('الكورسات — بيشوي حسني فور بروجرامينج',
                                'كورسات البرمجة بالعربي: HTML وCSS وJavaScript وReact وPython وC وC++ وC#، شرح مكتوب وكود وكويز وشهادة إتمام.',
@@ -1493,6 +1580,7 @@ def main():
     build_projects()
     build_challenges()
     build_course_pages()
+    build_paths()
     build_newsletter()
     build_askcode()
     build_progress()
