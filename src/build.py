@@ -1023,7 +1023,15 @@ def build_lesson(l, prev_l, next_l, c):
         next_link = '<a class="btn gold" href="%s">الاختبار النهائي &#8592;</a>' % exam_url(c)
 
     vid = (VIDEOS.get(c['id']) or {}).get(str(l.get('_n', l['id']))) or ''
-    if vid:
+    dead = set(VIDEOS.get('unavailable') or [])
+    if vid and vid in dead:
+        video = '''      <div class="player" style="display:grid;place-items:center;text-align:center;padding:24px">
+        <div>
+          <b style="display:block;font-size:15px;margin-bottom:6px">فيديو الدرس مش متاح دلوقتي</b>
+          <span class="small">حساب يوتيوب اللي كان عليه فيديوهات الدروس اتقفل. الشرح المكتوب تحت كامل، والكويز والتمارين وتقدمك زي ما هما.</span>
+        </div>
+      </div>'''
+    elif vid:
         video = '''      <div class="player yt" data-video="%s" role="button" tabindex="0" aria-label="تشغيل فيديو الدرس">
         <img class="ytposter" src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" loading="lazy" decoding="async">
         <span class="ytplay" aria-hidden="true">&#9654;</span>
