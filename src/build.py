@@ -988,6 +988,32 @@ def _block_lang(b):
     return ''
 
 
+def split_sections(html):
+    """يحوّل جسم الدرس لأقسام تفتح وتقفل (details) عند كل h3، وأول قسم مفتوح."""
+    import re as _re
+    parts = _re.split(r'(?=<h3[\s>])', html)
+    out, idx = [], 0
+    for chunk in parts:
+        if not chunk.strip():
+            continue
+        m = _re.match(r'<h3[^>]*>(.*?)</h3>', chunk, _re.S)
+        if not m:
+            out.append(chunk)
+            continue
+        title = m.group(1)
+        rest = chunk[m.end():]
+        openattr = ' open' if idx == 0 else ''
+        out.append('<details class="lsec"%s><summary><span class="lsecT">%s</span></summary>'
+                   '<div class="lsecin">%s</div></details>' % (openattr, title, rest))
+        idx += 1
+    if not idx:
+        return html
+    tools = ('<div class="lsectools"><span class="small">%s قسم</span>'
+             '<button class="btn ghost sm" id="lsecAll" type="button">افتح كل الأقسام</button></div>'
+             % ar_num(idx))
+    return tools + '\n' + '\n'.join(out)
+
+
 def build_lesson(l, prev_l, next_l, c):
     blocks = ''
     _tried = False
@@ -1114,7 +1140,7 @@ def build_lesson(l, prev_l, next_l, c):
 </main>
 ''' % (c['id'], l['id'], n, course_url(c), c['name'], ar_num(l.get('_n', l['id'])),
            video, ar_num(l.get('_n', l['id'])), esc(l['title']), esc(l['phase']), ar_num(l['min']),
-           blocks, quiz, prev_link, next_link,
+           split_sections(blocks), quiz, prev_link, next_link,
            ar_num(l.get('_n', l['id'])), ar_num(n), ar_num(n),
            exercise_block(l, c) + sandbox_block(l, c['id']),
            c['id'], ar_num(l.get('_n', l['id'])), esc(l['title']),
