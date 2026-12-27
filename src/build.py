@@ -198,6 +198,12 @@ SOON_COURSES = [
     {'id': 'swift', 'name': 'Swift', 'glyph': 'SW', 'sub': 'تطبيقات iOS', 'level': 'متقدم', 'total': 30},
     {'id': 'dart', 'name': 'Dart & Flutter', 'glyph': 'FL', 'sub': 'تطبيقات موبايل بواجهة واحدة', 'level': 'متقدم', 'total': 30},
     {'id': 'r', 'name': 'R', 'glyph': 'R', 'sub': 'إحصاء وتحليل بيانات', 'level': 'متوسط', 'total': 25},
+    {'id': 'nextjs', 'name': 'Next.js', 'glyph': 'NX', 'sub': 'React بإطار كامل: صفحات وسيرفر', 'level': 'متقدم', 'total': 40},
+    {'id': 'vue', 'name': 'Vue', 'glyph': 'VU', 'sub': 'واجهات تدريجية وسهلة', 'level': 'متوسط', 'total': 35},
+    {'id': 'angular', 'name': 'Angular', 'glyph': 'NG', 'sub': 'تطبيقات كبيرة بمنهج منظم', 'level': 'متقدم', 'total': 40},
+    {'id': 'numpy', 'name': 'NumPy و Pandas', 'glyph': 'NP', 'sub': 'تحليل بيانات بايثون', 'level': 'متوسط', 'total': 30},
+    {'id': 'ai', 'name': 'الذكاء الاصطناعي وتعلّم الآلة', 'glyph': 'AI', 'sub': 'من أول موديل لحد مشروع حقيقي', 'level': 'متقدم', 'total': 40},
+    {'id': 'unity', 'name': 'Unity', 'glyph': 'U3', 'sub': 'ألعاب ثلاثية الأبعاد بـC#', 'level': 'متقدم', 'total': 35},
 ]
 _META = {m['id']: m for m in COURSE_META}
 _HTML_LEAD = ('خمسون درسًا من الصفر: من أول سطر لحد مشروع صفحة شخصية كاملة. كل درس فيه شرح مكتوب، '
@@ -462,10 +468,11 @@ def course_card(i, c):
         soon = '<span class="badge ready">كامل</span>'
         ready = ''
     else:
-        foot = '<span class="small">لسه في الخطة — هيتفتح لما يبقى جاهز</span>'
-        cls = 'card locked'
-        href = ''
-        soon = '<span class="soon">قريبًا</span>'
+        foot = ('<span class="small">%s درس مخطط · شرح مكتوب وكود وتمارين ومشروع</span>'
+                % latn(c['total']))
+        cls = 'card soon-card'
+        href = course_url(c)
+        soon = '<span class="soon">قيد الإعداد</span>'
         ready = ''
     LANG_IMG = {'html': 'html.svg', 'css': 'css.svg', 'js': 'js.png', 'react': 'react.svg',
                 'python': 'python.svg', 'c': 'c.png', 'cpp': 'cpp.svg', 'cs': 'cs.png',
@@ -619,6 +626,28 @@ def _course_for_track(label):
 
 def build_index():
     cards = '\n'.join(course_card(i, c) for i, c in enumerate(COURSE_DEFS))
+    sec_cards = []
+    for sid, title, sub, ids in SECTION_DEFS:
+        cs = [COURSE_BY_ID[i] for i in ids if i in COURSE_BY_ID]
+        ready = sum(1 for c in cs if c['live'])
+        sec_cards.append('''    <a class="seccard" href="%s">
+      <b>%s</b>
+      <span class="secmeta">%s كورس &#183; %s جاهز دلوقتي</span>
+      <span class="secdesc">%s</span>
+      <span class="seclink">افتح القسم &#8592;</span>
+    </a>''' % (section_url(sid), H.escape(title, quote=False), latn(len(cs)), latn(ready), H.escape(sub, quote=False)))
+    sec_block = '''  <div class="sec-head">
+    <div>
+      <h2>الأقسام</h2>
+      <p>خمسة أقسام، وكل قسم فيه كورساته كلها: الجاهز بيفتح على طول، واللي قيد الإعداد بتشوف خطته.</p>
+    </div>
+    <a class="btn ghost" href="/courses.html">كل الكورسات</a>
+  </div>
+  <div class="secgrid">
+%s
+  </div>
+
+''' % '\n'.join(sec_cards)
     body = '''<main class="wrap">
   <section class="hero">
     <div>
@@ -666,7 +695,7 @@ def build_index():
     </div>
   </section>
 
-  <div class="sec-head">
+%s  <div class="sec-head">
     <div>
       <h2>الكورسات</h2>
       <p>ابدأ من الأول وامشي بالترتيب، أو ادخل على الكورس اللي محتاجه.</p>
@@ -687,20 +716,96 @@ def build_index():
   </div>
 </main>
 ''' % (ar_num(sum(len(c['lessons']) for c in LIVE_COURSES)),
-       ar_num(sum(len(l['quiz']) for c in LIVE_COURSES for l in c['lessons'])), cards)
+       ar_num(sum(len(l['quiz']) for c in LIVE_COURSES for l in c['lessons'])), sec_block, cards)
     write('index.html', page('بيشوي حسني فور بروجرامينج — تعلّم البرمجة بالعربي', 'منصة تعليم برمجة بالعربي: كورسات HTML وCSS وJavaScript وغيرها، شرح مكتوب وكود وكويز وشهادة إتمام.', body, '/'))
 
 # ---------------------------------------------------------------- catalog
-CATALOG_SECTIONS = [
-    ('أساسيات البرمجة', 'البداية الصح لأي حد جديد: الكمبيوتر والإنترنت، منطق البرمجة، حل المشكلات، Git، وهياكل البيانات والخوارزميات.',
-     ['cf', 'pf', 'ps', 'git', 'ds', 'algo']),
-    ('لغات الويب', 'بناء صفحات وواجهات: من هيكل الصفحة وتنسيقها لحد التفاعل والواجهات الحديثة.',
-     ['html', 'css', 'js', 'ts', 'react']),
-    ('البرمجة العامة', 'لغات بتشتغل في كل حاجة: سكربتات، تطبيقات، سيرفرات، وقواعد بيانات.',
-     ['python', 'java', 'cs', 'php', 'c', 'cpp', 'sql', 'node']),
-    ('لغات متقدمة', 'بعد ما تبقى متمكن: أنظمة، موبايل، وسحابة.',
-     ['go', 'rust', 'kotlin', 'swift', 'dart', 'r']),
+SECTION_DEFS = [
+    ('web', 'أساسيات الويب', 'هيكل الصفحة، التنسيق، التفاعل، الأنواع، وقواعد البيانات — الأساس اللي أي مسار ويب بيبدأ منه.',
+     ['html', 'css', 'js', 'ts', 'sql']),
+    ('frontend', 'الواجهات الحديثة', 'أطر عمل الواجهات اللي بتشتغل بيها الشركات: React وNext.js وVue وAngular.',
+     ['react', 'nextjs', 'vue', 'angular']),
+    ('python-ai', 'بايثون والذكاء الاصطناعي', 'من أساسيات بايثون لحد تحليل البيانات وبناء موديلات تعلّم الآلة.',
+     ['python', 'numpy', 'ai']),
+    ('systems', 'أساسيات الأنظمة', 'لغات قريبة من الهاردوير وسريعة: C وC++ وRust وGo.',
+     ['c', 'cpp', 'rust', 'go']),
+    ('apps-games', 'التطبيقات والألعاب', 'تطبيقات وموبايل وألعاب: C# وJava وKotlin وUnity وSwift.',
+     ['cs', 'java', 'kotlin', 'unity', 'swift']),
 ]
+SECTION_BY_ID = {d[0]: d for d in SECTION_DEFS}
+CATALOG_SECTIONS = [(d[1], d[2], d[3]) for d in SECTION_DEFS]
+
+
+def section_url(sid):
+    return '/sections/%s.html' % sid
+
+
+def build_section(sec):
+    sid, title, sub, ids = sec
+    courses = [COURSE_BY_ID[i] for i in ids if i in COURSE_BY_ID]
+    ready = [c for c in courses if c['live']]
+    cards = '\n'.join(course_card(k, c) for k, c in enumerate(courses))
+    body = '''<main class="wrap">
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses.html">الكورسات</a> / <span>%s</span></div>
+  <section class="sec-hero">
+    <span class="eyebrow">&#9670; قسم</span>
+    <h1>%s</h1>
+    <p>%s</p>
+    <div class="seccount"><b>%s</b> كورس في القسم &#183; <b>%s</b> جاهز دلوقتي &#183; <b>%s</b> قيد الإعداد</div>
+    <div class="herocta">
+      <a class="btn gold" href="%s">ابدأ من أول كورس جاهز</a>
+      <a class="btn ghost" href="/courses.html">كل الأقسام</a>
+    </div>
+  </section>
+  <div class="sec-head"><div><h2>كورسات القسم</h2><p>الجاهز بيفتح على طول، واللي قيد الإعداد بتشوف خطته.</p></div></div>
+  <div class="grid">
+%s
+  </div>
+</main>''' % (H.escape(title, quote=False), H.escape(title, quote=False), H.escape(sub, quote=False),
+                latn(len(courses)), latn(len(ready)), latn(len(courses) - len(ready)),
+                course_url(ready[0]) if ready else '/courses.html', cards)
+    write('sections/%s.html' % sid, page('%s — كورسات بيشوي حسني فور بروجرامينج' % title,
+                                          '%s: %s' % (title, sub), body, '/courses.html',
+                                          canon=section_url(sid)))
+
+
+def build_soon_course(c):
+    others = [x for x in COURSE_BY_ID.values() if x['live']][:3]
+    rows = ''.join('      <li>%s</li>\n' % t for t in (
+        'شرح مكتوب مفصّل لكل درس، بنفس عمق كورس HTML.',
+        'كود جاهز للنسخ والتجربة في المتصفح على طول.',
+        'تمرين بعد كل درس + كويز قصير يتأكد إنك فهمت.',
+        'مشروع صغير في آخر كل مرحلة، واختبار نهائي وشهادة إتمام.'))
+    body = '''<main class="wrap">
+  <div class="crumb"><a href="/">الرئيسية</a> / <a href="/courses.html">الكورسات</a> / <span>%s</span></div>
+  <section class="hero hero-course soonhero">
+    <div>
+      <span class="eyebrow">&#9670; قيد الإعداد</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px"><span class="soon">قيد الإعداد</span><span class="small">%s درس مخطط</span><span class="small">%s</span></div>
+      <h1>كورس <em>%s</em></h1>
+      <p>%s الكورس بيتجهّز بنفس الطريقة: دروس متسلسلة من الصفر، كود بيتكتب قدامك خطوة بخطوة، وتمارين بتتحل في المتصفح.</p>
+      <div class="herocta">
+        <a class="btn gold" href="/newsletter.html?course=%s">عرّفني لما ينزل</a>
+        <a class="btn ghost" href="%s">شوف كورس جاهز</a>
+      </div>
+      <p class="small" style="margin-top:12px">التنبيهات بتوصل من النشرة الأسبوعية. مفيش رسائل كل يوم، وتقدر تلغي في أي وقت.</p>
+    </div>
+    <div class="panel">
+      <b style="font-size:14.5px">الخطة</b>
+      <ul class="crlist" style="grid-template-columns:1fr;padding-inline-start:18px;margin-top:10px">%s</ul>
+    </div>
+  </section>
+</main>''' % (H.escape(c['name'], quote=False), latn(c['total']), H.escape(c['level'], quote=False),
+                H.escape(c['name'], quote=False), H.escape(c['sub'], quote=False),
+                H.escape(c['id'], quote=False), course_url(others[0]) if others else '/courses.html', rows)
+    write('courses/%s.html' % c['id'], page('كورس %s — قيد الإعداد | بيشوي حسني فور بروجرامينج' % c['name'],
+                                             'كورس %s بالعربي — قيد الإعداد على منصة بيشوي حسني فور بروجرامينج.' % c['name'],
+                                             body, '/courses.html', canon=course_url(c)))
+
+
+def build_sections():
+    for sec in SECTION_DEFS:
+        build_section(sec)
 
 
 def build_catalog():
@@ -1834,6 +1939,10 @@ def main():
     build_assets()
     build_index()
     build_catalog()
+    build_sections()
+    for c in COURSE_DEFS:
+        if c not in LIVE_COURSES:
+            build_soon_course(c)
     for c in LIVE_COURSES:
         build_course(c)
         ls = c['lessons']
