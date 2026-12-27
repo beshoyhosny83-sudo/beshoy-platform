@@ -73,3 +73,17 @@ grant select on public.bh_certificates to anon;
 grant select, insert, update on public.bh_profiles to authenticated;
 grant select on public.bh_profiles to anon;
 grant execute on function public.bh_leaderboard(int) to anon, authenticated;
+
+-- جدول «عرّفني لما ينزل»: إيميل + الكورس + التاريخ، ومفيش قراءة للزوار
+create table if not exists public.bh_notify (
+  id bigserial primary key,
+  email text not null,
+  course text not null,
+  created_at timestamptz not null default now(),
+  constraint bh_notify_email_course unique (email, course)
+);
+alter table public.bh_notify enable row level security;
+drop policy if exists bh_notify_insert on public.bh_notify;
+create policy bh_notify_insert on public.bh_notify for insert to anon, authenticated with check (true);
+grant insert on public.bh_notify to anon, authenticated;
+grant usage, select on sequence public.bh_notify_id_seq to anon, authenticated;

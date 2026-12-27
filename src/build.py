@@ -784,11 +784,14 @@ def build_soon_course(c):
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px"><span class="soon">قيد الإعداد</span><span class="small">%s درس مخطط</span><span class="small">%s</span></div>
       <h1>كورس <em>%s</em></h1>
       <p>%s الكورس بيتجهّز بنفس الطريقة: دروس متسلسلة من الصفر، كود بيتكتب قدامك خطوة بخطوة، وتمارين بتتحل في المتصفح.</p>
-      <div class="herocta">
-        <a class="btn gold" href="/newsletter.html?course=%s">عرّفني لما ينزل</a>
-        <a class="btn ghost" href="%s">شوف كورس جاهز</a>
-      </div>
-      <p class="small" style="margin-top:12px">التنبيهات بتوصل من النشرة الأسبوعية. مفيش رسائل كل يوم، وتقدر تلغي في أي وقت.</p>
+      <form class="notifyform" id="notifyForm" data-course="%s" novalidate>
+        <label class="field" style="margin:0"><span>بريدك الإلكتروني</span>
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" dir="ltr"></label>
+        <button class="btn gold" type="submit" id="notifyBtn">عرّفني لما ينزل</button>
+        <div class="formmsg" id="notifyMsg"></div>
+      </form>
+      <p class="small" style="margin-top:10px">هنبعتلك إيميل واحد لما الكورس ينزل — مفيش رسائل تانية، ومفيش مشاركة لبريدك مع أي حد.</p>
+      <div class="herocta" style="margin-top:6px"><a class="btn ghost" href="%s">شوف كورس جاهز</a></div>
     </div>
     <div class="panel">
       <b style="font-size:14.5px">الخطة</b>
