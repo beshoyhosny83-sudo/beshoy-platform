@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحتي — awlsatr</title>
+<meta name="description" content="لوحة الطالب: تقدّمك، اللي جاي، ونشاطك في مكان واحد.">
+<meta name="theme-color" content="#08080B">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/assets/style.css?v=8d0b2880">
+<link rel="canonical" href="https://beshoy-platform.vercel.app/dashboard.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="awlsatr">
+<meta property="og:title" content="لوحتي — awlsatr">
+<meta property="og:description" content="لوحة الطالب: تقدّمك، اللي جاي، ونشاطك في مكان واحد.">
+<meta property="og:url" content="https://beshoy-platform.vercel.app/dashboard.html">
+<meta property="og:image" content="https://beshoy-platform.vercel.app/icons/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-site-verification" content="l1GbLqO6gKyeshT5ocOyaZpPLc-JWwtTpxHZ7iXTADE">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <span class="script">awlsatr</span>
+      <span class="bar"></span>
+      <span class="who"><b>AWLSATR</b><span>Learn to code, from the first line.</span></span>
+    </a>
+    <nav class="menu" id="mainMenu">
+      <a href="/">الرئيسية</a>
+      <a href="/courses.html">الكورسات</a>
+      <a href="/paths.html">المسارات</a>
+      <a href="/roadmap.html">المسار</a>
+      <a href="/library.html">المكتبة</a>
+      <a href="/challenges.html">التحديات</a>
+      <a href="/projects.html">المشاريع</a>
+      <a href="/dashboard.html" class="on">لوحتي</a>
+      <a href="/progress.html">تقدّمي</a>
+      <a href="/achievements.html">إنجازاتي</a>
+      <a href="/skills.html">مهاراتي</a>
+      <a href="/mistakes.html">أخطائي</a>
+      <a href="/works.html">أعمالي</a>
+      <a href="/about.html">عن المنصة</a>
+      <div class="navmore" id="navMore" hidden>
+        <button class="navmore-btn" id="navMoreBtn" type="button" aria-expanded="false" aria-controls="navMoreList">المزيد <span aria-hidden="true">&#9662;</span></button>
+        <div class="navmore-list" id="navMoreList" hidden></div>
+      </div>
+    </nav>
+    <button class="bpburger" id="bpBurger" type="button" aria-expanded="false" aria-controls="bpMNav" aria-label="القائمة">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+    <div class="navcta">
+      <a class="offbadge" id="offBadge" href="/offline.html" hidden aria-label="التعلّم أوفلاين"><span class="ico2">&#8623;</span><span class="lbl">أوفلاين</span></a>
+      <button class="themebtn" id="themeBtn" type="button"><span class="ico">☀</span><span class="lbl">نهاري</span></button>
+      <span id="authSlot"><a class="btn gold" href="/register.html">اعمل حساب</a><a class="btn ghost sec" href="/login.html">سجّل دخول</a></span>
+    </div>
+  </div>
+  <div class="bpmnav" id="bpMNav" hidden>
+    <div class="bpmnavin">
+      <a href="/">الرئيسية</a>
+      <a href="/courses.html">الكورسات</a>
+      <a href="/paths.html">المسارات</a>
+      <a href="/roadmap.html">المسار</a>
+      <a href="/library.html">المكتبة</a>
+      <a href="/challenges.html">التحديات</a>
+      <a href="/projects.html">المشاريع</a>
+      <a href="/dashboard.html" class="on">لوحتي</a>
+      <a href="/progress.html">تقدّمي</a>
+      <a href="/achievements.html">إنجازاتي</a>
+      <a href="/skills.html">مهاراتي</a>
+      <a href="/mistakes.html">أخطائي</a>
+      <a href="/works.html">أعمالي</a>
+      <a href="/about.html">عن المنصة</a>
+      <div class="bpmnavauth">
+        <a class="btn gold" href="/register.html">اعمل حساب</a>
+        <a class="btn ghost" href="/login.html">سجّل دخول</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>header{display:none!important}.bpside{top:16px}.bpwrap{margin-top:18px}</style>
+<main class="bpwrap" id="bpDash">
+  <aside class="bpside"><div class="bpbrand"><span style="color:#A78BFA">◆</span> منصة بيشوي</div><nav><a href="/dashboard.html" class="on"><i>◆</i>لوحة التحكم</a><a href="/courses.html"><i>▤</i>الكورسات</a><a href="/library.html"><i>❖</i>المكتبة</a><a href="/studio.html"><i>⌘</i>معمل البرمجة</a><a href="/projects.html"><i>⬢</i>المشاريع</a><a href="/challenges.html"><i>✦</i>التحديات</a><a href="/interviews.html"><i>❯</i>المقابلات</a><a href="/achievements.html"><i>✧</i>إنجازاتي</a><a href="/skills.html"><i>◈</i>مهاراتي</a><a href="/placement.html"><i>◎</i>تحديد المستوى</a></nav><div class="bpsidefoot"><button type="button" id="bpTheme" class="bpghost">تبديل الوضع</button><a class="bpghost" href="/account.html">حسابي</a><span style="display:block;margin-top:8px">Learn · Build · Engineer</span></div></aside>
+  <section class="bpmain">
+    <div class="bpscreenhead">
+      <b>لوحات التحكم</b><span class="en">Dashboard</span>
+      <p>لوحة تحكم ذكية تعرض تقدمك وإنجازاتك.</p>
+    </div>
+    <div class="bpwelcome">
+      <div>
+        <h1>أهلاً بيك يا بيشوي <span style="font-size:20px">👋</span></h1>
+        <p>كمّل من حيث وقفت — درس واحد كل يوم بيوصّلك.</p>
+      </div>
+      <span class="bppill">🔥 <b id="bpStreak">0</b> يوم متواصل</span>
+    </div>
+
+    <div class="bpstats" id="bpStats">
+      <div class="bpstat"><span class="tile purple" id="bpPct">0%</span><span class="lbl">إجمالي التقدم</span></div>
+      <div class="bpstat"><span class="tile magenta" id="bpDone">0</span><span class="lbl">درس خلصته</span></div>
+      <div class="bpstat"><span class="tile green" id="bpQuiz">0</span><span class="lbl">كويز عدّى</span></div>
+      <div class="bpstat"><span class="tile orange" id="bpCert">0</span><span class="lbl">شهادة</span></div>
+    </div>
+
+    <div class="bpgrid">
+      <div class="bppanel">
+        <div class="bpphead">نشاطك في آخر ٧ أيام <a href="/progress.html">التفاصيل</a></div>
+        <svg class="bpchart" viewBox="0 0 320 110" preserveAspectRatio="none">
+          <defs><linearGradient id="bpgrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%%" stop-color="#7C5CFC" stop-opacity=".35"/>
+            <stop offset="100%%" stop-color="#7C5CFC" stop-opacity="0"/>
+          </linearGradient></defs>
+          <polygon class="area" points="0,110 0,78 53,64 106,72 160,44 213,52 266,26 320,34 320,110"/>
+          <polyline points="0,78 53,64 106,72 160,44 213,52 266,26 320,34"/>
+          <circle cx="320" cy="34" r="3.5"/>
+        </svg>
+        <div class="bpline"><span class="d">أعلى يوم</span><b id="bpBest">—</b></div>
+      </div>
+      <div class="bppanel bpgoal">
+        <div class="bpphead">هدفك الجاي</div>
+        <p class="small" style="margin:0 0 10px;color:#94A3B8;font-size:12px">خلّص درس النهاردة وسجّل يوم جديد في الستريك.</p>
+        <div id="bpNext" style="margin-bottom:10px"><div class="bpline"><span class="d">ابدأ أول درس عشان يظهر هنا</span></div></div>
+        <a class="bpbtn" href="/courses.html">كمّل التعلّم ←</a>
+      </div>
+    </div>
+
+    <div class="bppanel">
+      <div class="bpphead">كمّل كورس <a href="/courses.html">استكشف</a></div>
+      <div class="bpcards" id="bpCards"></div>
+    </div>
+    <div class="bpfoot"><span class="bpno" dir="ltr">01 / 18</span><span class="rule"></span><span class="bplogo">◆ Beshoy Platform</span></div>
+  </section>
+</main>
+<script>window.BH_DASH_COURSES=[{"id": "html", "name": "HTML", "lessons": 50, "live": true, "url": "/courses/html.html"}, {"id": "css", "name": "CSS", "lessons": 50, "live": true, "url": "/courses/css.html"}, {"id": "js", "name": "JavaScript", "lessons": 60, "live": true, "url": "/courses/js.html"}, {"id": "react", "name": "React", "lessons": 40, "live": true, "url": "/courses/react.html"}, {"id": "python", "name": "Python", "lessons": 50, "live": true, "url": "/courses/python.html"}, {"id": "c", "name": "C", "lessons": 40, "live": true, "url": "/courses/c.html"}, {"id": "cpp", "name": "C++", "lessons": 40, "live": true, "url": "/courses/cpp.html"}, {"id": "cs", "name": "C#", "lessons": 40, "live": true, "url": "/courses/cs.html"}, {"id": "sql", "name": "SQL", "lessons": 40, "live": false, "url": "/courses/sql.html"}, {"id": "cf", "name": "Computer Fundamentals", "lessons": 25, "live": false, "url": "/courses/cf.html"}, {"id": "pf", "name": "Programming Fundamentals", "lessons": 30, "live": false, "url": "/courses/pf.html"}, {"id": "ps", "name": "Problem Solving", "lessons": 25, "live": false, "url": "/courses/ps.html"}, {"id": "git", "name": "Git & GitHub", "lessons": 20, "live": false, "url": "/courses/git.html"}, {"id": "ds", "name": "Data Structures", "lessons": 30, "live": false, "url": "/courses/ds.html"}, {"id": "algo", "name": "Algorithms", "lessons": 30, "live": false, "url": "/courses/algo.html"}, {"id": "php", "name": "PHP", "lessons": 35, "live": false, "url": "/courses/php.html"}, {"id": "ts", "name": "TypeScript", "lessons": 40, "live": false, "url": "/courses/ts.html"}, {"id": "node", "name": "Node.js", "lessons": 40, "live": false, "url": "/courses/node.html"}, {"id": "java", "name": "Java", "lessons": 40, "live": false, "url": "/courses/java.html"}, {"id": "go", "name": "Go", "lessons": 30, "live": false, "url": "/courses/go.html"}, {"id": "rust", "name": "Rust", "lessons": 30, "live": false, "url": "/courses/rust.html"}, {"id": "kotlin", "name": "Kotlin", "lessons": 30, "live": false, "url": "/courses/kotlin.html"}, {"id": "swift", "name": "Swift", "lessons": 30, "live": false, "url": "/courses/swift.html"}, {"id": "dart", "name": "Dart & Flutter", "lessons": 30, "live": false, "url": "/courses/dart.html"}, {"id": "r", "name": "R", "lessons": 25, "live": false, "url": "/courses/r.html"}, {"id": "nextjs", "name": "Next.js", "lessons": 40, "live": false, "url": "/courses/nextjs.html"}, {"id": "vue", "name": "Vue", "lessons": 35, "live": false, "url": "/courses/vue.html"}, {"id": "angular", "name": "Angular", "lessons": 40, "live": false, "url": "/courses/angular.html"}, {"id": "numpy", "name": "NumPy و Pandas", "lessons": 30, "live": false, "url": "/courses/numpy.html"}, {"id": "ai", "name": "الذكاء الاصطناعي وتعلّم الآلة", "lessons": 40, "live": false, "url": "/courses/ai.html"}, {"id": "unity", "name": "Unity", "lessons": 35, "live": false, "url": "/courses/unity.html"}];</script>
+<script>
+(function(){
+  var C = window.BH_DASH_COURSES || [];
+  var idx = window.BH_LESSON_INDEX || {};
+  var demo = /[?&]demo=1/.test(location.search);
+  var DEMO = {done:62, pct:11, quiz:38, cert:1, streak:6};
+  function num(n){ return String(n); }
+  function paint(done, quiz, cert, streak){
+    var totalDone = 0, totalLessons = 0, cards = '', nextRows = '';
+    C.forEach(function(c){
+      var rows = idx[c.id] || [], d = done[c.id] || 0;
+      totalLessons += rows.length || c.lessons; totalDone += d;
+      var p = (rows.length || c.lessons) ? Math.round(d / (rows.length || c.lessons) * 100) : 0;
+      if (d > 0 && nextRows.split('</div>').length < 5) {
+        nextRows += '<div class="bpline"><span>' + c.name + ' — كمّل من الدرس ' + (d + 1) + '</span>' +
+          '<a class="d" href="' + c.url + '">افتح</a></div>';
+      }
+      if (d > 0 || c.live) {
+        cards += '<a class="bpcard" href="' + c.url + '"><div class="n" dir="ltr">' + c.name + '</div>' +
+          '<div class="bar"><i style="width:' + p + '%"></i></div>' +
+          '<div class="m"><span>' + d + ' / ' + (rows.length || c.lessons) + ' درس</span><span>' + p + '%</span></div></a>';
+      }
+    });
+    var pct = demo ? DEMO.pct : (totalLessons ? Math.round(totalDone / totalLessons * 100) : 0);
+    document.getElementById('bpDone').textContent = num(demo ? DEMO.done : totalDone);
+    document.getElementById('bpPct').textContent = num(pct) + '%';
+    document.getElementById('bpQuiz').textContent = num(quiz);
+    document.getElementById('bpCert').textContent = num(cert);
+    document.getElementById('bpStreak').textContent = num(streak);
+    document.getElementById('bpCards').innerHTML = cards || '<div class="bpline"><span class="d">لسه مفيش كورسات مفتوحة</span></div>';
+    if (nextRows) document.getElementById('bpNext').innerHTML = nextRows;
+  }
+  function streak(){
+    var o = {}, n = 0, d = new Date();
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('bh-daily-') === 0) o[k.slice(9)] = 1; } } catch (e) {}
+    var key = function(x){ return x.toISOString().slice(0, 10); };
+    if (!o[key(d)]) d.setDate(d.getDate() - 1);
+    while (o[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  if (demo) {
+    var DEMO_DONE = {html:44, css:33, js:24, python:16, react:9};
+    try { for (var k = 0; k < 6; k++) { var dd = new Date(); dd.setDate(dd.getDate() - k); localStorage.setItem('bh-daily-' + dd.toISOString().slice(0,10), '1'); } } catch (e) {}
+    paint(DEMO_DONE, DEMO.quiz, DEMO.cert, DEMO.streak);
+    return;
+  }
+  if (window.BH && BH.progress && BH.progress.list) {
+    var done = {}, pend = C.length;
+    C.forEach(function(c){
+      BH.progress.list(c.id).then(function(list){ done[c.id] = (list || []).length; })
+        .catch(function(){ done[c.id] = 0; })
+        .then(function(){ if (--pend <= 0) paint(done, 0, 0, streak()); });
+    });
+  } else { paint({}, 0, 0, streak()); }
+})();
+(function(){
+  var b=document.getElementById('bpTheme');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+    document.documentElement.setAttribute('data-theme',cur);
+    try{ localStorage.setItem('bh-theme',cur); }catch(e){}
+  });
+})();
+</script>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><span class="sig">Beshoy Hosny</span><p style="margin-top:8px">منصة تعليم برمجة بالعربي، من الصفر لحد ما تكتب كود لوحدك.</p></div>
+      <div><h4>المنصة</h4><a href="/courses/html.html">الكورسات</a><a href="/roadmap.html">المسار</a><a href="/library.html">المكتبة</a><a href="/challenges.html">التحديات</a><a href="/projects.html">المشاريع</a><a href="/skills.html">مهاراتي</a><a href="/daily.html">تحدي اليوم</a><a href="/offline.html">أوفلاين</a><a href="/works.html">أعمالي</a></div>
+      <div><h4>حسابك</h4><a href="/ask-code.html">اسأل عن كودك</a><a href="/newsletter.html">النشرة الأسبوعية</a><a href="/login.html">تسجيل الدخول</a><a href="/register.html">إنشاء حساب</a><a href="/account.html">شهاداتي</a><a href="/verify.html">التحقق من شهادة</a></div>
+      <div><h4>تواصل</h4><a href="mailto:beshoyhosny83@gmail.com">beshoyhosny83@gmail.com</a><a href="tel:+201551454381">+20 155 145 4381</a><a href="https://portfolio-alpha-ivory-45.vercel.app/" target="_blank" rel="noopener">البورتفوليو</a></div>
+    </div>
+    <div class="fbot"><span>© 2026 awlsatr — by Beshoy Hosny.</span><span>صُمم وطُوّر بواسطة بيشوي حسني</span></div>
+  </div>
+</footer>
+
+<div id="awGate" class="awgate" hidden>
+  <div class="awgate-bd"></div>
+  <div class="awgate-card" role="dialog" aria-modal="true" aria-labelledby="awGateTitle" tabindex="-1">
+    <div class="awgate-logo" aria-hidden="true">awlsatr</div>
+    <h2 id="awGateTitle">أهلًا بيك في awlsatr</h2>
+    <p class="awgate-sub">سجّل دخولك تحفظ تقدمك ودرجاتك وشهادتك على أي جهاز.</p>
+    <div class="awgate-btns">
+      <a class="btn gold" href="/login.html">تسجيل الدخول</a>
+      <a class="btn ghost" href="/register.html">إنشاء حساب</a>
+    </div>
+    <button class="awgate-skip" type="button" id="awGateSkip">كمّل من غير حساب</button>
+  </div>
+</div>
+<style>
+#awGate.awgate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+#awGate[hidden]{display:none}
+#awGate .awgate-bd{position:absolute;inset:0;background:rgba(6,10,22,.72);backdrop-filter:blur(6px)}
+#awGate .awgate-card{position:relative;width:min(420px,100%);background:#0F1524;border:1px solid rgba(124,92,252,.34);
+  border-radius:18px;padding:24px 20px 18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);color:#E8ECF6}
+#awGate .awgate-logo{font-family:'Great Vibes',cursive;font-size:30px;color:#C4B5FD;line-height:1;margin-bottom:10px}
+#awGate h2{margin:0 0 8px;font-size:19px;line-height:1.6;color:#F3F5FB}
+#awGate .awgate-sub{margin:0 0 18px;font-size:12.5px;line-height:1.9;color:#9AA6BF}
+#awGate .awgate-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#awGate .awgate-btns .btn{flex:1 1 140px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+#awGate .awgate-skip{margin-top:12px;background:none;border:0;color:#A9B6CC;font:inherit;font-size:12px;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px;min-height:40px;border-radius:8px}
+#awGate .awgate-skip:focus{outline:none}
+#awGate .awgate-skip:focus-visible{outline:2px solid rgba(124,92,252,.7);outline-offset:2px}
+#awGate .awgate-card:focus{outline:none}
+#awGate .awgate-skip:hover{color:#CBD5E1}
+@media(max-width:360px){
+  #awGate{padding:10px}
+  #awGate .awgate-card{padding:18px 14px 12px;border-radius:14px}
+  #awGate h2{font-size:17px}
+  #awGate .awgate-logo{font-size:26px}
+}
+@media print{#awGate{display:none!important}}
+</style>
+<script>
+(function () {
+  var KEY = 'awlsatr.welcome.v1';
+  var skipPages = ['/certificate.html', '/verify.html', '/login.html', '/register.html'];
+  var el = document.getElementById('awGate');
+  if (!el) return;
+  function seen() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } }
+  function mark() { try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+  function signedIn() {
+    try { return !!(window.BH && BH.user && BH.user()); } catch (e) { return false; }
+  }
+  function hide() { el.hidden = true; document.documentElement.style.overflow = ''; }
+  function show() {
+    el.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+    var card = el.querySelector('.awgate-card');
+    if (card) { try { card.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function boot() {
+    if (seen() || signedIn()) return;
+    if (skipPages.indexOf(location.pathname) >= 0) return;
+    setTimeout(show, 500);
+  }
+  var skip = document.getElementById('awGateSkip');
+  if (skip) skip.addEventListener('click', function () { mark(); hide(); });
+  el.addEventListener('click', function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains('awgate-bd')) { mark(); hide(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!el.hidden && e.key === 'Escape') { mark(); hide(); }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<script src="/assets/course-lessons.js?v=071b57a5"></script>
+<script src="/assets/lesson-index.js?v=01d7467b"></script>
+<script src="/assets/config.js?v=0b2e8848"></script>
+<script src="/assets/auth.js?v=fc70c96a"></script>
+<script src="/assets/app.js?v=6d0bb2b8"></script>
+<script src="/assets/bp_nav.js"></script>
+</body>
+</html>
